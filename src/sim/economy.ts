@@ -1,5 +1,5 @@
 import { SERVICES, SERVICE_NAME, GROUPS, type ActResult, type AuctionBid, type BudgetLine, type EconKey, type GameState, type Service, type Tier } from './types';
-import { addGrp, addStat, applyFx, avgService, clamp, LIKES, money, newId, note, r1, weightOf } from './core';
+import { addGrp, addStat, applyFx, avgService, clamp, LIKES, money, newId, news, note, r1, weightOf } from './core';
 import { chance, gauss, range } from './rng';
 import { BIDDERS, ROLES } from './content/story';
 import { powersOf, roleName } from './content/local';
@@ -13,6 +13,7 @@ export const debtRatio = (s: GameState, tier: Tier) => debtOf(s, tier) / s.budge
 export function tickEcon(s: GameState): void {
   const e = s.econ, sh = (k: EconKey) => e.shocks.filter(x => x.key === k).reduce((t, x) => t + x.add, 0);
   const u = s.areas.union, was = { ...e };
+  if (chance(s, .05)) { const l = 'Foreign funds went home'; pushShock(s, l, 'usd', 2.6, 4); pushShock(s, l, 'reserves', -48, 4); news(s, l, 'Money that came in four years left in four days. It does not hate us. It only counts.', -.3); }
   e.oil = Math.max(28, e.oil + (72 + sh('oil') - e.oil) * .3 + gauss(s, 4));
   const stretch = Math.max(0, debtRatio(s, 'union') - 2.5) * 3 + Math.max(0, -s.budgets.union.cash / s.budgets.union.revenue) * 40;
   e.usd = Math.max(60, e.usd * (1 + (e.inflation - 3.6) * .0011) + (sh('usd')) * .22 + (e.oil - 72) * .012 + stretch * .15 + gauss(s, .7));
@@ -23,6 +24,8 @@ export function tickEcon(s: GameState): void {
   const step = Math.round(clamp(aim - e.repo, -.5, .5) / .25) * .25;
   if (Math.abs(step) >= .25) { e.repo = r1(e.repo * 100) / 100 + step; note(s, 'Repo rate', step, step > 0 ? 'The RBI raised rates to fight inflation' : 'The RBI cut rates to support growth'); }
   e.bank = clamp(e.bank + (22 + sh('bank') + Math.max(0, e.repo - 6) * 6 + Math.max(0, 5.5 - e.growth) * 5 - e.bank) * .16 + gauss(s, 1.6));
+  /* Easy money in good years becomes bad loans in slow years. */
+  const loans = e.credit ?? 14, sour = loans * clamp(.045 + Math.max(0, 6.2 - e.growth) * .06 + Math.max(0, e.repo - 6.25) * .05, 0, .35); e.bank = clamp(e.bank + sour); e.credit = clamp(loans - sour + Math.max(0, e.growth - 5.8) * 1.5 + Math.max(0, 6.25 - e.repo) * 1.6 + .5, 0, 90);
   e.growth = clamp(e.growth * .72 + .28 * (6.9 - (e.repo - 6) * .5 - (e.oil - 72) * .022 - Math.max(0, e.bank - 40) * .05 + (avgService(u) - 42) * .04) + gauss(s, .3), -6, 11);
   e.yield = clamp(e.repo + .75 + stretch * .3 + Math.max(0, e.inflation - 6) * .12 + Math.max(0, e.bank - 50) * .02 + gauss(s, .06), 3.5, 18);
   for (const x of e.shocks) x.left--; e.shocks = e.shocks.filter(x => x.left > 0);

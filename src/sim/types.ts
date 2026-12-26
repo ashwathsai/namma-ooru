@@ -39,7 +39,7 @@ export interface Budget { cash: number; revenue: number; tax: number; outlay: nu
 export interface BudgetLine { label: string; amount: number }
 export interface Bond { id: string; tier: Tier; amount: number; rate: number; issued: number; due: number; label: string }
 export interface EconPoint { turn: number; growth: number; inflation: number; repo: number; oil: number; usd: number; reserves: number; bank: number; yield: number }
-export interface Econ extends Omit<EconPoint, 'turn'> { hist: EconPoint[]; provisional: { turn: number; growth: number; inflation: number }[]; shocks: { label: string; key: EconKey; add: number; left: number }[] }
+export interface Econ extends Omit<EconPoint, 'turn'> { hist: EconPoint[]; provisional: { turn: number; growth: number; inflation: number }[]; shocks: { label: string; key: EconKey; add: number; left: number }[]; /** Strain on the rupee and the banks at the end of the last quarter, 0 to 100. */ strain?: { rupee: number; bank: number }; /** Loans given in good years that may still go bad. */ credit?: number }
 export interface Party { id: string; name: string; short: string; symbol: string; color: string; stance: Record<Axis, number>; leaderId: string; vote: number; mood: number; funds: number }
 export interface Politician { id: string; name: string; g: 'f' | 'm'; partyId: string; skill: number; greed: number; dirt: number; dirtKnown: number; grudge: number; origin?: string; ruined?: boolean }
 export interface Ask { kind: 'clause' | 'dropSafeguard' | 'works' | 'post'; clause?: string; text: string }
@@ -59,10 +59,12 @@ export interface Problem { id: string; def: string; tier: Tier; cause: string; c
 export interface Delayed { due: number; fx: Fx; why: string; tier: Tier; billId?: string; c?: number }
 export interface Memory { turn: number; text: string; delta: number }
 export interface Citizen { id: string; name: string; g: 'f' | 'm'; age: number; job: string; group: Group; need: Service; place: 'village' | 'town' | 'city'; spot: string; feel: number; memories: Memory[]; talked: number; child?: boolean; look: number }
+/** One news house: who owns it, how it feels about you (0 to 100), and how much public advertising it lives on. */
+export interface PressHouse { owner: string; mood: number; ads: number }
 export interface PromiseItem { id: string; text: string; kind: 'service' | 'tax' | 'bill' | 'debt' | 'clean'; service?: Service; target: number; tier: Tier; made: number; due: number; to?: string; status: 'open' | 'kept' | 'broken'; note?: string; c?: number }
 export interface Secret { id: string; owner: string; title: string; turn: number; amount: number; heat: number; out: boolean; c?: number }
 export interface CourtCase { id: string; kind: 'bill' | 'corruption' | 'pil' | 'defamation'; title: string; text: string; stage: number; due: number; strength: number; billId?: string; secretId?: string; tried: string[]; status: 'open' | 'won' | 'lost' | 'settled'; outcome?: string; opened: number; c?: number }
-export interface ActiveCrisis { def: string; turn: number; member: boolean; lateNote: string; c?: number }
+export interface ActiveCrisis { def: string; turn: number; member: boolean; lateNote: string; /** Money crises: what brought it here. */ why?: string[]; c?: number }
 export interface ActiveOffer { def: string; company: string; amount: number; c?: number }
 export interface DeskFile { id: string; def: string; flawed: boolean; checked: string[]; sentBack: boolean; turn: number }
 export interface NewsItem { turn: number; paper: number; head: string; body: string; tone: number; c?: number }
@@ -92,6 +94,8 @@ export interface GameState {
   me: { name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; startAge: number; partyId: string; role: RoleId; tier: Tier; portfolio: Service[]; seat: boolean; since: number; banned: number; peak: RoleId; offices: { role: RoleId; from: number; to: number }[] };
   integrity: number; influence: number; standing: number; press: number; constitution: number;
   funds: number; black: number;
+  /** The three news houses, and answers of yours that were not true. */
+  media: { houses: PressHouse[]; lies: { turn: number; what: string; house: number }[] };
   areas: Record<Tier, Area>; budgets: Record<Tier, Budget>; bonds: Bond[]; econ: Econ;
   parties: Party[]; pols: Politician[]; house: House | null; upper: House | null;
   govParty: Record<Tier, string>; govPop: number;
@@ -115,7 +119,7 @@ export type Action =
   | { t: 'lobby'; billId: string; blocId: string; how: 'argue' | 'concede' | 'favour' | 'pressure' | 'bribe' }
   | { t: 'vote'; billId: string } | { t: 'withdraw'; billId: string } | { t: 'ordinance'; billId: string }
   | { t: 'crisis'; option: number; say?: string }
-  | { t: 'call'; id: string; option: number } | { t: 'rumour'; id: string; how: 'facts' | 'own' | 'meet' | 'trace' | 'joke' } | { t: 'rest'; how: 'rest' | 'home' | 'late' } | { t: 'walk'; billId: string } | { t: 'debate'; picks: number[] }
+  | { t: 'call'; id: string; option: number } | { t: 'rumour'; id: string; how: 'facts' | 'own' | 'meet' | 'trace' | 'joke' } | { t: 'rest'; how: 'rest' | 'home' | 'late' } | { t: 'walk'; billId: string } | { t: 'debate'; picks: number[] } | { t: 'press'; how: 'meet' | 'interview' | 'advert' | 'scoop' | 'lean' | 'squeeze'; house?: number; picks?: number[] }
   | { t: 'settle'; name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; hard: 1 | 2; place: Place | null; practice?: boolean }
   | { t: 'offer'; how: 'accept' | 'refuse' | 'report' }
   | { t: 'power'; id: string; arg?: string }

@@ -23,6 +23,8 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] A front page and a film of your term (about 20 seconds, tall or wide, with sound), made on the player's own device from what really happened in the game. Nothing is uploaded
 - [x] Scenarios written by players: choose the office, state, broken services, crises and goals, then share it as a link that holds the whole scenario. A public gallery with an owner's desk: nothing is shown before the owner approves it, the writer must first finish it and meet a goal, links, phone numbers, insults and real names are refused, and three reports from different people hide it
 - [x] Friends run neighbouring states: two to four Chief Ministers at one table, each in a real browser of their own. One shared trouble a quarter, answered in secret. Trade in electricity, water, doctors, teachers, police and grain, money, promises that can be broken, ready-made lines that each player reads in their own language. The server checks every move, keeps answers secret, survives a lost connection and lets the others go on without an absent friend. The same table can be practised against the computer without a server
+- [x] Money crises that follow from the economy (src/sim/strain.ts): dear oil, thin dollar reserves, heavy borrowing and bad loans add up to a strain that is shown with its reasons on the Economy page. When it is high the rupee or the banks can break, and the crisis card says why. Four new powers can ease it, each at a price
+- [x] Three invented news houses (src/sim/media.ts) with owners, tastes and memories: press meetings and interviews with questions made from your own record, false answers that can come back, advertisements, true stories, and the wrong ways too (a call to the owner, tax officers). Together they move an election by about 3.6 points at most
 - [x] Version 2 scores are kept apart from version 1 scores
 - [x] Messages on a phone no longer cover the buttons, and a rise in stress, waste or debt is no longer shown in green
 
@@ -42,8 +44,8 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 5. Done: newspaper and film of a term to share, player scenarios with moderation and reporting. Before the gallery can open online, the owner must set a key (README, step 6) and the live database needs the new tables
 6. Done: friends run neighbouring states (src/sim/neighbours.ts, server/rooms.ts, src/services/table.ts, src/ui/friends.ts). The live database needs the new tables `rooms` and `seats` (README, step 4)
 7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
-   - rupee and bank crises that follow from the economy, not from luck
-   - invented news houses you can talk to, please or anger
+   - done: rupee and bank crises that follow from the economy, not from luck
+   - done: invented news houses you can talk to, please or anger
    - passers-by with a name, family, job and money, and a stated number of people
    - invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
 8. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.

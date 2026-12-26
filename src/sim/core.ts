@@ -99,8 +99,8 @@ export function applyFx(s: GameState, fx: Fx, why: string, tier: Tier = s.me.tie
 }
 export const ECON_NAME = { growth: 'Growth', inflation: 'Inflation', repo: 'Repo rate', oil: 'Oil price', usd: 'Rupees per dollar', reserves: 'Dollar reserves', bank: 'Bank stress', yield: 'Bond yield' } as const;
 
-export function news(s: GameState, head: string, body: string, tone = 0): void {
-  const paper = tone < -.2 ? pick(s, [0, 2]) : tone > .2 ? pick(s, [0, 1]) : pick(s, [0, 1, 2]);
+export function news(s: GameState, head: string, body: string, tone = 0, by?: number): void {
+  const paper = by ?? (tone < -.2 ? pick(s, [0, 2]) : tone > .2 ? pick(s, [0, 1]) : pick(s, [0, 1, 2]));
   s.news.push({ turn: s.turn, paper: Math.min(paper, PAPERS.length - 1), head, body, tone, c: s.cur || undefined });
   if (s.news.length > 90) s.news.splice(0, s.news.length - 90);
 }

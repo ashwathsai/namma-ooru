@@ -8,10 +8,12 @@ import { CHILD_EVENTS } from './content/story';
 import { advise, ideaClause, topicById } from './idea';
 import { mark } from './study';
 import { addStress } from './life';
+import { bankStrain, moneyCrisis, rupeeStrain } from './strain';
 
 export function startCrisis(s: GameState, id: string): void {
   const d = crisisById(id), tier = s.me.tier, a = s.areas[tier], guard = d.shield ? 1 - a[d.shield] / 130 : 1;
-  s.crisis = { def: id, turn: s.turn, member: !isExec(s), lateNote: d.late ?? '' };
+  const why = id === 'rupee' || id === 'lastdollars' ? rupeeStrain(s) : id === 'bankrun' || id === 'threebanks' ? bankStrain(s) : null;
+  s.crisis = { def: id, turn: s.turn, member: !isExec(s), lateNote: d.late ?? '', ...(why?.parts.length ? { why: why.parts.slice(0, 3).map(p => p.label) } : {}) };
   applyFx(s, d.hit, guard < .8 ? `${d.title} (your preparation softened it)` : d.title, tier, guard);
   for (const x of d.shock ?? []) pushShock(s, d.title, x.key, x.add * guard * (x.key === 'bank' || x.key === 'inflation' || tier === 'union' ? 1 : .8), x.q);
   if (d.scene === 'flood') s.weather = 'flood'; else if (d.scene === 'storm') s.weather = 'storm'; else if (d.scene === 'heat') s.weather = 'heat'; if (d.scene === 'protest') s.protest = Math.max(s.protest, 70);
@@ -21,9 +23,9 @@ export function maybeCrisis(s: GameState): void {
   if (s.me.role === 'president' || s.crisis) return; const tier = s.me.tier, b = s.budgets[tier];
   if (isExec(s) && s.me.role !== 'minister' && b.cash < -.05 * b.revenue && !recent(s, 'overdraft', 3)) { startCrisis(s, 'overdraft'); return; }
   const last = s.crisisLog[s.crisisLog.length - 1]; if (last && s.turn - last.turn < 2) return;
-  if (!chance(s, .5 + (s.hard - 1) * .13)) return;
+  const broke = moneyCrisis(s, (id, n) => recent(s, id, n)); if (broke) { startCrisis(s, broke); return; } if (!chance(s, .5 + (s.hard - 1) * .13)) return;
   const st = stateById(s.me.stateId), season = s.turn % 4;
-  const w = CRISES.filter(c => c.w > 0 && c.tiers.includes(tier) && !recent(s, c.id, 9)).map(c => ({ c, w: c.w * (c.tag === 'flood' ? (st.flood * .5 + .2) * (season >= 2 ? 1.8 : .15) : c.tag === 'drought' ? (st.drought * .5 + .2) * (season === 1 || season === 0 ? 1.4 : .5) : c.tag === 'cyclone' ? st.cyclone * .55 * (season === 3 || season === 1 ? 1.4 : .1) : c.tag === 'heat' ? (season === 1 ? 2.2 : 0) : c.id === 'bankrun' ? .5 + s.econ.bank / 40 : c.id === 'rupee' ? .4 + Math.max(0, s.econ.usd - 90) / 14 : 1) }));
+  const w = CRISES.filter(c => c.w > 0 && c.id !== 'rupee' && c.id !== 'bankrun' && c.tiers.includes(tier) && !recent(s, c.id, 9)).map(c => ({ c, w: c.w * (c.tag === 'flood' ? (st.flood * .5 + .2) * (season >= 2 ? 1.8 : .15) : c.tag === 'drought' ? (st.drought * .5 + .2) * (season === 1 || season === 0 ? 1.4 : .5) : c.tag === 'cyclone' ? st.cyclone * .55 * (season === 3 || season === 1 ? 1.4 : .1) : c.tag === 'heat' ? (season === 1 ? 2.2 : 0) : 1) }));
   let r = range(s, 0, w.reduce((t, x) => t + x.w, 0)); for (const x of w) { r -= x.w; if (r <= 0) { startCrisis(s, x.c.id); return; } }
 }
 const recent = (s: GameState, id: string, n: number) => s.crisisLog.some(c => c.def === id && s.turn - c.turn < n);

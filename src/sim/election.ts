@@ -1,4 +1,5 @@
 import { habitCost } from './study';
+import { mediaPoints } from './media';
 import { GROUPS, GROUP_NAME, SERVICES, SERVICE_NAME, type ActResult, type ElectionResult, type Formation, type GameState, type GroupVote, type Office, type Party, type Service, type Tier } from './types';
 import { addCash, addGrp, addStat, avgService, childMark, clamp, money, news, note, partyInfo, polById, trustIn, unit, weightOf } from './core';
 import { chance, gauss, int, pick, range, shuffle } from './rng';
@@ -55,6 +56,7 @@ export function forecast(s: GameState, office: Office, partyId: string): { why: 
   const party = s.parties.find(p => p.id === partyId); if (party) bonus += add(`${party.name} strength`, (party.vote - .2) * 32); else bonus += add('No party machine', tier === 'village' ? -.5 : tier === 'city' ? -2 : -4.5);
   if (partyId !== 'ind') bonus += add('Your standing in the party', (s.standing - 40) * .045);
   bonus += add('Honesty', (s.integrity - 52) * .09); bonus += add('Promises kept or broken', promiseScore(s));
+  bonus += add('What the news houses say about you', mediaPoints(s));
   if (c?.allies.length) bonus += add('Allied parties stood aside', c.allies.length * 1.1);
   if (c?.cashForVotes) bonus += add('Cash for votes', c.cashForVotes * 1.4);
   if (s.me.tier === tier && ROLES[s.me.role].exec) bonus += add('Tired of whoever governs', -Math.min(6, 2 + (s.turn - s.me.since) * .12)); if (s.me.role === 'opposition' && s.me.tier === tier) bonus += add('Anger at the government', clamp((50 - s.govPop) * .16, -2, 5));

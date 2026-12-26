@@ -5,6 +5,7 @@ import { CALLS, callById, RUMOURS, rumourById, type CallDef } from './content/ca
 import { COMPANIES } from './content/story';
 import { blame, cause, within } from './cause';
 import { chiefRival } from './study';
+import { moodHouse } from './media';
 
 /** Everything a person carries besides power: the phone, the family, tiredness, gossip, and what is left in the purse at the end of the month. */
 const fill = (s: GameState, t: string) => t.replaceAll('{v}', s.areas[s.me.tier].name).replaceAll('{k}', s.child?.name ?? 'The child').replaceAll('{r}', chiefRival(s)?.name ?? 'Your rival').replaceAll('{c}', COMPANIES[(s.seed + s.turn) % COMPANIES.length]!);
@@ -25,7 +26,7 @@ export function answerCall(s: GameState, id: string, i: number): ActResult {
   const c = s.calls.find(x => x.id === id), d = c && callById(c.def), o = d?.a[i]; if (!c || !d || !o) return { ok: false, msg: 'The line is dead.' };
   if ((o.days ?? 0) > s.days) return { ok: false, msg: `That takes ${o.days} working day${o.days === 1 ? '' : 's'}. You have ${s.days}.` };
   s.days -= o.days ?? 0; s.calls = s.calls.filter(x => x !== c); const why = `${fill(s, d.from)} called: ${low(o.label.replaceAll('"', ''))}`;
-  if (o.fx) applyFx(s, o.fx, why); if (o.stress) addStress(s, o.stress, why); if (o.family) addFamily(s, o.family, why); if (o.later) s.delayed.push({ due: s.turn + o.later.in, tier: s.me.tier, fx: o.later.fx, why: o.later.why }); if (o.rumour) startRumour(s, o.rumour); if (o.know) s.areas[s.me.tier].expect = Math.max(10, s.areas[s.me.tier].expect - .8);
+  if (o.fx) applyFx(s, o.fx, why); if (o.stress) addStress(s, o.stress, why); if (o.family) addFamily(s, o.family, why); if (o.later) s.delayed.push({ due: s.turn + o.later.in, tier: s.me.tier, fx: o.later.fx, why: o.later.why }); if (o.rumour) startRumour(s, o.rumour); for (const [i, d] of o.press ?? []) moodHouse(s, i, d, why); if (o.know) s.areas[s.me.tier].expect = Math.max(10, s.areas[s.me.tier].expect - .8);
   return { ok: true, msg: fill(s, o.say) };
 }
 function missCalls(s: GameState): void { for (const c of s.calls) { const m = callById(c.def).missed; within(s, cause(s, 'choice', `You did not pick up: ${c.from}`, [c.c]), () => { const why = `You did not pick up when ${/^Unknown/.test(c.from) ? 'an ' : ''}${low(c.from)} called`; if (m.fx) applyFx(s, m.fx, why); if (m.stress) addStress(s, m.stress, why); if (m.family) addFamily(s, m.family, why); if (m.rumour) startRumour(s, m.rumour); }); } s.calls = []; }

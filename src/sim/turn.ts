@@ -18,6 +18,8 @@ import { stateById } from './content/states';
 import { blame, during, tag, trim } from './cause';
 import { daysFor, familyTurn, ringPhones, tickLife } from './life';
 import { tickStudy } from './study';
+import { warn } from './strain';
+import { tickMedia } from './media';
 import { crisisById } from './content/crises';
 import { problemById } from './content/problems';
 import { SERVICE_NAME } from './types';
@@ -30,9 +32,9 @@ export function endQuarter(s: GameState): ActResult {
   if (s.crisis) during(s, 'choice', [s.crisis.c], `You decided nothing: ${crisisById(s.crisis.def).title}`, () => ignoreCrisis(s), false);
   if (s.childEvent && s.child) { s.child.events.push(s.childEvent); s.child.stance = clamp(s.child.stance - 9, -100, 100); s.child.log.push({ turn: s.turn, text: 'I waited outside your office. You never came out.', delta: -9 }); s.childEvent = null; }
   s.offer = null; s.ministerOffer = null; s.turn++; s.used = s.used.filter(x => x.startsWith('pw:') || x.startsWith('file:')); if (s.used.length > 140) s.used = s.used.slice(-120); s.weather = 'clear'; s.protest = Math.max(0, s.protest - 25);
-  tickLife(s, left); tickEcon(s);
+  tickLife(s, left); tickEcon(s); warn(s);
   const due = s.delayed.filter(d => d.due <= s.turn); s.delayed = s.delayed.filter(d => d.due > s.turn); for (const d of due) during(s, 'event', [d.c], d.why, () => { applyFx(s, d.fx, d.why, d.tier); if (d.billId) news(s, d.why, 'A decision from earlier years arrived today.', .2); }, false);
-  for (const t of TIER) { tickBudget(s, t); tickServices(s, t); } tickApproval(s, s.me.tier); familyTurn(s); tickCourts(s); tickSecrets(s); tickPromises(s); tickProblems(s); tickPresident(s);
+  for (const t of TIER) { tickBudget(s, t); tickServices(s, t); } tickApproval(s, s.me.tier); familyTurn(s); tickCourts(s); tickSecrets(s); during(s, 'event', [], 'The news houses', () => tickMedia(s)); tickPromises(s); tickProblems(s); tickPresident(s);
   for (const b of s.bills) { if (b.status === 'ordinance' && b.expires !== undefined && s.turn >= b.expires) { during(s, 'event', [b.via?.at(-1), b.c], `The ordinance "${b.title}" lapsed`, () => { lapse(s, b, `The ordinance "${b.title}" lapsed`); news(s, `Ordinance lapses: ${b.title}`, 'The house was never asked to approve it in time.', -.4); }); } if (b.status === 'tabled' && s.turn - b.turn > 4) b.status = 'lapsed'; }
   addStat(s, 'influence', s.influence < 40 ? 1.6 : .4, 'Time in public life'); s.influence += (34 - s.influence) * .03; s.standing = clamp(s.standing + (42 - s.standing) * .03); s.integrity = clamp(s.integrity + (55 - s.integrity) * .012); s.funds += ({ village: .04, city: 2, state: 40, union: 300 })[s.me.tier] * (.1 + s.standing / 420) * (s.me.partyId === 'ind' ? .4 : 1);
   tickOther(s); during(s, 'event', blame(s, 'Mood of the house', -1, s.turn - 4), 'The coalition shifted', () => tickCoalition(s)); tickRivals(s); tickStudy(s); tickChild(s);
@@ -48,7 +50,7 @@ export function endQuarter(s: GameState): ActResult {
 const ROOTS: Record<string, [string | RegExp, 1 | -1]> = { flood: ['Flood protection', -1], cyclone: ['Flood protection', -1], heat: ['Heat protection', -1], drought: ['Reserves', -1], money: ['Treasury', -1], people: [/^(Trust|Support)/, -1], crime: ['Waste and theft', 1], health: ['Health', -1], politics: [/^(Integrity|Mood)/, -1] };
 /** A crisis remembers what made it worse: the lake that was built on, the money already spent. */
 function trouble(s: GameState, fn: () => void): void {
-  const had = s.crisis; during(s, 'world', [], 'A crisis', fn); if (!s.crisis || s.crisis === had) return; const r = ROOTS[crisisById(s.crisis.def).tag], k = s.web.find(x => x.id === s.crisis!.c); if (k && r) k.from = blame(s, r[0], r[1], s.turn - 24, 3, r[0] === 'Treasury' ? s.budgets[s.me.tier].revenue * .004 : .8).filter(x => x !== k.id);
+  const had = s.crisis; during(s, 'world', [], 'A crisis', fn); if (!s.crisis || s.crisis === had) return; const id = s.crisis.def, r: [string | RegExp, 1 | -1] | undefined = id === 'rupee' || id === 'lastdollars' ? [/^(Rupees per dollar|Inflation|Oil price)$/, 1] : id === 'bankrun' || id === 'threebanks' ? [/^(Bank stress|Repo rate)$/, 1] : ROOTS[crisisById(id).tag], k = s.web.find(x => x.id === s.crisis!.c); if (k && r) k.from = blame(s, r[0], r[1], s.turn - 24, 3, r[0] === 'Treasury' ? s.budgets[s.me.tier].revenue * .004 : .8).filter(x => x !== k.id);
 }
 /** If your own term ends and you filed no papers, your party files them for you, late. */
 function autoElection(s: GameState): ActResult['election'] {
