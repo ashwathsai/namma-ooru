@@ -1,3 +1,4 @@
+import { folk } from './folk';
 import { PAPERS } from './content/story';
 import type { Action, CauseKind, GameState } from './types';
 import { low, partyInfo, polById } from './core';
@@ -25,6 +26,7 @@ export function describe(s: GameState, a: Action): { k: CauseKind; text: string;
     case 'dig': return { k: 'choice', text: `You had ${pol(a.pol)}'s records searched`, from: [] }; case 'expose': return { k: 'word', text: `You exposed ${pol(a.pol)}`, from: [] }; case 'smear': return { k: 'word', text: `You spread a story about ${pol(a.pol)}`, from: [] }; case 'peace': return { k: 'word', text: `You made peace with ${pol(a.pol)}`, from: [] };
     case 'court': return { k: 'court', text: 'You acted in a court case', from: [s.cases.find(c => c.id === a.id)?.c] };
     case 'contest': return { k: 'choice', text: 'You entered a race', from: [] }; case 'campaign': return { k: a.how === 'cash' ? 'money' : 'word', text: a.how === 'cash' ? 'You paid for votes' : 'You campaigned', from: [] }; case 'debate': return { k: 'word', text: 'You stood in a debate', from: [] };
+    case 'meet': { const f = folk(s, a.id, a.g, a.age); return { k: 'word', text: a.how === 'help' ? `You helped ${f.name} yourself` : `You stopped for ${f.name}`, from: [] }; }
     case 'press': return { k: a.how === 'advert' ? 'money' : a.how === 'squeeze' || a.how === 'lean' ? 'choice' : 'word', text: { meet: 'You called a press meeting', interview: `You gave an interview to ${PAPERS[a.house ?? 0]!.name}`, advert: `You bought advertisements in ${PAPERS[a.house ?? 0]!.name}`, scoop: `You gave a true story to ${PAPERS[a.house ?? 0]!.name}`, lean: `You asked ${PAPERS[a.house ?? 0]!.name} to drop a story`, squeeze: `You sent tax officers to ${PAPERS[a.house ?? 0]!.name}` }[a.how], from: [] };
     case 'partner': return { k: 'choice', text: `You bargained with ${partyInfo(a.partyId).name}`, from: [] }; case 'claim': return { k: 'choice', text: 'You formed a government', from: [] }; case 'minister': return { k: 'choice', text: a.yes ? 'You became a minister' : 'You refused a ministry', from: [] };
     case 'child': return { k: 'word', text: `You answered ${s.child?.name ?? 'the child'}`, from: [] };

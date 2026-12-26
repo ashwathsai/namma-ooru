@@ -11,10 +11,10 @@ export function bindInput(a: App, canvas: HTMLCanvasElement, stick: HTMLElement)
   });
   addEventListener('keyup', e => { keys.delete(e.code); sync(); }); addEventListener('blur', clear); a.onPause = () => { clear(); knob(0, 0); };
   // camera: drag anywhere on the world; two fingers zoom
-  const pts = new Map<number, { x: number; y: number }>(); let gap = 0;
-  canvas.addEventListener('pointerdown', e => { a.sound.start(); if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); if (a.voting || W.filming) { a.skip(); return; } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ } gap = 0; });
-  canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; if (pts.size === 1) W.turn((e.clientX - p.x) * (e.pointerType === 'touch' ? 1.5 : 1), (e.clientY - p.y) * (a.settings.invert ? -1 : 1)); p.x = e.clientX; p.y = e.clientY; if (pts.size === 2) { const [m, n] = [...pts.values()], g = Math.hypot(m!.x - n!.x, m!.y - n!.y); if (gap) W.zoom((gap - g) * .03); gap = g; } });
-  for (const t of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(t, e => { pts.delete(e.pointerId); gap = 0; });
+  const pts = new Map<number, { x: number; y: number }>(); let gap = 0, press = { x: 0, y: 0, t: 0, far: true };
+  canvas.addEventListener('pointerdown', e => { a.sound.start(); if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); if (a.voting || W.filming) { a.skip(); return; } press = { x: e.clientX, y: e.clientY, t: e.timeStamp, far: pts.size > 0 || e.button > 0 }; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer may already be gone */ } gap = 0; });
+  canvas.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 9) press.far = true; if (pts.size === 1) W.turn((e.clientX - p.x) * (e.pointerType === 'touch' ? 1.5 : 1), (e.clientY - p.y) * (a.settings.invert ? -1 : 1)); p.x = e.clientX; p.y = e.clientY; if (pts.size === 2) { const [m, n] = [...pts.values()], g = Math.hypot(m!.x - n!.x, m!.y - n!.y); if (gap) W.zoom((gap - g) * .03); gap = g; } });
+  for (const t of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(t, e => { const was = pts.delete(e.pointerId); gap = 0; if (was && t === 'pointerup' && !press.far && e.timeStamp - press.t < 400 && a.playing()) W.tapAt(e.clientX, e.clientY); });
   canvas.addEventListener('wheel', e => { e.preventDefault(); W.zoom(e.deltaY * .012); }, { passive: false }); canvas.addEventListener('contextmenu', e => e.preventDefault());
   // the stick
   const nub = stick.querySelector('i')!; let sid = -1; const knob = (x: number, y: number) => { nub.style.transform = `translate(${x * 40}px,${y * 40}px)`; };

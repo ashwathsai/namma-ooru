@@ -25,6 +25,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Friends run neighbouring states: two to four Chief Ministers at one table, each in a real browser of their own. One shared trouble a quarter, answered in secret. Trade in electricity, water, doctors, teachers, police and grain, money, promises that can be broken, ready-made lines that each player reads in their own language. The server checks every move, keeps answers secret, survives a lost connection and lets the others go on without an absent friend. The same table can be practised against the computer without a server
 - [x] Money crises that follow from the economy (src/sim/strain.ts): dear oil, thin dollar reserves, heavy borrowing and bad loans add up to a strain that is shown with its reasons on the Economy page. When it is high the rupee or the banks can break, and the crisis card says why. Four new powers can ease it, each at a price
 - [x] Three invented news houses (src/sim/media.ts) with owners, tastes and memories: press meetings and interviews with questions made from your own record, false answers that can come back, advertisements, true stories, and the wrong ways too (a call to the owner, tax officers). Together they move an election by about 3.6 points at most
+- [x] Everybody in the street is somebody (src/sim/folk.ts): tap any figure, or walk up to it, to see a name, job, family, a month's money, debt, biggest worry, what they think of you and why, and how many in the simulation live like that. Listening is free three times a quarter, helping takes a day, and they remember you
 - [x] Version 2 scores are kept apart from version 1 scores
 - [x] Messages on a phone no longer cover the buttons, and a rise in stress, waste or debt is no longer shown in green
 
@@ -46,7 +47,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
    - done: rupee and bank crises that follow from the economy, not from luck
    - done: invented news houses you can talk to, please or anger
-   - passers-by with a name, family, job and money, and a stated number of people
+   - done: passers-by with a name, family, job and money, and a stated share of the people
    - invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
 8. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.
 

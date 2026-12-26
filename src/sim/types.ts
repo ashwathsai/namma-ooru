@@ -60,6 +60,8 @@ export interface Delayed { due: number; fx: Fx; why: string; tier: Tier; billId?
 export interface Memory { turn: number; text: string; delta: number }
 export interface Citizen { id: string; name: string; g: 'f' | 'm'; age: number; job: string; group: Group; need: Service; place: 'village' | 'town' | 'city'; spot: string; feel: number; memories: Memory[]; talked: number; child?: boolean; look: number }
 /** One news house: who owns it, how it feels about you (0 to 100), and how much public advertising it lives on. */
+/** Somebody you stopped for in the street: what hurt them that day, how bad it was, and whether you fixed it. */
+export interface Met { id: string; name: string; turn: number; need: Service; was: number; helped?: boolean }
 export interface PressHouse { owner: string; mood: number; ads: number }
 export interface PromiseItem { id: string; text: string; kind: 'service' | 'tax' | 'bill' | 'debt' | 'clean'; service?: Service; target: number; tier: Tier; made: number; due: number; to?: string; status: 'open' | 'kept' | 'broken'; note?: string; c?: number }
 export interface Secret { id: string; owner: string; title: string; turn: number; amount: number; heat: number; out: boolean; c?: number }
@@ -96,6 +98,8 @@ export interface GameState {
   funds: number; black: number;
   /** The three news houses, and answers of yours that were not true. */
   media: { houses: PressHouse[]; lies: { turn: number; what: string; house: number }[] };
+  /** People from the crowd who remember you. */
+  met: Met[];
   areas: Record<Tier, Area>; budgets: Record<Tier, Budget>; bonds: Bond[]; econ: Econ;
   parties: Party[]; pols: Politician[]; house: House | null; upper: House | null;
   govParty: Record<Tier, string>; govPop: number;
@@ -119,7 +123,7 @@ export type Action =
   | { t: 'lobby'; billId: string; blocId: string; how: 'argue' | 'concede' | 'favour' | 'pressure' | 'bribe' }
   | { t: 'vote'; billId: string } | { t: 'withdraw'; billId: string } | { t: 'ordinance'; billId: string }
   | { t: 'crisis'; option: number; say?: string }
-  | { t: 'call'; id: string; option: number } | { t: 'rumour'; id: string; how: 'facts' | 'own' | 'meet' | 'trace' | 'joke' } | { t: 'rest'; how: 'rest' | 'home' | 'late' } | { t: 'walk'; billId: string } | { t: 'debate'; picks: number[] } | { t: 'press'; how: 'meet' | 'interview' | 'advert' | 'scoop' | 'lean' | 'squeeze'; house?: number; picks?: number[] }
+  | { t: 'call'; id: string; option: number } | { t: 'rumour'; id: string; how: 'facts' | 'own' | 'meet' | 'trace' | 'joke' } | { t: 'rest'; how: 'rest' | 'home' | 'late' } | { t: 'walk'; billId: string } | { t: 'debate'; picks: number[] } | { t: 'meet'; id: string; g: 'f' | 'm'; age: number; how: 'hello' | 'help' } | { t: 'press'; how: 'meet' | 'interview' | 'advert' | 'scoop' | 'lean' | 'squeeze'; house?: number; picks?: number[] }
   | { t: 'settle'; name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; hard: 1 | 2; place: Place | null; practice?: boolean }
   | { t: 'offer'; how: 'accept' | 'refuse' | 'report' }
   | { t: 'power'; id: string; arg?: string }

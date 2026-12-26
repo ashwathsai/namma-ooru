@@ -22,6 +22,7 @@ import { walkDay } from './walk';
 import { settle } from './init';
 import { border } from './neighbours';
 import { pressAct } from './media';
+import { meet } from './folk';
 
 /** The only door into the simulation. Every button in the game ends here. */
 export function apply(s: GameState, a: Action): ActResult {
@@ -38,7 +39,7 @@ function route(s: GameState, a: Action): ActResult {
   switch (a.t) {
     case 'investigate': return investigate(s, a); case 'talk': return talk(s, a); case 'table': return tableBill(s, a); case 'lobby': return lobby(s, a); case 'vote': return voteBill(s, a.billId); case 'ordinance': return ordinance(s, a.billId);
     case 'withdraw': { const b = s.bills.find(x => x.id === a.billId && x.status === 'tabled'); if (!b) return { ok: false, msg: 'That bill is not waiting for a vote.' }; b.status = 'withdrawn'; return { ok: true, msg: `"${b.title}" is withdrawn.` }; }
-    case 'crisis': return answerCrisis(s, a.option, a.say); case 'call': return answerCall(s, a.id, a.option); case 'rumour': return answerRumour(s, a.id, a.how); case 'rest': return rest(s, a.how); case 'walk': return walkDay(s, a.billId); case 'press': return pressAct(s, a); case 'debate': return debate(s, a.picks); case 'settle': return settle(s, a); case 'offer': return answerOffer(s, a.how); case 'power': return usePower(s, a.id, a.arg); case 'budget': return setBudget(s, a.tax, a.outlay, a.alloc); case 'auction': return auction(s, a.amount, a.years, a.cut); case 'buyback': return buyback(s, a.id); case 'promise': return makePromise(s, a); case 'secret': return secretAct(s, a);
+    case 'crisis': return answerCrisis(s, a.option, a.say); case 'call': return answerCall(s, a.id, a.option); case 'rumour': return answerRumour(s, a.id, a.how); case 'rest': return rest(s, a.how); case 'walk': return walkDay(s, a.billId); case 'press': return pressAct(s, a); case 'meet': return meet(s, a); case 'debate': return debate(s, a.picks); case 'settle': return settle(s, a); case 'offer': return answerOffer(s, a.how); case 'power': return usePower(s, a.id, a.arg); case 'budget': return setBudget(s, a.tax, a.outlay, a.alloc); case 'auction': return auction(s, a.amount, a.years, a.cut); case 'buyback': return buyback(s, a.id); case 'promise': return makePromise(s, a); case 'secret': return secretAct(s, a);
     case 'dig': return dig(s, a.pol); case 'expose': return exposeRival(s, a.pol); case 'smear': return smearRival(s, a.pol); case 'peace': return makePeace(s, a.pol); case 'court': return courtAct(s, a); case 'file': return fileAct(s, a); case 'filecheck': return checkFile(s, a.id, a.how); case 'contest': return contest(s, a.office, a.partyId); case 'campaign': return campaignAct(s, a.how); case 'partner': return partner(s, a.partyId, a.how); case 'claim': return claimOffice(s); case 'minister': return answerMinister(s, a.yes); case 'child': return answerChild(s, a.option);
     case 'join': return changeParty(s, a.partyId);
     case 'resign': if (s.me.role === 'opposition') return { ok: false, msg: 'You hold no office to resign from.' }; addStat(s, 'integrity', 3, 'You resigned'); loseOffice(s, 'You resigned'); return { ok: true, msg: 'The letter was one line. The car went back the same evening.' };

@@ -72,7 +72,8 @@ export function tickLife(s: GameState, daysLeft: number): void {
 export const daysFor = (s: GameState, base: number): number => Math.max(3, base - (s.stress > 82 ? 2 : s.stress > 66 ? 1 : 0) - (s.used.includes('sick') ? 3 : 0));
 
 /* ---------- Families ---------- */
-const PAY: Record<Tier, [number, number, number]> = { village: [7200, 14500, 36000], city: [12500, 29000, 92000], state: [9200, 21000, 68000], union: [9400, 21500, 70000] }, GK: Record<Group, number> = { farmers: .92, workers: .86, traders: 1.3, youth: .95, women: .84, elders: .82 }, BAND: [number, number, number] = [.46, .4, .14];
+export const PAY: Record<Tier, [number, number, number]> = { village: [7200, 14500, 36000], city: [12500, 29000, 92000], state: [9200, 21000, 68000], union: [9400, 21500, 70000] }, GK: Record<Group, number> = { farmers: .92, workers: .86, traders: 1.3, youth: .95, women: .84, elders: .82 };
+export const BAND: [number, number, number] = [.46, .4, .14];
 export const PEOPLE_COUNT: Record<Tier, string> = { village: 'village', city: 'city', state: 'state', union: 'union' };
 export interface Purse { income: number; food: number; water: number; health: number; travel: number; power: number; rent: number; left: number }
 /** One family's month, in rupees. Bad public services are paid for at home: tankers, private doctors, autos, candles. */
