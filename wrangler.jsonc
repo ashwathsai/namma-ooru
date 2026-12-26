@@ -6,7 +6,7 @@
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   // Free AI for what citizens say. Remove this line to switch AI off.
   "ai": { "binding": "AI" },
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } }]
-  // Public score board (optional). After "npx wrangler d1 create namma-ooru", add a comma above and uncomment:
-  // "d1_databases": [{ "binding": "DB", "database_name": "namma-ooru", "database_id": "PASTE_THE_ID_HERE" }]
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } }],
+  // Public score board. This id is not a secret: it only works together with a Cloudflare sign-in.
+  "d1_databases": [{ "binding": "DB", "database_name": "namma-ooru", "database_id": "4230270c-d199-44e7-b08f-711ce8041a2a" }]
 }

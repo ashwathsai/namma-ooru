@@ -40,7 +40,7 @@ Low graphics is in Menu, Graphics. The game also switches to it by itself when t
 
 ## Put it online for free
 
-Both ways need your own account. Nothing has been published.
+The game is live at https://namma-ooru.ashwathsai0606.workers.dev, set up with Way 2. To publish a change, repeat step 5. Both ways need your own account.
 
 ### Way 1: only the game
 
@@ -60,7 +60,7 @@ Run `npm run build`, then upload the `dist` folder to any free static host. Clou
    npx wrangler d1 create namma-ooru
    ```
 
-3. Open `wrangler.jsonc`, uncomment the `d1_databases` line, add the comma above it, and paste the id.
+3. Open `wrangler.jsonc` and put your own id in the `d1_databases` line.
 
 4. Make the score table.
 

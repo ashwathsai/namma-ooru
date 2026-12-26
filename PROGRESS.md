@@ -1,6 +1,6 @@
 # Progress (read this first when resuming)
 
-Status: **version 1.0.0**, 26 December 2026. All planned features are built and pass their tests at laptop and phone sizes. Not published.
+Status: **version 1.0.0**, 26 December 2026. All planned features are built and pass their tests at laptop and phone sizes. Published.
 
 ## Done
 
@@ -20,18 +20,17 @@ Status: **version 1.0.0**, 26 December 2026. All planned features are built and 
 - 621 browser checks passed in Chrome at 1366x768, 390x844, 360x640 and 844x390 (`npm run e2e`, build first)
 - Long careers in all ten offices and in opposition, played by pressing the real buttons, used every kind of move except retiring
 
-## Going online (in progress)
+## Online
 
-- [x] Wrangler installed, practice publish passed
-- [ ] Owner signs in with `npx wrangler login`
-- [ ] Make the database, put its id in wrangler.jsonc, make the table
-- [ ] Publish, then check the live site
+- Live since 26 December 2026: https://namma-ooru.ashwathsai0606.workers.dev (Cloudflare free plan, score board and AI chat on)
+- To publish a change: `npm test`, `npm run build`, `npm run e2e`, `npx wrangler deploy`, then `node scripts/live.mjs <address>`. A new version takes a minute or two to reach everyone.
+- Database: D1 "namma-ooru". The 12-a-minute limit is approximate.
 
 ## Not checked
 
 - No real phone, and no browser other than Chrome. Phone sizes were imitated in Chrome on the Mac.
 - Nobody has listened to the sound and music yet.
-- The server ran correctly on this Mac in Cloudflare's own engine (Wrangler 4.177.0), with a local database. It has not run on Cloudflare itself yet, and has not used the real AI.
+- The AI was tried with only a few questions. It may still say something odd. It can never change votes or money.
 - Difficulty was tuned with bots, not with people.
 
 ## Known limits
