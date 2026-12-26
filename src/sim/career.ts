@@ -14,7 +14,7 @@ const has = (s: GameState, ...r: RoleId[]) => s.me.offices.some(o => r.includes(
 export interface OfficeCheck { office: Office; ok: boolean; why: string; due: number; by: boolean }
 export function officeCheck(s: GameState, o: Office): OfficeCheck {
   const by = s.byElection === o, due = by ? s.turn + 1 : nextPoll(s.turn, pollKey(o)), left = due - s.turn, age = ageAt(s) + left / 4, bad = (why: string): OfficeCheck => ({ office: o, ok: false, why, due, by });
-  if (s.campaign) return bad('You are already in a race'); if (s.me.banned > s.turn) return bad(`Barred by a court for ${s.me.banned - s.turn} more quarters`);
+  if (s.campaign) return bad('You are already in a race'); if (s.challenge) return bad('A ranked run is about the office you hold now'); if (s.me.banned > s.turn) return bad(`Barred by a court for ${s.me.banned - s.turn} more quarters`);
   if (age < ROLES[o].minAge) return bad(`Minimum age ${ROLES[o].minAge}. You are ${ageAt(s)}`);
   if (left > 3) return bad(`Nominations open ${left - 3} quarter${left - 3 === 1 ? '' : 's'} from now`);
   if (o === 'cm' && !(s.standing >= 55 || has(s, 'mayor', 'minister', 'cm', 'pm'))) return bad('Your party will not project you yet: party standing 55, or experience as mayor or minister');

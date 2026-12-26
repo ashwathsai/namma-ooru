@@ -1,14 +1,18 @@
 import type { GameState, Legacy, Service, Tier } from './types';
 import { avgService, clamp, partyInfo, trust } from './core';
-import { CHALLENGES, ROLES } from './content/story';
+import { ROLES } from './content/story';
+import { challengeDef } from './init';
 import { debtRatio } from './economy';
 import { SERVICES } from './types';
 import { childAge } from './people';
 
+/** The number a goal looks at. */
+export function goalValue(s: GameState, test: string): number {
+  if (test === 'office') return s.me.role === challengeDef(s)?.role ? 1 : 0; const T = s.me.tier, k = /^[\w.]+/.exec(test)?.[0] ?? '';
+  return k.startsWith('svc.') ? s.areas[T].services[k.slice(4) as Service] : k === 'passed' ? s.stats.passed : k === 'solved' ? s.stats.solved : k === 'caught' ? s.stats.caught : k === 'cash' ? s.budgets[T].cash : k === 'saved' ? s.budgets[T].cash / s.budgets[T].revenue * 100 : k === 'trust' ? trust(s) : k === 'avg' ? avgService(s.areas[T]) : k === 'gain' ? avgService(s.areas[T]) - s.start[T] : k === 'integrity' ? s.integrity : k === 'leak' ? s.areas[T].leak : k === 'inflation' ? s.econ.inflation : k === 'bank' ? s.econ.bank : k === 'constitution' ? s.constitution : 0;
+}
 export function goalMet(s: GameState, test: string): boolean {
-  if (test === 'office') return s.me.role === CHALLENGES.find(c => c.id === s.challenge?.id)?.role;
-  const m = /^([\w.]+)(>=|<=)(-?[\d.]+)$/.exec(test); if (!m) return false; const T = s.me.tier, k = m[1]!, n = Number(m[3]);
-  const v = k.startsWith('svc.') ? s.areas[T].services[k.slice(4) as Service] : k === 'passed' ? s.stats.passed : k === 'solved' ? s.stats.solved : k === 'caught' ? s.stats.caught : k === 'cash' ? s.budgets[T].cash : k === 'trust' ? trust(s) : k === 'avg' ? avgService(s.areas[T]) : k === 'integrity' ? s.integrity : k === 'leak' ? s.areas[T].leak : k === 'inflation' ? s.econ.inflation : k === 'bank' ? s.econ.bank : k === 'constitution' ? s.constitution : 0;
+  if (test === 'office') return goalValue(s, test) === 1; const m = /^([\w.]+)(>=|<=)(-?[\d.]+)$/.exec(test); if (!m) return false; const v = goalValue(s, test), n = Number(m[3]);
   return m[2] === '>=' ? v >= n - 1e-9 : v <= n + 1e-9;
 }
 export function legacyScores(s: GameState): Legacy['scores'] {
@@ -34,7 +38,7 @@ export function makeLegacy(s: GameState): Legacy {
 }
 /** Ranked score, 0 to 10,000. Goals count for most of it. The same function runs in the browser and on the score server. */
 export function rankedScore(s: GameState): { total: number; goals: { text: string; met: boolean }[]; parts: { label: string; pts: number }[] } {
-  const def = CHALLENGES.find(c => c.id === s.challenge?.id), goals = (def?.goal ?? [{ text: 'Trust at 50 or better', test: 'trust>=50' }, { text: 'Money left in the account', test: 'cash>=0' }, { text: 'Never be caught', test: 'caught<=0' }]).map(g => ({ text: g.text, met: goalMet(s, g.test) }));
+  const def = challengeDef(s), goals = (def?.goal ?? [{ text: 'Trust at 50 or better', test: 'trust>=50' }, { text: 'Money left in the account', test: 'cash>=0' }, { text: 'Never be caught', test: 'caught<=0' }]).map(g => ({ text: g.text, met: goalMet(s, g.test) }));
   const L = legacyScores(s), v = (n: string) => L.find(x => x.label === n)!.value, parts = [{ label: 'Goals met', pts: Math.round(5400 * goals.filter(g => g.met).length / goals.length) }, { label: 'Lives', pts: Math.round(v('Lives') * 14) }, { label: 'Trust', pts: Math.round(trust(s) * 12) }, { label: 'Honesty', pts: Math.round(v('Honesty') * 9) }, { label: 'Money left behind', pts: Math.round(v('Money left behind') * 6) }, { label: 'Problems solved at the root', pts: Math.min(500, s.stats.solved * 125) }];
   return { total: Math.min(10000, parts.reduce((t, p) => t + p.pts, 0)), goals, parts };
 }

@@ -10,18 +10,22 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Screens: Today, Laws (own words, microphone button), calls, rumours, debate, butterfly map, two futures compared
 - [x] Village votes made fair: an idea nobody asked for nearly always fails, one good piece of evidence passes about 7 in 10
 - [x] Only people near the camera are drawn, so big crowds stay light
+- [x] Sounds for every film, vote and phone call, made in code
+- [x] The child your policy touched grows up, enters politics at 21, leads a party at 25 and stands against you, with reasons shown on the ballot page
+- [x] Ranked runs made fair: the daily challenge now scores the same goals it shows (a version 1 bug), and a ranked run can no longer be escaped by winning a bigger office. All ten challenges and the daily goals retuned
 
 ## Version 2: last checks (26 December 2026)
 
-- 242 rule and server tests passed
-- Browser checks passed for: mission, rewind, first quarter, dialogs, screens, places, ranked, spots
-- One browser check fails: in the long `play` run the buttons "expose" and "walk" were never pressed. "Walk a day" was watched working in a separate run (scripts/films.mjs). "Expose" was not checked in version 2. Next: add a direct test for both in tests/e2e/run.mjs. `play` was last run on laptop before the crowd change.
+- 246 rule and server tests passed, type check clean, build works
+- Browser checks passed on laptop and phone for: direct buttons, ranked, mission, long play. Earlier the same day: rewind, first quarter, dialogs, screens, places, spots (to be run again before publishing)
+- Every sound was measured (not silent, not too loud). Nobody has listened to them yet
+- Careful play by a bot meets 34% to 71% of the challenge goals. Doing nothing meets 0% to 33%
 
 ## Version 2: still to do, in order
 
-1. Finish the village term: the two button checks, sounds for films and calls, retune the ranked challenges with scripts/balance.ts, look at the first morning again on a phone
-2. Child who returns as challenger: check it on screen
-3. Real places loaded on demand, local names and powers, 8 union territories (raw data was in a temporary folder and may need downloading again; sources are in docs/PLAN-V2.md)
+1. Done: finish the village term
+2. Done: child who returns as challenger
+3. Being built now: real places loaded on demand, local names and powers, 8 union territories (scripts/places.py builds the files; sources are in docs/PLAN-V2.md)
 4. Tamil and Hindi, voice in those languages, accessibility options, music
 5. Newspaper and film of a term to share, player scenarios with moderation and reporting
 6. Friends run neighbouring states (last)

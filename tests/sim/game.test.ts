@@ -1,3 +1,4 @@
+import { childStands } from '../../src/sim/people';
 import { describe, expect, it } from 'vitest';
 import { newGame, dailyDef, type NewGame } from '../../src/sim/init';
 import { apply, cloneState, replay } from '../../src/sim/apply';
@@ -72,7 +73,7 @@ describe('President', () => {
 });
 describe('careers', () => {
   it('losing an election puts you in opposition', () => { let n = 0; for (let i = 0; i < 25; i++) { const s = newGame(base({ seed: 500 + i })); for (const g of Object.keys(s.areas.village.groups)) (s.areas.village.groups as Record<string, number>)[g] = 20; run(s, 21, 'idle'); if (s.lastElection && !s.lastElection.won) { n++; expect(s.me.offices.some(o => o.role === 'opposition')).toBe(true); expect(s.lastElection.why.length).toBeGreaterThan(1); } } expect(n).toBeGreaterThan(20); });
-  it('the child grows up and returns as a rival at 25, with memories of what you did', () => { const s = run(newGame(base({ seed: 12 })), 70); expect(s.child!.rival).toBe(true); expect(s.child!.log.length).toBeGreaterThan(1); expect(s.pols.some(p => p.id === s.child!.polId)).toBe(true); expect(s.citizens.find(c => c.child)!.age).toBeGreaterThanOrEqual(25); });
+  it('the child grows up and returns as a rival at 21 and leads a party at 25, with memories of what you did', () => { const s = run(newGame(base({ seed: 12 })), 49); expect(childStands(s, 'thalaivar')).toBe(true); expect(childStands(s, 'mla')).toBe(false); run(s, 21); expect(s.parties.some(p => p.leaderId === s.child!.polId)).toBe(true); expect(s.child!.rival).toBe(true); expect(s.child!.log.length).toBeGreaterThan(1); expect(s.pols.some(p => p.id === s.child!.polId)).toBe(true); expect(s.citizens.find(c => c.child)!.age).toBeGreaterThanOrEqual(25); });
   it('how you treat the child changes who they become', () => { const go = (i: number) => { const s = newGame(base({ seed: 4 })); for (let q = 0; q < 34; q++) { if (s.childEvent) apply(s, { t: 'child', option: i }); if (s.crisis) apply(s, { t: 'crisis', option: 0 }); apply(s, { t: 'end' }); } return s.child!.stance; }; expect(go(0)).toBeGreaterThan(go(1) + 15); });
   it('a government that loses its majority faces a confidence vote', () => { const s = newGame(base({ role: 'cm', seed: 15 })); s.house!.gov = [s.me.partyId]; for (const b of s.house!.blocs) if (b.partyId !== s.me.partyId) b.mood = -40; expect(governingSeats(s)).toBeLessThan(118); run(s, 2, 'idle'); expect(s.me.role).toBe('opposition'); expect(s.me.seat).toBe(true); });
   it('every logged change has a reason', () => { const s = run(newGame(base({ seed: 31 })), 40); expect(s.log.length).toBeGreaterThan(100); for (const l of s.log) { expect(l.why.length).toBeGreaterThan(3); expect(l.what.length).toBeGreaterThan(2); expect(Number.isFinite(l.delta)).toBe(true); } });

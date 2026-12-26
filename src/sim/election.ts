@@ -1,22 +1,27 @@
 import { habitCost } from './study';
-import { GROUPS, GROUP_NAME, SERVICES, SERVICE_NAME, type ActResult, type ElectionResult, type Formation, type GameState, type GroupVote, type Office, type Service, type Tier } from './types';
+import { GROUPS, GROUP_NAME, SERVICES, SERVICE_NAME, type ActResult, type ElectionResult, type Formation, type GameState, type GroupVote, type Office, type Party, type Service, type Tier } from './types';
 import { addCash, addGrp, addStat, avgService, childMark, clamp, money, news, note, partyInfo, polById, trustIn, unit, weightOf } from './core';
 import { chance, gauss, int, pick, range, shuffle } from './rng';
 import { OFFICE_TIER, ROLES } from './content/story';
 import { coalitionFor, COUNCIL_SEATS, govSeats, houseSeats, inGov, majority, partyVotes, seatsFromVotes } from './house';
+import { childStands } from './people';
 import { memberOffice, officeCheck, setRole, loseOffice, nextPoll, pollKey } from './career';
 import { newSecret } from './shadow';
 import { stateById } from './content/states';
 
 /* ---------- Entering a race ---------- */
+/** The two strongest opponents, one from each party. The child you once met takes the place of that party's leader. */
+export function opponents(s: GameState, office: Office, parties: Party[]): string[] {
+  const kid = childStands(s, office) ? s.child!.polId! : null, own = kid ? polById(s, kid)?.partyId : undefined;
+  const rest = [...parties].sort((a, b) => b.vote - a.vote).filter(p => p.id !== own).map(p => p.leaderId); return [...(kid ? [kid] : []), ...rest].slice(0, 2);
+}
 export function contest(s: GameState, office: Office, partyId?: string): ActResult {
   const c = officeCheck(s, office); if (!c.ok) return { ok: false, msg: c.why + '.' };
   if (s.days < 1) return { ok: false, msg: 'Filing papers takes a working day.' };
   const pid = partyId === 'ind' ? 'ind' : s.me.partyId, tier = OFFICE_TIER[office];
   if (pid !== 'ind' && office !== 'president' && s.standing < (tier === 'village' ? 0 : tier === 'city' ? 22 : 30)) return { ok: false, msg: `Your party refuses you the ticket. Party standing is ${Math.round(s.standing)}. You can stand as an independent.` };
-  s.days--; const others = shuffle(s, s.parties.filter(p => p.id !== pid)).sort((a, b) => b.vote - a.vote).slice(0, 2).map(p => p.leaderId);
-  if (s.child?.rival && s.child.polId && office !== 'president') others.unshift(s.child.polId);
-  s.campaign = { office, due: c.due, partyId: pid, momentum: 0, actions: {}, cashForVotes: 0, allies: [], rivals: [...new Set(others)].slice(0, 2), by: c.by, spent: 0 }; s.byElection = null;
+  s.days--; const others = opponents(s, office, shuffle(s, s.parties.filter(p => p.id !== pid)));
+  s.campaign = { office, due: c.due, partyId: pid, momentum: 0, actions: {}, cashForVotes: 0, allies: [], rivals: others, by: c.by, spent: 0 }; s.byElection = null;
   news(s, `${s.me.name} enters the race for ${ROLES[office].name}`, c.by ? 'A by-election, one quarter from now.' : `Voting is ${c.due - s.turn} quarter${c.due - s.turn === 1 ? '' : 's'} away.`, .1);
   return { ok: true, msg: `Papers filed for ${ROLES[office].name}. ${s.me.role === 'opposition' ? '' : 'If you lose this, you lose your place in office too.'}` };
 }
@@ -64,9 +69,9 @@ function countSeat(s: GameState, office: Office, partyId: string, noise: number)
   const tier = OFFICE_TIER[office], w = weightOf(tier), a = s.areas[tier].groups, f = forecast(s, office, partyId), luck = gauss(s, noise); let you = 0, r1 = 0, r2 = 0; const groups: GroupVote[] = [], c = s.campaign!;
   const names = c.rivals.map(id => polById(s, id)!).filter(Boolean), second = 44 + range(s, -3, 3) + ((names[1]?.skill ?? 50) - 50) * .05;
   for (const g of GROUPS) {
-    const u = Math.exp((a[g] - 50 + f.bonus + luck) / 9), x = Math.exp((f.rival - 50 + (50 - a[g]) * .15) / 9), y = Math.exp((second - 50) / 9) * .8, t = u + x + y; you += w[g] * u / t; r1 += w[g] * x / t; r2 += w[g] * y / t;
+    const u = Math.exp((a[g] - 50 + f.bonus + luck) / 9), x = Math.exp((f.rival - 50 + (50 - a[g]) * .15) / 9), y = Math.exp((second - 50) / 9) * .8, t = u + x + y, core = (v: number) => .034 + .898 * v / t; you += w[g] * core(u); r1 += w[g] * core(x); r2 += w[g] * core(y); // every candidate has a few who never change their mind
     const best = SERVICES.reduce((m, k) => likes(g, k) * Math.abs(s.areas[tier].services[k] - s.areas[tier].expect) > likes(g, m) * Math.abs(s.areas[tier].services[m] - s.areas[tier].expect) ? k : m, 'roads' as Service), gap = s.areas[tier].services[best] - s.areas[tier].expect;
-    groups.push({ group: g, share: w[g], support: u / t, why: a[g] >= 50 ? `${GROUP_NAME[g]} mostly trusted you` + (gap > 2 ? `, helped by ${SERVICE_NAME[best].toLowerCase()}` : '') : `${GROUP_NAME[g]} held back` + (gap < -2 ? ` over ${SERVICE_NAME[best].toLowerCase()}` : '') });
+    groups.push({ group: g, share: w[g], support: core(u), why: a[g] >= 50 ? `${GROUP_NAME[g]} mostly trusted you` + (gap > 2 ? `, helped by ${SERVICE_NAME[best].toLowerCase()}` : '') : `${GROUP_NAME[g]} held back` + (gap < -2 ? ` over ${SERVICE_NAME[best].toLowerCase()}` : '') });
   }
   const why = [...f.why, { label: 'What people already thought of you', pts: trustIn(s, tier) - 50 }, { label: 'Strength of your main rival', pts: -(f.rival - 50) }]; if (Math.abs(luck) > .5) why.push({ label: luck > 0 ? 'Turnout and luck on the day' : 'Rain, rumours and luck on the day', pts: luck });
   const field = [{ name: s.me.name, party: partyInfo(partyId).name, share: you }, { name: names[0]?.name ?? 'Rival', party: partyInfo(names[0]?.partyId ?? 'ind').name, share: r1 }, { name: names[1]?.name ?? 'Others', party: partyInfo(names[1]?.partyId ?? 'ind').name, share: r2 }].sort((x, y) => y.share - x.share);

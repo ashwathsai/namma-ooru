@@ -6,7 +6,7 @@ import { tickApproval, tickBudget, tickEcon, tickServices } from './economy';
 import { tickCourts } from './courts';
 import { ignoreCrisis, maybeChildEvent, maybeCrisis, startCrisis } from './crisis';
 import { maybeOffer, tickRivals, tickSecrets } from './shadow';
-import { runElection, tickByElection, tickCoalition, tickOther, maybeMinister } from './election';
+import { opponents, runElection, tickByElection, tickCoalition, tickOther, maybeMinister } from './election';
 import { newProblem, tickChild, tickPromises } from './people';
 import { lapse, tickProblems } from './bills';
 import { memberOffice, nextPoll, POLL_AT, setRole } from './career';
@@ -58,7 +58,7 @@ function autoElection(s: GameState): ActResult['election'] {
   if (r === 'opposition' && !s.me.seat) { if (s.house === null) { s.govPop = 50; const id = ({ village: 'panchayat', city: 'council', state: 'assembly', union: 'loksabha' } as const)[s.me.tier]; s.govParty[s.me.tier] = coalitionFor(seatsFromVotes(s, houseSeats(s, id), partyVotes(s)), houseSeats(s, id))[0]!; } return undefined; }
   if (s.challenge) { freshHouses(s); return undefined; }
   if (s.me.banned > s.turn) { setRole(s, 'opposition', s.me.tier, false); return undefined; }
-  const office = r === 'cm' ? 'cm' : r === 'pm' ? 'pm' : r === 'mayor' ? 'mayor' : r === 'thalaivar' ? 'thalaivar' : memberOffice(s.me.tier); const others = s.parties.filter(p => p.id !== s.me.partyId).sort((a, b) => b.vote - a.vote).slice(0, 2).map(p => p.leaderId); if (s.child?.rival && s.child.polId) others.unshift(s.child.polId);
-  s.campaign = { office, due: s.turn, partyId: s.me.partyId, momentum: -4, actions: {}, cashForVotes: 0, allies: [], rivals: others.slice(0, 2), by: false, spent: 0 }; note(s, 'Election', -4, 'You never filed papers, so your party filed them late'); void OFFICE_TIER; void pick; return runElection(s);
+  const office = r === 'cm' ? 'cm' : r === 'pm' ? 'pm' : r === 'mayor' ? 'mayor' : r === 'thalaivar' ? 'thalaivar' : memberOffice(s.me.tier); const others = opponents(s, office, s.parties.filter(p => p.id !== s.me.partyId));
+  s.campaign = { office, due: s.turn, partyId: s.me.partyId, momentum: -4, actions: {}, cashForVotes: 0, allies: [], rivals: others, by: false, spent: 0 }; note(s, 'Election', -4, 'You never filed papers, so your party filed them late'); void OFFICE_TIER; void pick; return runElection(s);
 }
 export function finish(s: GameState): void { s.phase = 'over'; s.crisis = null; s.offer = null; s.childEvent = null; s.legacy = makeLegacy(s); }

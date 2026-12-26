@@ -1,10 +1,10 @@
 import { blame, during } from './cause';
 import { mark } from './study';
-import { SERVICES, SERVICE_NAME, type ActResult, type Action, type Citizen, type Clue, type GameState, type Method, type Problem, type PromiseItem, type Service, type Tier } from './types';
-import { addCash, addGrp, addStat, childMark, clamp, makePol, news, remember, unit, money } from './core';
+import { SERVICES, SERVICE_NAME, type ActResult, type Action, type Citizen, type Clue, type GameState, type Method, type Office, type Problem, type PromiseItem, type Service, type Tier } from './types';
+import { addCash, addGrp, addStat, childMark, clamp, makePol, news, polById, remember, unit, money } from './core';
 import { chance, int, pick, range } from './rng';
 import { FALSE_LEADS, PROBLEMS, problemById, SPOT_NAME } from './content/problems';
-import { RIVAL_AGE, CHILD_AGE, ROLES } from './content/story';
+import { RIVAL_AGE, LEADER_AGE, CHILD_AGE, ROLES } from './content/story';
 import { clauseById } from './content/clauses';
 
 /* ---------- Problems and evidence ---------- */
@@ -49,11 +49,13 @@ export function tickChild(s: GameState): void {
   const k = s.child, c = s.citizens.find(x => x.child); if (!k || !c) return; const age = childAge(s); c.age = age; c.job = age < 12 ? 'Pupil, primary school' : age < 18 ? 'Pupil, high school' : age < 22 ? 'College student' : age < RIVAL_AGE ? 'Organiser in the low colony' : 'Politician';
   if (!k.rival && s.turn % 4 === 0 && age > CHILD_AGE) { const v = s.areas.village.services, x = (v.schools + v.health + v.homes) / 3; const d = clamp((x - s.areas.village.expect) * .22, -4, 4); if (Math.abs(d) >= 1) { k.stance = clamp(k.stance + d, -100, 100); k.log.push({ turn: s.turn, text: d > 0 ? `At ${age}, my school and my street were getting better.` : `At ${age}, my school and my street were getting worse.`, delta: Math.round(d * 10) / 10 }); if (k.log.length > 16) k.log.splice(2, 1); } }
   if (!k.rival && age >= RIVAL_AGE) {
-    during(s, 'event', [...k.log].filter(l => l.c).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 4).map(l => l.c), `${k.name} enters politics`, () => { k.rival = true; const party = pick(s, s.parties.filter(p => p.id !== s.me.partyId)), p = makePol(s, party.id); p.name = k.name; p.g = k.g; p.skill = clamp(66 + Math.abs(k.stance) * .16, 60, 90); p.greed = .1; p.dirt = 6; p.origin = 'child'; p.grudge = clamp(35 - k.stance * .5); k.polId = p.id; party.leaderId = p.id; party.vote += .03;
-    if (s.campaign && s.campaign.office !== 'president') s.campaign.rivals = [p.id, ...s.campaign.rivals].slice(0, 2);
-    news(s, `${k.name}, 25, joins ${party.name}`, k.stance >= 20 ? '"Someone kept a promise to me once. I am here to see that it is not an accident."' : k.stance <= -20 ? '"I know exactly what a broken promise weighs. I carried it to school."' : '"I grew up inside their decisions. I would like to make some."', 0); });
-  }
+    during(s, 'event', [...k.log].filter(l => l.c).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 4).map(l => l.c), `${k.name} enters politics`, () => { k.rival = true; const party = pick(s, s.parties.filter(p => p.id !== s.me.partyId)), p = makePol(s, party.id); p.name = k.name; p.g = k.g; p.skill = clamp(66 + Math.abs(k.stance) * .16, 60, 90); p.greed = .1; p.dirt = 6; p.origin = 'child'; p.grudge = clamp(35 - k.stance * .5); k.polId = p.id; party.vote += .02;
+    if (s.campaign && childStands(s, s.campaign.office)) s.campaign.rivals = [p.id, ...s.campaign.rivals.filter(r => polById(s, r)?.partyId !== party.id)].slice(0, 2);
+    news(s, `${k.name}, ${age}, joins ${party.name}`, k.stance >= 20 ? '"Someone kept a promise to me once. I am here to see that it is not an accident."' : k.stance <= -20 ? '"I know exactly what a broken promise weighs. I carried it to school."' : '"I grew up inside their decisions. I would like to make some."', 0); });
+  } else if (k.rival && k.polId && age >= LEADER_AGE) { const p = s.pols.find(x => x.id === k.polId), party = s.parties.find(x => x.id === p?.partyId); if (p && party && !p.ruined && !k.leads) { k.leads = true; if (party.leaderId !== p.id) { party.leaderId = p.id; news(s, `${party.name} chooses ${k.name}, ${age}, as its leader`, 'Four years of village meetings, and a list of every promise you made.', 0); } } }
 }
+/** Old enough for that office on the day of the vote? 21 for a village or a city, 25 for the Assembly and Parliament. */
+export const childStands = (s: GameState, office: Office): boolean => !!s.child?.rival && !!s.child.polId && office !== 'president' && childAge(s) >= ROLES[office].minAge && !polById(s, s.child.polId)?.ruined;
 export function talk(s: GameState, a: Extract<Action, { t: 'talk' }>): ActResult {
   const c = s.citizens.find(x => x.id === a.id); if (!c) return { ok: false, msg: 'They have gone home.' }; if (c.talked === s.turn) return { ok: false, msg: `You have already sat with ${c.name} this quarter.` };
   const free = s.used.filter(x => x === 'talk').length < 4; if (!free && s.days < 1) return { ok: false, msg: 'No working days left this quarter.' }; if (!free) s.days--; s.used.push('talk'); mark(s, 'talk'); c.talked = s.turn; s.stats.talks++; const tier: Tier = s.me.tier;

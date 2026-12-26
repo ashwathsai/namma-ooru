@@ -69,7 +69,7 @@ export interface Campaign { office: Office; due: number; partyId: string; moment
 export interface GroupVote { group: Group; share: number; support: number; why: string }
 export interface ElectionResult { turn: number; office: Office; won: boolean; you: number; field: { name: string; party: string; share: number }[]; groups: GroupVote[]; why: { label: string; pts: number }[]; seats?: Record<string, number>; total?: number; text: string }
 export interface Formation { office: 'mayor' | 'cm' | 'pm'; seats: Record<string, number>; need: number; tries: number; partners: string[]; asks: Record<string, { text: string; price: 'post' | 'scheme' | 'cash' | 'clean'; paid: boolean }>; refused: string[] }
-export interface ChildStory { citizenId: string; name: string; g: 'f' | 'm'; bornTurn: number; stance: number; log: { turn: number; text: string; delta: number; c?: number }[]; rival: boolean; polId?: string; events: string[]; peace: number }
+export interface ChildStory { citizenId: string; name: string; g: 'f' | 'm'; bornTurn: number; stance: number; log: { turn: number; text: string; delta: number; c?: number }[]; rival: boolean; leads?: boolean; polId?: string; events: string[]; peace: number }
 export interface Challenge { id: string; turns: number; title: string; date?: string }
 export interface Report { turn: number; lines: LogLine[]; budget: BudgetLine[]; cash: number; trust: number; trustWas: number; heads: NewsItem[] }
 export interface Legacy { title: string; text: string; scores: { label: string; value: number; why: string }[]; total: number; epilogue: string[] }

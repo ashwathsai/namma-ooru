@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { migrate, newGame, VERSION, type NewGame } from '../../src/sim/init';
+import { challengeDef, migrate, newGame, VERSION, type NewGame } from '../../src/sim/init';
+import { rankedScore } from '../../src/sim/legacy';
+import { CHALLENGES, ROLES } from '../../src/sim/content/story';
+import { OFFICES } from '../../src/sim/career';
+import { opponents } from '../../src/sim/election';
+import { tickChild } from '../../src/sim/people';
 import { apply, cloneState, replay } from '../../src/sim/apply';
 import { dice, playQuarter } from '../../scripts/bot';
 import { blame, branch, causeOf, reach, totals } from '../../src/sim/cause';
@@ -116,4 +121,15 @@ describe('going back in time', () => {
 });
 describe('a fair village vote', () => {
   it('one piece of evidence wins about two in three; an idea nobody asked for nearly always fails', () => { const run = (ev: boolean) => { let ok = 0, n = 0; for (let seed = 1; seed <= 60; seed++) { const s = newGame(base({ seed: seed * 13 })); if (s.crisis) apply(s, { t: 'crisis', option: 0 }); const p = s.problems.find(x => x.status === 'open'); if (!p) continue; if (ev) apply(s, { t: 'investigate', id: p.id, method: 'site', onSite: true }); const say = 'Repair the school', a = advise(say, 'village'); if (!apply(s, { t: 'table', problemId: ev ? p.id : null, title: say, clauses: a.ids.map(x => ({ ...x })), funding: 'account', safeguards: [], say }).ok) continue; const b = s.bills.at(-1)!; apply(s, { t: 'vote', billId: b.id }); n++; if (b.status === 'passed') ok++; } return ok / n; }; expect(run(true)).toBeGreaterThan(.45); expect(run(true)).toBeLessThan(.92); expect(run(false)).toBeLessThan(.25); });
+});
+
+describe('ranked runs are fair', () => {
+  const ranked = (o: Partial<NewGame>) => newGame({ name: 'A', g: 'f', look: 1, stateId: 'TN', background: 'teacher', partyId: 'bridge', seed: 1, hard: 1, mode: 'daily', ...o } as NewGame);
+  it('the daily run is scored on the goals it shows', () => { for (let d = 1; d <= 9; d++) { const s = ranked({ date: `2027-02-0${d}` }); expect(rankedScore(s).goals.map(g => g.text)).toEqual(challengeDef(s)!.goal.map(g => g.text)); } });
+  it('no goal is met before the first move', () => { for (const c of CHALLENGES) { const s = ranked({ mode: 'challenge', challengeId: c.id }), met = rankedScore(s).goals.filter(g => g.met).map(g => g.text); expect(met.filter(t => !t.startsWith('Keep')), c.id).toEqual([]); } });
+  it('you cannot leave the office a ranked run is about', () => { for (const c of CHALLENGES) { const s = ranked({ mode: 'challenge', challengeId: c.id }); for (let q = 0; q < c.turns && s.phase === 'play'; q++) { for (const o of OFFICES) expect(apply(s, { t: 'contest', office: o }).ok).toBe(false); apply(s, { t: 'end' }); } expect(s.me.tier).toBe(ROLES[c.role].tier); } });
+});
+
+describe('the child at the ballot', () => {
+  it('takes the place of the party leader, so no party stands twice', () => { for (let i = 0; i < 12; i++) { const s = newGame({ name: 'A', g: 'f', look: 1, stateId: 'TN', background: 'teacher', partyId: 'bridge', seed: 900 + i, hard: 1, mode: 'career' }); s.turn = 47; tickChild(Object.assign(s, { turn: 48 })); const ids = opponents(s, 'ward', s.parties.filter(p => p.id !== 'bridge')), sides = ids.map(id => s.pols.find(p => p.id === id)!.partyId); expect(ids[0]).toBe(s.child!.polId); expect(new Set(sides).size).toBe(2); expect(opponents(s, 'mla', s.parties)).not.toContain(s.child!.polId); } });
 });
