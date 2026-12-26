@@ -20,11 +20,18 @@ Status: **version 1.0.0**, 26 December 2026. All planned features are built and 
 - 621 browser checks passed in Chrome at 1366x768, 390x844, 360x640 and 844x390 (`npm run e2e`, build first)
 - Long careers in all ten offices and in opposition, played by pressing the real buttons, used every kind of move except retiring
 
+## Going online (in progress)
+
+- [x] Wrangler installed, practice publish passed
+- [ ] Owner signs in with `npx wrangler login`
+- [ ] Make the database, put its id in wrangler.jsonc, make the table
+- [ ] Publish, then check the live site
+
 ## Not checked
 
 - No real phone, and no browser other than Chrome. Phone sizes were imitated in Chrome on the Mac.
 - Nobody has listened to the sound and music yet.
-- The server was tested on this Mac with a local database and a pretend AI. It has never run on Cloudflare, and wrangler.jsonc has not been read by Wrangler.
+- The server ran correctly on this Mac in Cloudflare's own engine (Wrangler 4.177.0), with a local database. It has not run on Cloudflare itself yet, and has not used the real AI.
 - Difficulty was tuned with bots, not with people.
 
 ## Known limits

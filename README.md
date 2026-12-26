@@ -48,7 +48,7 @@ Run `npm run build`, then upload the `dist` folder to any free static host. Clou
 
 ### Way 2: the game, score board and AI chat (Cloudflare free plan)
 
-1. Make a free Cloudflare account, then sign in from the terminal. This downloads Cloudflare's own tool, Wrangler.
+1. Make a free Cloudflare account, then sign in from the terminal. `npm install` has already installed Cloudflare's tool, Wrangler.
 
    ```bash
    npx wrangler login

@@ -14,7 +14,7 @@ Greetings and signs in other Indian scripts use the fonts already on the player'
 
 ## Only used to build and test
 
-Vite (MIT), Vitest and vite-node (MIT), TypeScript (Apache 2.0), Playwright (Apache 2.0), DefinitelyTyped types (MIT).
+Vite (MIT), Vitest and vite-node (MIT), TypeScript (Apache 2.0), Playwright (Apache 2.0), Wrangler (MIT or Apache 2.0), DefinitelyTyped types (MIT).
 
 ## Facts
 
