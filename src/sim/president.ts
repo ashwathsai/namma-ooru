@@ -28,6 +28,7 @@ export function fileAct(s: GameState, a: Extract<Action, { t: 'file' }>): ActRes
   const f = s.files.find(x => x.id === a.id); if (!f) return { ok: false, msg: 'That file is not on your desk.' }; const d = fileDef(f), gone = () => { s.files = s.files.filter(x => x !== f); }, title = d.title;
   if (!fileActions(d).some(x => x.how === a.how)) return { ok: false, msg: a.how === 'return' ? 'The Constitution does not let you return this kind of file.' : 'That is not possible with this file.' };
   if (a.how === 'hold') return { ok: true, msg: 'It stays on the left side of your desk. Delay is also a decision after a while.' };
+  if (f.sentBack && (a.how === 'return' || a.how === 'question')) return { ok: false, msg: 'You have asked once. The Constitution does not allow a second time.' };
   if (s.days < 1) return { ok: false, msg: 'No working days left this quarter.' };
   if (a.how === 'assent' || a.how === 'agree') {
     s.days--; gone(); if (f.sentBack) { applyFx(s, d.good, `${title} came into force`, 'union', .7); return { ok: true, msg: 'It came back unchanged, so the Constitution leaves you one answer. Your objections are on record for the next court.' }; }

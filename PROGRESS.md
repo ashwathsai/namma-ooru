@@ -1,6 +1,6 @@
 # Progress (read this first when resuming)
 
-Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). Version 1.0.0 is on `main` and is what players see online. Version 2 is not published. Publishing needs the owner's approval.
+Status: **version 2.0.0 is built and checked on branch `v2`** (plan: docs/PLAN-V2.md). It is not published. Version 1.0.0 is on `main` and is what players see online. Publishing version 2 needs the owner's approval.
 
 ## Version 2: done so far (26 December 2026)
 
@@ -16,7 +16,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Real places: any of 790 districts, 2.6 lakh village panchayats, 4,800 towns, 4,116 Assembly seats and 543 Lok Sabha seats can be the start of a career. One small file per district is loaded when it is opened. Hall sizes follow the real number of wards. No borders are drawn
 - [x] All 8 union territories. Five have no Assembly. Careers in Delhi and Chandigarh begin in the city. Delhi cannot make laws on police or land, Jammu and Kashmir cannot on police
 - [x] Local office names by state (Sarpanch, Pradhan, Mukhiya, Panchayat President and so on), with sources and law notes on the Real India page
-- [x] Tamil and Hindi: all 4,637 sentences the game can show, and every invented name, in both. A test fails if a new sentence is left out. The Real India page, real place names and the signs in the 3D world stay as they are
+- [x] Tamil and Hindi: all 5,846 sentences the game can show, and every invented name, in both. A test fails if a new sentence is left out. The Real India page, real place names and the signs in the 3D world stay as they are
 - [x] Ideas can be typed or spoken in Tamil and Hindi. 60 everyday ideas and 64 legal ones (harmful, unlawful, and lawful ones that sound close) are permanent tests. On first try, before any fixing, 55 of the 60 were read correctly
 - [x] Voice input with a privacy note, lines read aloud, larger text, stronger contrast, less movement, films that wait for a tap
 - [x] Original music in five moods, made in code
@@ -30,12 +30,17 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Version 2 scores are kept apart from version 1 scores
 - [x] Messages on a phone no longer cover the buttons, and a rise in stress, waste or debt is no longer shown in green
 
+- [x] Fixes from the last measuring: a big party no longer serves under a tiny one when a government is formed, the race for President is a real contest, a file that Parliament passed again can only be signed, and the ten challenges and the daily goals were retuned
+
 ## Version 2: last checks (26 December 2026)
 
-- 451 rule and server tests passed, type check clean, build works
-- All browser checks passed after the sharing work: desk screens 334, Tamil and Hindi 188, real places, spots and every 3D place, dialogs, first quarter and mission, direct buttons, long play, ranked runs, rewind, sharing 34, 44 against the real server code, a table of neighbours 78 in three languages, and 23 with two browsers at one table
+- 503 rule and server tests passed (470 and 33), type check clean, build works
+- 1,190 browser checks passed in Chrome at 1366x768, 390x844, 360x640 and 844x390, plus 44 against the real server code and 23 with two browsers at one table
+- Old saves: 36 careers made by the real version 1 code opened with the same office, date and money and played 30 more quarters. In a real browser, version 1 was swapped for version 2 at the same address and the career went on (`node tests/e2e/upgrade.mjs <version 1 dist>`, 18 checks)
+- Smooth: 60 frames a second in all five places at phone size with the processor slowed 4 times (`node tests/e2e/smooth.mjs`). The graphics chip was the Mac's, so this is not proof for a cheap phone. Low graphics draws about a third as much
+- Hard but possible: careful play by a bot meets 28% to 68% of the challenge goals, doing nothing meets 0% (33% in one). An honest player who climbs on purpose becomes Prime Minister in about 3 of 10 careers and President in about 1 of 3
+- A dry run of publishing worked. Nothing was put online
 - Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
-- Careful play by a bot meets 34% to 71% of the challenge goals. Doing nothing meets 0% to 33%
 
 ## Version 2: still to do, in order
 
@@ -50,7 +55,8 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
    - done: invented news houses you can talk to, please or anger
    - done: passers-by with a name, family, job and money, and a stated share of the people
    - done: invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
-8. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.
+8. Done: full checks, old saves, README, licences
+9. Waiting for the owner: publish. Steps: add the new tables to the live database (README, step 4), `npx wrangler deploy`, `node scripts/live.mjs <address>`. The gallery of player scenarios stays closed until the owner sets a key (README, step 6)
 
 ## Version 2: known gaps so far
 
@@ -63,6 +69,9 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - The list of which states touch was written from general knowledge, not from an official file. States that touch only at sea are not neighbours
 - Tables for friends were tested with two browsers on one computer and a local database, not yet on the live server
 - State Legislative Councils (the second house in six states) are not in the game
+- How hard the daily challenge is changes a lot from day to day (a careful bot meets 0% to 100% of the goals). It is the same for everyone on that day
+- The five foreign countries, their trade figures and the way a border cools are invented and simplified
+- Difficulty was tuned with bots, not with people
 
 # Version 1 record
 

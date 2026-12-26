@@ -2,7 +2,17 @@
 
 A free, tough 3D browser game about Indian governance. You start as a Ward Member with eleven votes to spare and can rise to Mayor, Chief Minister, Prime Minister or President, or fall into opposition.
 
-It is a simulation. Every politician, party, company and citizen in the game is invented. Real office-holders appear only on the "Real India" page, with sources and a date.
+It is a simulation. Every politician, party, company, citizen and foreign country in the game is invented. Real office-holders appear only on the "Real India" page, with sources and a date.
+
+What you can do in version 2:
+
+- Start in a real district, town, panchayat or constituency, with the local names for each office
+- Propose any law or project in your own words, typed or spoken, in English, Tamil or Hindi. The game says what the law allows and shows a range of results before you decide
+- See how one decision caused later events, walk a day as someone it touched, and rewind time in practice mode
+- Face a rival who studies you, news houses that remember, money crises, and a child who may grow up to stand against you
+- Tap anybody in the street to see their job, family, money and what they think of you
+- Play the daily challenge, write and share your own scenario, or run neighbouring states with friends
+- Make a front page and a short film of your term on your own device
 
 ## Run it on your Mac
 
