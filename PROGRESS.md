@@ -1,6 +1,6 @@
 # Progress (read this first when resuming)
 
-Status: **version 2.0.0 is built and checked on branch `v2`** (plan: docs/PLAN-V2.md). It is not published. Version 1.0.0 is on `main` and is what players see online. Publishing version 2 needs the owner's approval.
+Status: **version 2.0.0 is live** since 26 December 2026, published from branch `v2` with the owner's approval (plan: docs/PLAN-V2.md): https://namma-ooru.ashwathsai0606.workers.dev. Version 1.0.0 is on `main`. To go back to version 1 online: `npx wrangler rollback 16da6a9d-7af4-4356-921b-56588bc7ae36`.
 
 ## Version 2: done so far (26 December 2026)
 
@@ -39,7 +39,7 @@ Status: **version 2.0.0 is built and checked on branch `v2`** (plan: docs/PLAN-V
 - Old saves: 36 careers made by the real version 1 code opened with the same office, date and money and played 30 more quarters. In a real browser, version 1 was swapped for version 2 at the same address and the career went on (`node tests/e2e/upgrade.mjs <version 1 dist>`, 18 checks)
 - Smooth: 60 frames a second in all five places at phone size with the processor slowed 4 times (`node tests/e2e/smooth.mjs`). The graphics chip was the Mac's, so this is not proof for a cheap phone. Low graphics draws about a third as much
 - Hard but possible: careful play by a bot meets 28% to 68% of the challenge goals, doing nothing meets 0% (33% in one). An honest player who climbs on purpose becomes Prime Minister in about 3 of 10 careers and President in about 1 of 3
-- A dry run of publishing worked. Nothing was put online
+- Live site checked after publishing: opens in under 2 seconds, walking, AI answers, saving, score board and place files at laptop and phone sizes (`node scripts/live.mjs <address>`), and two browsers playing a quarter at one table on the live server (`node scripts/live-table.mjs <address>`)
 - Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
 
 ## Version 2: still to do, in order
@@ -56,7 +56,7 @@ Status: **version 2.0.0 is built and checked on branch `v2`** (plan: docs/PLAN-V
    - done: passers-by with a name, family, job and money, and a stated share of the people
    - done: invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
 8. Done: full checks, old saves, README, licences
-9. Waiting for the owner: publish. Steps: add the new tables to the live database (README, step 4), `npx wrangler deploy`, `node scripts/live.mjs <address>`. The gallery of player scenarios stays closed until the owner sets a key (README, step 6)
+9. Done: published. The live database has the new tables. The gallery of player scenarios stays closed until the owner sets a key (README, step 6)
 
 ## Version 2: known gaps so far
 
@@ -67,7 +67,7 @@ Status: **version 2.0.0 is built and checked on branch `v2`** (plan: docs/PLAN-V
 - The film was tried only in Chrome on a laptop. Safari and real phones are untested. Where a browser cannot record, the game says so
 - The word filter for scenarios is a list. The owner's reading is the real check
 - The list of which states touch was written from general knowledge, not from an official file. States that touch only at sea are not neighbours
-- Tables for friends were tested with two browsers on one computer and a local database, not yet on the live server
+- Tables for friends were tried on the live server for one quarter with two browsers on one computer, not yet by friends in different places
 - State Legislative Councils (the second house in six states) are not in the game
 - How hard the daily challenge is changes a lot from day to day (a careful bot meets 0% to 100% of the goals). It is the same for everyone on that day
 - The five foreign countries, their trade figures and the way a border cools are invented and simplified
