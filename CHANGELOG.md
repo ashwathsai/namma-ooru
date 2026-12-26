@@ -1,6 +1,6 @@
 # Changes
 
-## Not published on the live site yet
+## 2.0.1, 26 December 2026
 
 - Laws that name a group of people, such as "Run more buses for women", are now shown fully in Tamil and Hindi. Before, their names stayed in English. A test now covers every possible law name.
 - The credits page links to the full credit lines for place names and census figures.

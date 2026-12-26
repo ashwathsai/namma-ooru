@@ -1,6 +1,6 @@
 # Progress (read this first when resuming)
 
-Status: **version 2.0.0 is live** since 26 December 2026, with the owner's approval (plan: docs/PLAN-V2.md): https://namma-ooru.ashwathsai0606.workers.dev. Branch `v2` is merged into `main`, so work goes on from `main`. Version 1.0.0 ends at commit `059edbb`. To go back to version 1 online: `npx wrangler rollback 16da6a9d-7af4-4356-921b-56588bc7ae36`.
+Status: **version 2.0.1 is live** since 26 December 2026, with the owner's approval (plan: docs/PLAN-V2.md): https://namma-ooru.ashwathsai0606.workers.dev. Branch `v2` is merged into `main`, so work goes on from `main`. Version 1.0.0 ends at commit `059edbb`. To go back to 2.0.0 online: `npx wrangler rollback 759cdd7c-361a-4a0b-8db9-29aaac289ee0`, to version 1: `npx wrangler rollback 16da6a9d-7af4-4356-921b-56588bc7ae36`.
 
 ## Version 2: done so far (26 December 2026)
 
@@ -50,7 +50,7 @@ Status: **version 2.0.0 is live** since 26 December 2026, with the owner's appro
 - [x] Every file and the whole Git history searched for keys, passwords and private data
 - [x] Found while making the pictures and fixed: laws that name a group of people ("Run more buses for women") stayed in English in Tamil and Hindi. All 58,697 names a law can have are now tested
 - [x] Three speed tests failed when the computer was busy. They now take the fastest of several runs, with the same limits
-- [ ] The live site still shows the older translations and credits page. It needs one more publish, with the owner's approval
+- [x] Version 2.0.1 published to the live site with the owner's approval: group law names in Tamil and Hindi, and the data credits link. Rules, scores and saves are unchanged. Checked on the live address at laptop and phone sizes: opening, walking, AI answers, saving, and the fix in both languages
 - [x] Public since 26 December 2026, with the owner's approval: https://github.com/ashwathsai/namma-ooru. The whole history was published unchanged, as the owner chose. Private security reports are on. Checked without signing in: the pages, the pictures and a fresh clone
 - To send a later change there: commit on `main`, then `git push`. Never force it. Ask the owner first
 
