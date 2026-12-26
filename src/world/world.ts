@@ -145,7 +145,7 @@ export class World {
   skipShot(): void { this.nextShot(); }
   stopFilm(): void { const r = this.reel; if (!r) return; this.reel = null; for (const m of this.marks.values()) m.mesh.visible = true; this.camPos.set(0, -99, 0); if (this.traffic) this.traffic.group.visible = true; r.done(); }
   get filming() { return !!this.reel; }
-  private play(dt: number): void { const r = this.reel!, s = r.shots[r.i]!; r.t += dt; s.tick?.(Math.min(1, r.t / s.dur)); const k0 = this.calm ? .5 : Math.min(1, r.t / s.dur), k = k0 * k0 * (3 - 2 * k0), l2 = s.look2 ?? s.look, mix = (a: number, b: number) => a + (b - a) * k; this.cam.position.set(mix(s.from[0], s.to[0]), mix(s.from[1], s.to[1]), mix(s.from[2], s.to[2])); this.cam.lookAt(mix(s.look[0], l2[0]), mix(s.look[1], l2[1]), mix(s.look[2], l2[2])); if (r.t >= s.dur) this.nextShot(); }
+  private play(dt: number): void { const r = this.reel!, s = r.shots[r.i]!; r.t += dt; s.tick?.(Math.min(1, r.t / s.dur)); const k0 = this.calm ? .5 : Math.min(1, r.t / s.dur), k = k0 * k0 * (3 - 2 * k0), l2 = s.look2 ?? s.look, mix = (a: number, b: number) => a + (b - a) * k; this.cam.position.set(mix(s.from[0], s.to[0]), mix(s.from[1], s.to[1]), mix(s.from[2], s.to[2])); this.cam.lookAt(mix(s.look[0], l2[0]), mix(s.look[1], l2[1]), mix(s.look[2], l2[2])); if (r.t >= s.dur && !this.patient) this.nextShot(); }
   spotAt(spot: string): { x: number; z: number } { const p = this.place.site.spots as Partial<Record<string, { x: number; z: number }>>; return p[spot] ?? p.road ?? p.office ?? this.place.spawn; }
   private clear(a: V3, x: number, z: number): boolean { for (let k = 0; k <= 9; k++) { const q = k / 9, u = a[0] + (x - a[0]) * q * .86, w = a[2] + (z - a[2]) * q * .86; if (!this.free(u, w, .35) || this.laws.some(l => Math.hypot(l.x - u, l.z - w) < 1.15) || Math.hypot(this.place.board.x - u, this.place.board.z - w) < 1.6) return false; } return true; }
   /** Finds open ground near a spot, builds the picture there, and returns a slow shot of it. */
@@ -168,7 +168,7 @@ export class World {
   tidy(): void { const day = new Set(this.fxCast.filter(q => q.id === 'day')); this.mass.remove(q => day.has(q)); this.fxCast = this.fxCast.filter(q => !day.has(q)); for (const f of this.idlers) if (f.p.y < -9 && this.free(f.x, f.z, .3) && !this.fxCast.some(q => Math.hypot(q.x - f.x, q.z - f.z) < 1.2)) f.p.y = 0; }
   private add(cast: Cast[]): void { cast.forEach((c, i) => { const l = lookFor(Math.round(c.x * 17 + c.z * 7) + i * 71 + 400, c.g, c.age), p = this.mass.add(c.outfit ? { ...l, outfit: c.outfit, bottom: 0x3b3a36 } : l, c.x, 0, c.z, c.ry, `f${i}`); if (p) { p.wave = c.wave ?? 0; p.sit = c.sit ?? 0; this.fxCast.push(p); } }); }
   /** Keeps the last picture of a film on screen while the result is read. */
-  hold = false;
+  hold = false; /** Films wait for a tap. */ patient = false;
   /** A count by raised hands under the banyan, one villager at a time. */
   async hands(v: VoteResult, tick: (y: number, n: number, a: number) => void): Promise<void> {
     const X = -11.5, Z = 20.6, N = v.yes + v.no + v.abstain, all: Person[] = []; for (const w of this.idlers) if (Math.hypot(w.x - X, w.z - 23) < 6) w.p.y = -20; for (let i = 0; i < N; i++) { const a = -1.45 + i / Math.max(1, N - 1) * 2.9, R = 4.1 + (i % 2) * .9, l = lookFor(i * 97 + 31, i % 2 ? 'f' : 'm', 26 + (i * 13) % 46), p = this.mass.add(l, X + Math.sin(a) * R, 0, Z + Math.cos(a) * R, a + Math.PI, `h${i}`); if (p) { all.push(p); this.fxCast.push(p); } }

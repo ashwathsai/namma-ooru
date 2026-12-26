@@ -14,4 +14,5 @@ export function listen(lang: string, on: (text: string) => void, end: (problem: 
 }
 /** Reads a line aloud, if the player asked for it and the device has a voice for the language. */
 export function speak(text: string, lang: string): void { const S = globalThis.speechSynthesis; if (!S) return; S.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang; const v = S.getVoices().find(x => x.lang.replace('_', '-').startsWith(lang.slice(0, 2))); if (v) u.voice = v; u.rate = .98; S.speak(u); }
+export const hasVoice = (lang: string): boolean => (globalThis.speechSynthesis?.getVoices() ?? []).some(v => v.lang.startsWith(lang.slice(0, 2)));
 export const quiet = (): void => globalThis.speechSynthesis?.cancel();

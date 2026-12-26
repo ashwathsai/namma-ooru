@@ -13,6 +13,7 @@
     "balance": "vite-node scripts/balance.ts"
   },
   "dependencies": {
+    "@fontsource-variable/anek-devanagari": "^6.0.0",
     "@fontsource-variable/anek-latin": "^6.0.0",
     "@fontsource-variable/anek-tamil": "^6.0.0",
     "three": "^0.188.0"

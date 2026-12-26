@@ -1,5 +1,5 @@
 // Plays the built game like a person would, at laptop and phone sizes. Usage: npm run build && npm run e2e [-- part,part]
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { launch, open } from './lib.mjs';
 const only = process.argv[2]?.split(','), sizes = process.argv[3]?.split(','), results = [], ok = (n, c, d = '') => { results.push([n, !!c, d]); if (!c) console.log('  FAIL', n, d); };
 const IDEAS = [...(await readFile(new URL('../sim/ideas100.ts', import.meta.url), 'utf8')).matchAll(/^\s*\['\w+', (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")/gm)].map(m => (m[1] ?? m[2]).replace(/\\'/g, "'"));
@@ -13,6 +13,20 @@ const layout = (page, touch) => page.evaluate(touch => {
 }, touch);
 const begin = (page, setup) => page.evaluate(o => { APP.start({ name: 'Kayal Devi', g: 'f', look: 138, stateId: 'TN', background: 'teacher', partyId: 'lamp', seed: 11, hard: 1, mode: 'career', ...o }); while (APP.playing() === false) APP.close(); }, setup);
 const shut = page => page.evaluate(() => { for (let i = 0; i < 12 && !APP.playing(); i++) APP.close(); });
+const inWords = async (b, size, l) => {
+    const g = await open(b, size), p = g.page, touch = size !== 'laptop', S = (f, a) => p.evaluate(f, a), tap = async sel => { const l = p.locator(sel).first(); await l.scrollIntoViewIfNeeded(); await (touch ? l.tap() : l.click()); await p.waitForTimeout(160); }, fits = async n => { const bad = await layout(p, touch); ok(`${size} words: ${n}`, !bad.length, bad.join(' | ')); }, words = {};
+    const say = { ta: 'பூட்டை உடைத்து சாவியை மகளிர் குழுவிடம் கொடு', hi: 'ताला तोड़ो और चाबी महिला समूह को दो' }, letter = { ta: /[\u0b80-\u0bff]/, hi: /[\u0900-\u097f]/ };
+    const title = () => S(() => document.querySelector('#title .sub').textContent + document.querySelector('#title .foot').textContent + document.getElementById('b-desk').getAttribute('aria-label') + document.getElementById('sim').textContent); await p.waitForTimeout(400); const before = await title();
+    try {
+      await tap(`#title [data-do="lang:${l}"]`); await p.waitForTimeout(400); ok(`${size} ${l} title changes`, letter[l].test(await S(() => document.querySelector('#title .sub').textContent)) && await S(l => document.documentElement.lang === l, l)); await fits(`${l} title`); await g.shot(`${l}-title`);
+      await tap('#title [data-do="first"]').catch(() => S(() => APP.command('first'))); await p.waitForTimeout(600); ok(`${size} ${l} film speaks it`, letter[l].test(await S(() => document.querySelector('#cap p').textContent))); await g.shot(`${l}-film`); await S(() => { while (APP.world.filming) APP.skip(); }); await p.waitForTimeout(300); await S(() => APP.show('first')); await p.fill('#dlg #say', say[l]); await tap('#dlg [data-do="first-say"]'); ok(`${size} ${l} idea is understood`, await S(() => APP.ui.draft.clauses.length > 0), await S(() => JSON.stringify(APP.ui.idea.adv?.level))); await fits(`${l} the officer`); await g.shot(`${l}-officer`);
+      for (const role of ['ward', 'cm', 'president']) { await begin(p, { role, seed: 21, practice: true }); await S(() => APP.do({ t: 'end' })); await S(() => { APP.show('report'); }); await p.waitForTimeout(60); await fits(`${l} ${role} report`); await g.shot(`${l}-${role}-report`); await shut(p); for (const t of role === 'president' ? ['president', 'desk'] : TABS) { await S(t => APP.open(t), t); await p.waitForTimeout(50); await fits(`${l} ${role} ${t}`); if (role !== 'president') await g.shot(`${l}-${role}-${t}`); } await shut(p); await p.waitForTimeout(80); if (role === 'ward') { await fits(`${l} walking about`); await g.shot(`${l}-hud`); } }
+      for (const d of ['new', 'challenges', 'help', 'menu', 'credits', 'map', 'rewind', 'crisis']) { await S(d => { if (d === 'crisis' && !APP.s.crisis) return; APP.show(d); }, d); await p.waitForTimeout(80); await fits(`${l} page ${d}`); await p.waitForTimeout(250); await g.shot(`${l}-page-${d}`); await shut(p); }
+      words[l] = await S(() => [...WORDS]); await S(() => APP.command('title')); await p.waitForTimeout(150); const yes = p.locator('#dlg [data-do="yes"]'); if (await yes.count()) await tap('#dlg [data-do="yes"]'); await p.waitForTimeout(250);
+    } catch (e) { ok(`${size} ${l}`, false, String(e).slice(0, 260)); await g.shot(`${l}-stuck`); }
+    await tap('#title [data-do="lang:en"]'); await p.waitForTimeout(200); const after = await title(); ok(`${size} ${l} back to English, nothing left behind`, before === after, after.slice(0, 160)); if (process.env.WORDS) await writeFile(`${process.env.WORDS}${l}-${size}.json`, JSON.stringify(words));
+    ok(`${size} ${l} words: no errors`, !g.errors.length, g.errors.slice(0, 3).join(' | ')); await g.ctx.close();
+  };
 const parts = {
   /** Every desk screen, for every office. */
   async screens(b, size) {
@@ -117,6 +131,8 @@ const parts = {
     } catch (e) { ok(`${size} places`, false, String(e).slice(0, 300)); await g.shot('real-stuck'); }
     const errs = g.errors.filter(e => !/ERR_FAILED/.test(e)); ok(`${size} places: no errors`, !errs.length, errs.slice(0, 3).join(' | ')); await g.ctx.close();
   },
+  /** Tamil and Hindi: the buttons, the first morning said in that language, every desk screen, and back to English without a trace. */
+  ta: (b, size) => inWords(b, size, 'ta'), hi: (b, size) => inWords(b, size, 'hi'),
   /** Moves that need luck in a normal career, each made with its real button: proof against a rival, a day under your law, and the child you met, now your opponent. */
   async direct(b, size) {
     const g = await open(b, size), p = g.page, S = (f, a) => p.evaluate(f, a), settle = async () => { for (let i = 0; i < 80 && await S(() => APP.voting || APP.world.filming); i++) { await S(() => APP.skip()); await p.waitForTimeout(60); } };
