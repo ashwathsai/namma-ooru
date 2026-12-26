@@ -1,6 +1,7 @@
+import { ideaClause } from '../idea';
 import type { Fx, Service, Tier, Vec } from '../types';
 /** Policy levers. `now` and `later` are for level 2; level 1 and 3 scale. cost.cap and cost.year are shares of one year's revenue. */
-export interface ClauseDef { id: string; name: string; what: string; svc: Service; tiers: Tier[]; cap: number; year: number; now?: Fx; later: { in: number; fx: Fx; why: string }[]; vec: Vec; legal: number; graft: number; catch: string }
+export interface ClauseDef { id: string; name: string; what: string; svc: Service; tiers: Tier[]; cap: number; year: number; now?: Fx; later: { in: number; fx: Fx; why: string }[]; vec: Vec; legal: number; graft: number; catch: string; /** the classic clauses this idea is equal to */ like?: string[] }
 const A: Tier[] = ['village', 'city', 'state', 'union'], B: Tier[] = ['city', 'state', 'union'], C: Tier[] = ['state', 'union'], L: Tier[] = ['village', 'city', 'state'];
 export const CLAUSES: ClauseDef[] = [
   { id: 'borewell', name: 'Drill deep borewells', what: 'Fast water from far below ground.', svc: 'water', tiers: L, cap: .014, year: .002, now: { svc: { water: 6 }, grp: { farmers: 2, women: 2 } }, later: [{ in: 6, fx: { svc: { water: -5, nature: -4 } }, why: 'The deep borewells pulled the water table down' }], vec: { welfare: .4, green: -.6 }, legal: 0, graft: .3, catch: 'Empties the ground in about six quarters.' },
@@ -47,4 +48,6 @@ export const CLAUSES: ClauseDef[] = [
   { id: 'bankrules', name: 'Bar directors from lending to friends', what: 'Bank boards publish every large loan.', svc: 'jobs', tiers: C, cap: .003, year: .001, now: { grp: { traders: -3 } }, later: [{ in: 2, fx: { econ: { bank: -14 }, svc: { jobs: 3 } }, why: 'Clean lending rules calmed the banks' }], vec: { clean: .7, market: -.2 }, legal: .08, graft: 0, catch: 'Credit tightens for a while.' },
   { id: 'reserve', name: 'Fuel and grain reserve', what: 'Ninety days in tanks and silos.', svc: 'jobs', tiers: C, cap: .028, year: .002, later: [{ in: 3, fx: { buffer: 30 }, why: 'The reserve was filled' }], vec: { order: .4, market: -.2, welfare: .1 }, legal: 0, graft: .35, catch: 'Looks like waste until the week it saves you.' },
 ];
-export const clauseById = (id: string): ClauseDef => { const c = CLAUSES.find(x => x.id === id); if (!c) throw new Error('Unknown clause ' + id); return c; };
+/** Finds a listed clause, or reads an idea written inside the id. */
+export const clauseById = (id: string): ClauseDef => { const c = findClause(id); if (!c) throw new Error('Unknown clause ' + id); return c; };
+export const findClause = (id: string): ClauseDef | null => id.startsWith('i:') ? ideaClause(id) : CLAUSES.find(x => x.id === id) ?? null;

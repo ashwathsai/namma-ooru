@@ -1,7 +1,7 @@
 import { AXES, GROUPS, SERVICES, SERVICE_NAME, type ActResult, type Action, type Axis, type Bill, type BillClause, type Funding, type Fx, type GameState, type Group, type Problem, type Safeguard, type Service, type Tier } from './types';
 import { addCash, addGrp, addStat, addSvc, applyFx, childMark, clamp, money, newId, news, note, polById, remember, unit, LIKES } from './core';
 import { chance, int, range, rnd } from './rng';
-import { clauseById, type ClauseDef } from './content/clauses';
+import { clauseById, findClause, type ClauseDef } from './content/clauses';
 import { problemById, type CauseDef } from './content/problems';
 import { ROLES } from './content/story';
 import { askNeedsClause, blocName, holdVote, inGov, makeBloc } from './house';
@@ -18,8 +18,9 @@ export const FUNDINGS: Funding[] = ['account', 'reallocate', 'tax', 'borrow', 'p
 export const SAFEGUARDS: Safeguard[] = ['audit', 'etender', 'sunset', 'hearing'];
 
 export function fitOf(cause: string, defCauses: CauseDef[], clauseId: string): 'root' | 'other' | 'none' {
-  if (defCauses.find(c => c.id === cause)?.fix.includes(clauseId)) return 'root';
-  return defCauses.some(c => c.fix.includes(clauseId)) ? 'other' : 'none';
+  const same = [clauseId, ...(findClause(clauseId)?.like ?? [])];
+  if (defCauses.find(c => c.id === cause)?.fix.some(f => same.includes(f))) return 'root';
+  return defCauses.some(c => c.fix.some(f => same.includes(f))) ? 'other' : 'none';
 }
 /** Everything a draft adds up to. The interface shows exactly these numbers. */
 export function priceBill(s: GameState, clauses: BillClause[], funding: Funding, safeguards: Safeguard[], amendment = false) {
