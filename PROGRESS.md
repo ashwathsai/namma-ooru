@@ -41,6 +41,7 @@ Status: **version 2.0.0 is live** since 26 December 2026, published from branch 
 - Hard but possible: careful play by a bot meets 28% to 68% of the challenge goals, doing nothing meets 0% (33% in one). An honest player who climbs on purpose becomes Prime Minister in about 3 of 10 careers and President in about 1 of 3
 - Live site checked after publishing: opens in under 2 seconds, walking, AI answers, saving, score board and place files at laptop and phone sizes (`node scripts/live.mjs <address>`), and two browsers playing a quarter at one table on the live server (`node scripts/live-table.mjs <address>`)
 - Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
+- The owner tried version 2 on their own phone and said it works well. They did not say which parts they tried, so the sound, the film on an iPhone and the Tamil and Hindi still count as unchecked
 
 ## Version 2: still to do, in order
 
