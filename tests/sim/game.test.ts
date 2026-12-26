@@ -80,3 +80,10 @@ describe('careers', () => {
   it('switching role keeps old offices on record', () => { const s = newGame(base()); setRole(s, 'mla', 'state', true); expect(s.me.offices.map(o => o.role)).toEqual(['ward', 'mla']); });
   it('all ranked challenges end after their set number of quarters', () => { for (const c of CHALLENGES) { const s = run(newGame(base({ mode: 'challenge', challengeId: c.id })), 30); expect(s.phase, c.id).toBe('over'); expect(s.turn).toBe(c.turns); const r = rankedScore(s); expect(r.total).toBeGreaterThan(0); expect(r.total).toBeLessThanOrEqual(10000); } });
 });
+
+describe('every result is explained', () => {
+  it('still gives reasons in the report after the log is full', () => {
+    const s = newGame({ name: 'Long', g: 'f', look: 1, stateId: 'TN', background: 'teacher', partyId: 'lamp', seed: 5, hard: 1, mode: 'career' }); for (let i = 0; i < 420; i++) s.log.push({ turn: 0, what: 'Old', delta: 1, why: 'Old news' });
+    apply(s, { t: 'end' }); expect(s.report!.lines.length).toBeGreaterThan(3); expect(s.report!.lines.some(l => l.why === 'Old news')).toBe(false);
+  });
+});

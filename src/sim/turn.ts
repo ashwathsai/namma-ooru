@@ -20,7 +20,7 @@ const TIER: Tier[] = ['village', 'city', 'state', 'union'];
 /** Three months pass. The order is fixed: money, services, courts, people, elections, then new trouble. */
 export function endQuarter(s: GameState): ActResult {
   if (s.phase === 'formation') return { ok: false, msg: 'Form a government first.' }; if (s.phase === 'over') return { ok: false, msg: 'This story has ended.' };
-  const trustWas = trust(s), mark = s.log.length, newsMark = s.news.length; void newsMark; const from = s.turn;
+  const trustWas = trust(s), mark = s.log.at(-1); const from = s.turn;
   if (s.crisis) ignoreCrisis(s);
   if (s.childEvent && s.child) { s.child.events.push(s.childEvent); s.child.stance = clamp(s.child.stance - 9, -100, 100); s.child.log.push({ turn: s.turn, text: 'I waited outside your office. You never came out.', delta: -9 }); s.childEvent = null; }
   s.offer = null; s.ministerOffer = null; s.turn++; s.used = s.used.filter(x => x.startsWith('pw:') || x.startsWith('file:')); if (s.used.length > 60) s.used = s.used.slice(-50); s.weather = 'clear'; s.protest = Math.max(0, s.protest - 25);
@@ -35,7 +35,7 @@ export function endQuarter(s: GameState): ActResult {
   const def = challengeDef(s); if (def) { const i = def.crisis.length > 1 ? Math.round(s.turn / Math.max(1, Math.floor((def.turns - 1) / def.crisis.length))) : 0, at = def.crisis.length ? Math.floor((def.turns - 1) / def.crisis.length) : 99; if (i > 0 && i < def.crisis.length && s.turn === i * at && s.me.role === def.role) startCrisis(s, def.crisis[i]!); else if (s.turn < def.turns - 1) maybeCrisis(s); } else maybeCrisis(s);
   if (!s.crisis && s.phase === 'play') maybeOffer(s); if (!s.crisis && s.phase === 'play' && s.me.tier === 'village') maybeChildEvent(s); else if (!s.crisis && !s.offer && s.phase === 'play') maybeChildEvent(s); newFiles(s); s.days = ROLES[s.me.role].days;
   if (s.weather === 'clear') { const st = stateById(s.me.stateId), q = s.turn % 4; s.weather = q === 1 ? 'heat' : q === 2 && chance(s, .3 + st.flood * .15) ? 'rain' : q === 3 && chance(s, .25 + st.cyclone * .1) ? 'rain' : 'clear'; }
-  const lines = s.log.slice(Math.min(mark, s.log.length)).filter(l => l.turn >= from); s.report = { turn: s.turn, lines, budget: s.budgets[s.me.tier].last, cash: s.budgets[s.me.tier].cash, trust: trust(s), trustWas, heads: s.news.filter(n => n.turn >= from + 1).slice(-6) };
+  const lines = s.log.slice(mark ? s.log.lastIndexOf(mark) + 1 : 0).filter(l => l.turn >= from); s.report = { turn: s.turn, lines, budget: s.budgets[s.me.tier].last, cash: s.budgets[s.me.tier].cash, trust: trust(s), trustWas, heads: s.news.filter(n => n.turn >= from + 1).slice(-6) };
   if (def && s.turn >= def.turns) finish(s); else if (!def && (s.turn >= MAX_TURN || ageAt(s) >= 78)) finish(s); return { ok: true, msg: 'Three months pass.', election, lines };
 }
 /** If your own term ends and you filed no papers, your party files them for you, late. */

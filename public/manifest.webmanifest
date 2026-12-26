@@ -1,0 +1,1 @@
+{ "name": "Namma Ooru", "short_name": "Namma Ooru", "description": "A tough 3D game about Indian governance", "start_url": "./", "display": "standalone", "background_color": "#0a3339", "theme_color": "#0a3339", "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }

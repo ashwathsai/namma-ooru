@@ -32,5 +32,6 @@ export class Traffic {
       const [a, b, r] = this.pos(c); this.q.setFromAxisAngle(this.up, r); this.m.compose(this.P.set(a, .05, b), this.q, this.one); this.inst.get(c.key)!.setMatrixAt(c.i, this.m); if (c.kind === 'bike') this.riders!.setMatrixAt(rb++, this.m);
     } for (const m of this.inst.values()) m.instanceMatrix.needsUpdate = true; if (this.riders) this.riders.instanceMatrix.needsUpdate = true; return honk;
   }
-  hit(x: number, z: number, r: number): boolean { return this.cars.some(c => { const [a, b, ry] = this.pos(c), alongX = Math.abs(Math.cos(ry)) > .7, hx = alongX ? LEN[c.kind] / 2 : 1, hz = alongX ? 1 : LEN[c.kind] / 2; return Math.abs(x - a) < hx + r && Math.abs(z - b) < hz + r; }); }
+  /** Blocks only movement towards a car, so nobody is ever trapped against one. */
+  hit(x: number, z: number, r: number, fx = x, fz = z): boolean { return this.cars.some(c => { const [a, b, ry] = this.pos(c); if (Math.hypot(x - a, z - b) > Math.hypot(fx - a, fz - b)) return false; const alongX = Math.abs(Math.cos(ry)) > .7, hx = alongX ? LEN[c.kind] / 2 : 1, hz = alongX ? 1 : LEN[c.kind] / 2; return Math.abs(x - a) < hx + r && Math.abs(z - b) < hz + r; }); }
 }

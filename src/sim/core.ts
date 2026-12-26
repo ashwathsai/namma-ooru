@@ -11,7 +11,7 @@ export const MAX_TURN = 160;
 
 /* ---------- Money. Everything is in crore rupees. ---------- */
 export function money(cr: number): string {
-  const sign = cr < 0 ? '-' : '', a = Math.abs(cr);
+  const sign = cr < 0 ? '−' : '', a = Math.abs(cr);
   const f = (n: number) => n >= 100 ? Math.round(n).toLocaleString('en-IN') : n >= 10 ? n.toFixed(1) : n.toFixed(2);
   if (a >= 100000) return `${sign}₹${f(a / 100000)} lakh crore`;
   if (a >= 1) return `${sign}₹${f(a)} crore`;
@@ -117,6 +117,6 @@ export function partyInfo(id: string) { return PARTIES.find(p => p.id === id) ??
 
 export const ageAt = (s: GameState) => s.me.startAge + Math.floor(s.turn / 4);
 export function dateOf(turn: number): { year: number; q: number; label: string; season: string } {
-  const abs = turn + 1, year = 2027 + Math.floor(turn / 4), q = turn % 4;
-  void abs; return { year, q, label: ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'][q]! + ' ' + year, season: ['cool', 'hot', 'monsoon', 'rains'][q]! };
+  const year = 2027 + Math.floor(turn / 4), q = ((turn % 4) + 4) % 4;
+  return { year, q, label: ['Jan to Mar', 'Apr to Jun', 'Jul to Sep', 'Oct to Dec'][q]! + ' ' + year, season: ['cool', 'hot', 'monsoon', 'rains'][q]! };
 }

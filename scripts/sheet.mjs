@@ -1,0 +1,4 @@
+// Puts several screenshots on one page to look at them together. Usage: node scripts/sheet.mjs out.png columns a.png b.png ...
+import { launch } from '../tests/e2e/lib.mjs'; import { readFile } from 'node:fs/promises';
+const [out, cols, ...f] = process.argv.slice(2), b = await launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } }), im = await Promise.all(f.map(async x => `<figure><img src="data:image/png;base64,${(await readFile(x)).toString('base64')}"><figcaption>${x.split('/').pop()}</figcaption></figure>`));
+await p.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px;background:#222}figure{margin:0}img{width:100%;display:block}figcaption{color:#fff;font:13px sans-serif}</style>${im.join('')}`); await p.waitForTimeout(300); await p.screenshot({ path: out, fullPage: true }); await b.close();

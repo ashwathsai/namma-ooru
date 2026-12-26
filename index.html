@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Namma Ooru</title>
+  <meta name="description" content="A tough 3D game about Indian governance. Walk the village, find the real cause, win the vote, live with the result. A simulation with invented people and parties.">
+  <meta name="theme-color" content="#0a3339">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>body{margin:0;background:#0a3339}#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#ffe3a0;font:600 18px system-ui,sans-serif;background:#0a3339;z-index:99}</style>
+</head>
+<body>
+  <canvas id="world" tabindex="-1" aria-label="The game world"></canvas>
+  <div id="hud" class="hide">
+    <div id="left"><div id="who" class="plate"></div><div id="now"></div></div>
+    <div id="tools">
+      <button class="tool g" data-do="open:desk" id="b-desk" aria-label="Desk"><span class="lb">Desk</span> <kbd>Tab</kbd></button>
+      <button class="tool" data-do="show:map" id="b-map" aria-label="Map"><span class="lb">Map</span> <kbd>M</kbd></button>
+      <button class="tool" data-do="show:menu" id="b-menu" aria-label="Menu"><span class="lb">Menu</span> <kbd>Esc</kbd></button>
+    </div>
+    <div id="trust"></div>
+    <div id="way" class="hide" aria-live="off"></div>
+    <div id="prompt"></div>
+    <div id="stick" role="application" aria-label="Walking stick"><i></i></div>
+    <div id="tbtn"></div>
+    <div id="endq"><button class="tool" data-do="end">End quarter</button></div>
+    <div id="sim">Simulation. All people and parties are invented.</div>
+  </div>
+  <div id="title" class="hide"></div>
+  <div id="sheet" class="hide"></div>
+  <div id="vote" class="hide" aria-live="polite"></div>
+  <div id="dlg" class="hide"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="tip" class="tip hide" role="tooltip"></div>
+  <div id="load">Opening the office</div>
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
