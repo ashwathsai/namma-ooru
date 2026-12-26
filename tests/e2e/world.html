@@ -1,0 +1,11 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script type="module">
+import { World } from '/src/world/world.ts'; import { newGame } from '/src/sim/init.ts'; import '@fontsource-variable/anek-latin';
+const q = new URLSearchParams(location.search), low = q.get('low') === '1';
+await document.fonts.ready;
+const s = newGame({ seed: 11, mode: 'career', name: 'Kayal Devi', g: q.get('g') ?? 'f', look: 3, partyId: 'lamp', stateId: q.get('st') ?? 'TN', background: 'teacher', hard: 1 });
+const svc = q.get('svc'); if (svc) for (const a of Object.values(s.areas)) for (const k of Object.keys(a.services)) a.services[k] = +svc; if (q.get('w')) s.weather = q.get('w'); if (q.get('p')) s.protest = +q.get('p');
+const w = new World(document.getElementById('c'), { low, ratio: 1 }, { target: t => { window.T = t; }, act() {}, moved() {}, step() {} }); window.W = w; window.S = s; w.placeId = q.get('place') ?? 'village'; w.autoHour = false; w.sky.hour = +(q.get('h') ?? 9); w.setState(s); if (q.get('room')) w.enter(q.get('room'));
+for (const k of ['x', 'z']) if (q.get(k)) w.me[k] = +q.get(k); if (q.get('yaw')) w.yaw = +q.get('yaw'); if (q.get('pitch')) w.pitch = +q.get('pitch'); if (q.get('dist')) w.dist = +q.get('dist'); w.camPos.set(0, -99, 0);
+const loop = () => { w.tick(); requestAnimationFrame(loop); }; loop(); window.READY = 1;
+</script></body></html>
