@@ -29,7 +29,15 @@ A free, tough 3D browser game about Indian governance. You start as a Ward Membe
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.19 or newer.
+
+```bash
+git clone https://github.com/ashwathsai/namma-ooru.git
+```
+
+```bash
+cd namma-ooru
+```
 
 ```bash
 npm install

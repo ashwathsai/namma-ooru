@@ -17,7 +17,7 @@ The same start and the same actions always give the same result. That one proper
 - **saves** that are plain data
 - **rewind**: replay the actions up to an old quarter
 - **fair scores**: the server replays the whole run and works out the score itself
-- **tests** that can play thousands of careers in seconds
+- **tests** that play whole careers without opening a browser
 
 ```mermaid
 flowchart LR

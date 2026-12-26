@@ -2,7 +2,7 @@
 
 ## Report a security problem
 
-Please do not open a public issue. Use **Security, Report a vulnerability** on this repository's GitHub page. Only the owner can read it.
+Please do not open a public issue. Use the [private report form](https://github.com/ashwathsai/namma-ooru/security/advisories/new) instead. It needs a free GitHub account, and only the owner can read it.
 
 Say what you found, how to repeat it, and what it could lead to. This is a free project run by one person, so a reply may take some days.
 

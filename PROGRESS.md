@@ -51,7 +51,8 @@ Status: **version 2.0.0 is live** since 26 December 2026, with the owner's appro
 - [x] Found while making the pictures and fixed: laws that name a group of people ("Run more buses for women") stayed in English in Tamil and Hindi. All 58,697 names a law can have are now tested
 - [x] Three speed tests failed when the computer was busy. They now take the fastest of several runs, with the same limits
 - [ ] The live site still shows the older translations and credits page. It needs one more publish, with the owner's approval
-- [ ] The repository is made public only after the owner has seen everything and agreed
+- [x] Public since 26 December 2026, with the owner's approval: https://github.com/ashwathsai/namma-ooru. The whole history was published unchanged, as the owner chose. Private security reports are on. Checked without signing in: the pages, the pictures and a fresh clone
+- To send a later change there: commit on `main`, then `git push`. Never force it. Ask the owner first
 
 ## Version 2: still to do, in order
 
