@@ -1,0 +1,115 @@
+# Namma Ooru
+
+A free, tough 3D browser game about Indian governance. You start as a Ward Member with eleven votes to spare and can rise to Mayor, Chief Minister, Prime Minister or President, or fall into opposition.
+
+It is a simulation. Every politician, party, company and citizen in the game is invented. Real office-holders appear only on the "Real India" page, with sources and a date.
+
+## Run it on your Mac
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:5173.
+
+To try it on your phone, build it and share it on your own Wi-Fi. Then open the "Network" address it prints on the phone.
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview -- --host
+```
+
+## Controls
+
+| | Laptop | Phone |
+|---|---|---|
+| Walk or drive | W A S D or arrow keys, Shift to run | Left circle |
+| Look | Drag the mouse, wheel to zoom | Drag the screen, pinch to zoom |
+| Enter, talk, look | E | Yellow button |
+| Scooter or jeep | F | Scooter button |
+| Desk, map, menu | Tab, M, Esc | Buttons at the top |
+
+Low graphics is in Menu, Graphics. The game also switches to it by itself when the picture is slow.
+
+## Put it online for free
+
+Both ways need your own account. Nothing has been published.
+
+### Way 1: only the game
+
+Run `npm run build`, then upload the `dist` folder to any free static host. Cloudflare Pages, Netlify and GitHub Pages all work. Saves, all offices and ranked challenges work. The public score board and AI chat stay off.
+
+### Way 2: the game, score board and AI chat (Cloudflare free plan)
+
+1. Make a free Cloudflare account, then sign in from the terminal. This downloads Cloudflare's own tool, Wrangler.
+
+   ```bash
+   npx wrangler login
+   ```
+
+2. Make the score database. It prints an id.
+
+   ```bash
+   npx wrangler d1 create namma-ooru
+   ```
+
+3. Open `wrangler.jsonc`, uncomment the `d1_databases` line, add the comma above it, and paste the id.
+
+4. Make the score table.
+
+   ```bash
+   npx wrangler d1 execute namma-ooru --remote --file server/schema.sql
+   ```
+
+5. Build and publish.
+
+   ```bash
+   npm run build
+   ```
+
+   ```bash
+   npx wrangler deploy
+   ```
+
+There are no keys to copy. The AI and the database are attached by name inside Cloudflare, so no secret is in the webpage or in Git. To leave the AI out, delete the `ai` line in `wrangler.jsonc`. To leave the board out, skip steps 2 to 4.
+
+Stay on the Workers **Free** plan and Cloudflare stops at the daily limit instead of charging. When the AI limit is used up, citizens go back to the replies written for the game.
+
+## Tests
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+```bash
+npm run e2e
+```
+
+- `npm test` checks money, votes, elections, crises, replays, content rules and the score server.
+- `npm run e2e` opens the built game in Google Chrome at laptop, phone, small phone and sideways phone sizes. Build first. It needs Chrome installed.
+- `npm run balance` plays many careers with bots, to check that the game is hard but fair.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/sim` | All rules: money, votes, elections, crises. No graphics, no clock, no hidden randomness. |
+| `src/world` | The 3D world, built in code with Three.js |
+| `src/ui` | Screens, dialogs, controls |
+| `src/services` | Saves, sound, optional online features |
+| `src/real` | The sourced and dated "Real India" facts |
+| `server` | The optional Cloudflare server |
+| `tests` | Rule, server and browser tests |
+
+[PROGRESS.md](PROGRESS.md) lists what is done and what is not. [LICENCES.md](LICENCES.md) lists everything used. [docs/PLAN.md](docs/PLAN.md) is the design.

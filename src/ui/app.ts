@@ -46,7 +46,7 @@ export class App {
 
   constructor(canvas: HTMLCanvasElement) {
     this.demo = newGame({ name: 'Visitor', g: 'f', look: 3, stateId: 'TN', background: 'teacher', partyId: 'lamp', seed: 11, hard: 1, mode: 'career' }); for (const k of SERVICES) this.demo.areas.village.services[k] = 62; this.demo.weather = 'clear'; this.demo.problems = [];
-    this.world = new World(canvas, this.quality(), { target: t => this.prompt(t), act: t => this.interact(t), moved: (_p, r, n) => { this.sound.play(r ? 'door' : 'tap'); if (!this.onTitle && !this.voting) this.toast(n, 'ok', [], 1800); this.hudKey = ''; this.hud(); }, step: (k, v) => { if (k === 'drive') return; this.sound.play(k === 'walk' ? 'step' : k); void v; } });
+    this.world = new World(canvas, this.quality(), { target: t => this.prompt(t), act: t => this.interact(t), moved: (_p, r) => { this.sound.play(r ? 'door' : 'tap'); this.hudKey = ''; this.hud(); }, step: (k, v) => { if (k === 'drive') return; this.sound.play(k === 'walk' ? 'step' : k); void v; } });
     for (const [id, ic] of [['b-desk', 'desk'], ['b-map', 'map'], ['b-menu', 'menu']] as const) $(id).insertAdjacentHTML('afterbegin', icon(ic, 21)); this.sound.set(this.settings.vol, this.settings.music); document.body.classList.toggle('touch', this.touch); document.documentElement.style.fontSize = this.settings.big ? '18.5px' : ''; bindInput(this, canvas, $('stick')); this.events(); this.title(); void Net.hello().then(o => { this.online = o; if (!o?.ai) this.settings.ai = false; this.render(); });
   }
   // ---------- graphics ----------
