@@ -14,7 +14,7 @@ const head = (t: string): string => /^["'(<bi>]*([A-Za-z]+)(?=[^A-Za-z])/.exec(t
 export function makeBook(list: Record<string, string>): Book {
   const b: Book = { exact: new Map(), low: new Map(), heads: new Map(), loose: [] };
   for (const [k, v] of Object.entries(list)) {
-    b.exact.set(k, v); if (!b.low.has(k.toLowerCase())) b.low.set(k.toLowerCase(), v); if (!k.includes('{}')) continue; const lit = letters(k.replaceAll('{}', '')); if (lit < 4) continue;
+    b.exact.set(k, v); if (!b.low.has(k.toLowerCase())) b.low.set(k.toLowerCase(), v); if (!k.includes('{}')) continue; const lit = letters(k.replaceAll('{}', '')); if (lit < 3 || /^\{\} (days?|quarters?|waiting|years?|hours?)$/.test(k)) continue;
     const p: Pat = { re: new RegExp(`^${k.split('{}').map(esc).join('([\\s\\S]*?)')}$`), out: v, lit }, h = k.indexOf('{}') > 0 ? head(k.slice(0, k.indexOf('{}'))) : ''; if (h && k.slice(0, k.indexOf('{}')).length > h.length) { const l = b.heads.get(h); if (l) l.push(p); else b.heads.set(h, [p]); } else b.loose.push(p);
   }
   for (const l of [b.loose, ...b.heads.values()]) l.sort((x, y) => y.lit - x.lit); return b;
@@ -28,7 +28,8 @@ function look(text: string, b: Book, depth: number): Res {
   const nums: string[] = [], key = t.replace(/\s+/g, ' ').replace(NUM, m => { nums.push(m); return '{}'; }), hit = b.exact.get(key) ?? b.low.get(key.toLowerCase()); if (hit !== undefined) return keep({ s: fill(hit, nums), miss: 0 });
   let best: Res = { s: t, miss: letters(t) }; const all = best.miss, better = (r: Res) => { if (r.miss < best.miss) best = r; };
   if (depth < 5) {
-    const end = /^([\s\S]+?)([.:,;?!]+|\s*\.\.\.)$/.exec(t); if (end) { const k = end[1]!.replace(/\s+/g, ' ').replace(NUM, '{}'), h = b.exact.get(k) ?? b.low.get(k.toLowerCase()); if (h !== undefined) better({ s: fill(h, nums) + end[2]!.replace('.', lang === 'hi' ? '।' : '.'), miss: 0 }); }
+    if (t.includes(' · ')) { const r = t.split(' · ').map(x => look(x, b, depth + 1)); better({ s: r.map(x => x.s).join(' · '), miss: r.reduce((q, x) => q + x.miss, 0) }); }
+    const end = /^([\s\S]+?)([.:,;?!]+|\s*\.\.\.)$/.exec(t); if (end) { const k = end[1]!.replace(/\s+/g, ' ').replace(NUM, '{}'), h = b.exact.get(k) ?? b.low.get(k.toLowerCase()); if (h !== undefined) better({ s: fill(h, nums) + end[2]!.replace('.', lang === 'hi' ? '।' : '.'), miss: 0 }); else if (/["')]$/.test(k) || end[2] === '.') { const r = look(end[1]!, b, depth + 1); if (!r.miss) better({ s: r.s + end[2]!.replace('.', lang === 'hi' ? '।' : '.'), miss: 0 }); } }
     if (best.miss) { let n = 0; for (const p of [...(b.heads.get(head(t)) ?? []), ...b.loose]) { if (all - p.lit > best.miss + 60 && n > 6) continue; const m = p.re.exec(t); if (!m) continue; const parts = m.slice(1).map(x => look(x, b, depth + 1)); better({ s: fill(p.out, parts.map(x => x.s)), miss: parts.reduce((q, x) => q + x.miss, 0) }); if (!best.miss || ++n > 9) break; } }
     if (best.miss) { const cut = t.split(/(?<=[.?!]["')]?)\s+(?=["'(]?[A-Z₹\d])/); if (cut.length > 1) { const r = cut.map(x => look(x, b, depth + 1)); better({ s: r.map(x => x.s).join(' '), miss: r.reduce((q, x) => q + x.miss, 0) }); } }
     if (best.miss) for (const sep of [': ', ', ', ' and ', ' (', ' ']) { const cut = t.split(sep); if (cut.length < 2 || cut.length > 12 || (sep === ' ' && cut.length > 3)) continue; const r = cut.map(x => look(x, b, depth + 1)), miss = r.reduce((q, x) => q + x.miss, 0); if (sep === ' ' || sep === ' and ' ? miss === 0 : miss * 2 < best.miss) better({ s: r.map(x => x.s).join(sep === ' and ' ? lang === 'ta' ? ', ' : ' और ' : sep), miss }); }

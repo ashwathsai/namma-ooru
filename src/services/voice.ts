@@ -1,4 +1,5 @@
 /** Speaking instead of typing, where the browser can do it. The browser itself turns sound into text, and some send the sound to their maker. The game never records or stores it. */
+export const VOICE_NOTE = 'Your browser turns the sound into words, and some browsers send it to their maker to do that. This game never records it.';
 interface Rec { lang: string; interimResults: boolean; maxAlternatives: number; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null; start(): void; stop(): void; abort(): void }
 const kind = (): (new () => Rec) | undefined => { const w = globalThis as unknown as Record<string, new () => Rec>; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
 export const canListen = (): boolean => !!kind();

@@ -944,7 +944,7 @@ src/ui/panels2.ts	Anek Tamil
 src/ui/panels2.ts	What this is
 src/ui/panels2.ts	A simulation for play and learning. Its numbers are invented. It does not predict or judge any real person, party or government.
 src/ui/panels2.ts	MIT
-src/ui/panels2.ts	Anek Latin and Anek Tamil, by Ek Type
+-	Anek Latin and Anek Tamil, by Ek Type
 src/ui/panels2.ts	SIL Open Font Licence {}
 src/ui/panels2.ts	Fontsource packages
 src/ui/panels2.ts	SIL Open Font Licence {} for the fonts
@@ -4426,7 +4426,7 @@ src/services/voice.ts	This browser does not allow voice here. Type instead.
 src/services/voice.ts	I heard nothing. Try again, closer to the phone.
 src/services/voice.ts	Voice needs the internet in this browser. Type instead.
 src/services/voice.ts	This browser cannot hear that language yet. Type instead.
-src/services/voice.ts	This browser has no voice input. Type instead.
+src/ui/panels2.ts	This browser has no voice input. Type instead.
 src/services/voice.ts	Voice did not work this time. Type instead.
 src/services/voice.ts	Voice did not start. Type instead.
 src/services/save.ts	(ranked: {})
@@ -4671,3 +4671,9 @@ src/sim/idea/topics.ts	children
 src/sim/idea/topics.ts	students
 src/sim/idea/topics.ts	drivers
 src/sim/idea/topics.ts	men
+src/ui/lawdesk.ts	Listening. Speak now. {}
+src/ui/panels2.ts	Speaking instead of typing
+src/ui/panels2.ts	Tap the microphone beside the box where you write an idea. {}
+src/ui/panels2.ts	Anek Devanagari
+src/ui/panels2.ts	Anek Latin, Anek Tamil and Anek Devanagari, by Ek Type
+src/services/voice.ts	Your browser turns the sound into words, and some browsers send it to their maker to do that. This game never records it.

@@ -9,7 +9,7 @@ import { causeScores } from '../sim/people';
 import { money } from '../sim/core';
 import { isIdea, type Advice } from '../sim/idea';
 import { outlook, type Line } from '../sim/outlook';
-import { canListen, listening } from '../services/voice';
+import { canListen, listening, VOICE_NOTE } from '../services/voice';
 import { cap, esc, go, link, pct, quarters, seg, when } from './html';
 import { icon } from './icons';
 import type { App } from './app';
@@ -22,7 +22,7 @@ const EXAMPLES: Record<Tier, string[]> = {
   state: ['Hire 5,000 nurses for village health centres', 'Give free laptops to girls in class 12', 'Shut factories that poison the river', 'Reserve jobs for trained local workers'], union: ['Cut the tax on cooking gas', 'Guarantee a price for wheat and rice', 'Insure every farmer against drought', 'Make a trade deal with a neighbour for cheap oil'],
 };
 export function ideaBox(a: App, o: { does: string; button: string; hint: string; chips?: string[]; label?: string }): string {
-  const u = a.ui.idea; return `<div class="say-box"><label for="say">${o.label ?? 'Say it in your own words'}</label><div class="say-row"><textarea id="say" rows="2" maxlength="200" data-in="idea.text" data-enter="${o.does}" placeholder="${esc(o.hint)}" autocomplete="off" autocapitalize="sentences">${esc(u.text)}</textarea>${canListen() ? `<button class="b mic ${listening() ? 'g' : ''}" data-do="mic" aria-pressed="${listening()}" aria-label="${listening() ? 'Stop listening' : 'Speak instead of typing'}">${icon('mic')}</button>` : ''}</div>${u.heard ? `<p class="sm warn">${esc(u.heard)}</p>` : ''}<div class="bs">${go(o.button, o.does, 'p')}${(o.chips ?? EXAMPLES[a.s.me.tier]).map(c => `<button class="chip" data-do="${esc(`try:${o.does}:${c}`)}">${esc(c)}</button>`).join('')}</div></div>`;
+  const u = a.ui.idea; return `<div class="say-box"><label for="say">${o.label ?? 'Say it in your own words'}</label><div class="say-row"><textarea id="say" rows="2" maxlength="200" data-in="idea.text" data-enter="${o.does}" placeholder="${esc(o.hint)}" autocomplete="off" autocapitalize="sentences">${esc(u.text)}</textarea>${canListen() ? `<button class="b mic ${listening() ? 'g' : ''}" data-do="mic" aria-pressed="${listening()}" aria-label="${listening() ? 'Stop listening' : 'Speak instead of typing'}">${icon('mic')}</button>` : ''}</div>${u.heard ? `<p class="sm warn">${esc(u.heard)}</p>` : ''}${listening() ? `<p class="sm mut">Listening. Speak now. ${VOICE_NOTE}</p>` : ''}<div class="bs">${go(o.button, o.does, 'p')}${(o.chips ?? EXAMPLES[a.s.me.tier]).map(c => `<button class="chip" data-do="${esc(`try:${o.does}:${c}`)}">${esc(c)}</button>`).join('')}</div></div>`;
 }
 const HEAD: Record<Advice['level'], [string, string]> = { ok: ['You can do this.', 'ok'], ask: ['Not yours to do, but you can ask for it.', ''], care: ['You can do this. Expect a court case.', ''], stop: ['A court will stop this.', 'red'], bar: ['Not yours to decide here.', 'red'], refuse: ['I cannot write this down.', 'red'], unclear: ['I did not follow that.', ''] };
 /** What the officer says back: is it lawful, why, and which lawful roads lead to the same place. */

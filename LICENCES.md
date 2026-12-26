@@ -9,6 +9,7 @@ All 3D models, icons, party symbols, sounds, music and writing were made for thi
 | three.js | MIT | `public/licences/three.txt` |
 | Anek Latin, by the Anek Project Authors (Ek Type) | SIL Open Font Licence 1.1 | `public/licences/anek-latin.txt` |
 | Anek Tamil, by the Anek Project Authors (Ek Type) | SIL Open Font Licence 1.1 | `public/licences/anek-tamil.txt` |
+| Anek Devanagari, by the Anek Project Authors (Ek Type) | SIL Open Font Licence 1.1 | `public/licences/anek-devanagari.txt` |
 
 ## Place names and figures (`public/places/`)
 

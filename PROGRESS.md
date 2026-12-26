@@ -16,12 +16,16 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Real places: any of 790 districts, 2.6 lakh village panchayats, 4,800 towns, 4,116 Assembly seats and 543 Lok Sabha seats can be the start of a career. One small file per district is loaded when it is opened. Hall sizes follow the real number of wards. No borders are drawn
 - [x] All 8 union territories. Five have no Assembly. Careers in Delhi and Chandigarh begin in the city. Delhi cannot make laws on police or land, Jammu and Kashmir cannot on police
 - [x] Local office names by state (Sarpanch, Pradhan, Mukhiya, Panchayat President and so on), with sources and law notes on the Real India page
+- [x] Tamil and Hindi: all 4,637 sentences the game can show, and every invented name, in both. A test fails if a new sentence is left out. The Real India page, real place names and the signs in the 3D world stay as they are
+- [x] Ideas can be typed or spoken in Tamil and Hindi. 60 everyday ideas and 64 legal ones (harmful, unlawful, and lawful ones that sound close) are permanent tests. On first try, before any fixing, 55 of the 60 were read correctly
+- [x] Voice input with a privacy note, lines read aloud, larger text, stronger contrast, less movement, films that wait for a tap
+- [x] Original music in five moods, made in code
 
 ## Version 2: last checks (26 December 2026)
 
-- 264 rule and server tests passed, type check clean, build works
-- Browser checks passed after the real-places work: real places 78, dialogs 104, desk screens 334, first quarter and mission 171. Earlier the same day: direct buttons, ranked, long play, rewind, places, spots (to be run again before publishing)
-- Every sound was measured (not silent, not too loud). Nobody has listened to them yet
+- 406 rule and server tests passed, type check clean, build works
+- Browser checks passed after the language work: Tamil and Hindi 188, desk screens 334, dialogs 52, first quarter and mission 85. Not run again since then: direct buttons, ranked, long play, rewind, places, spots, real places
+- Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
 - Careful play by a bot meets 34% to 71% of the challenge goals. Doing nothing meets 0% to 33%
 
 ## Version 2: still to do, in order
@@ -29,7 +33,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 1. Done: finish the village term
 2. Done: child who returns as challenger
 3. Done: real places, local names and powers, 8 union territories. To rebuild the files, see the top of scripts/places.py
-4. Tamil and Hindi, voice in those languages, accessibility options, music
+4. Done: Tamil and Hindi, voice in those languages, accessibility options, music. New English text needs a line in lang/ (see the top of scripts/words.mjs)
 5. Newspaper and film of a term to share, player scenarios with moderation and reporting
 6. Friends run neighbouring states (last)
 7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
@@ -44,6 +48,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - The official directory leaves out 7 Assembly seats of Jammu and Kashmir and 1 of Sikkim. For 239 Assembly seats, mostly in the north-east and in Delhi, it does not say which district they are in, so the village there is invented
 - Titles for villages in Meghalaya and Sikkim, and for the heads of small towns, were not checked against a source
 - In some states several councillors share one ward. The game gives each ward one seat
+- The Tamil and Hindi were written by the AI that builds the game. No native speaker has checked them
 - State Legislative Councils (the second house in six states) are not in the game
 
 # Version 1 record

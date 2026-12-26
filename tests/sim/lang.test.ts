@@ -1,4 +1,5 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process'; import { readFileSync } from 'node:fs';
 import { makeBook, missing, tr, untr, use } from '../../src/i18n/index';
 const book = makeBook({ 'Water': 'தண்ணீர்', 'Roads': 'சாலைகள்', '{} days': '{} நாட்கள்', 'You have {} seats of {}.': '{2} இடங்களில் உங்களிடம் {1} உள்ளன.', 'You won.': 'நீங்கள் வென்றீர்கள்.', '{} lost the vote': '{} வாக்கெடுப்பில் தோற்றார்', 'You exposed {}': '{} பற்றி அம்பலப்படுத்தினீர்கள்', 'You exposed {} for {}': '{2} காரணமாக {1} அம்பலம்', 'You have <b>{}</b> seats': 'உங்களிடம் <b>{}</b> இடங்கள்', 'It has touched {} other thing{}.': 'இது வேறு {1} விஷயங்களைத் தொட்டது.' });
 describe('words in another language', () => {
@@ -9,4 +10,15 @@ describe('words in another language', () => {
   it('leaves unknown words alone and remembers them', () => { expect(tr('Nobody wrote this yet')).toBe('Nobody wrote this yet'); expect(missing.has('Nobody wrote this yet')).toBe(true); expect(tr('₹12')).toBe('₹12'); });
   it('finds the English behind a tapped suggestion', () => { tr('Roads'); expect(untr('சாலைகள்')).toBe('Roads'); expect(untr('something typed')).toBe('something typed'); });
   it('English is untouched', () => { use('en', null); expect(tr('Water')).toBe('Water'); use('ta', book); });
+});
+describe('the real word lists', () => {
+  const read = (l: string) => JSON.parse(readFileSync(`public/lang/${l}.json`, 'utf8')) as Record<string, string>, ta = read('ta'), hi = read('hi');
+  it('every sentence in the lists has both languages', () => { expect(Object.keys(ta).filter(k => !hi[k])).toEqual([]); expect(Object.keys(hi).filter(k => !ta[k])).toEqual([]); });
+  it('a changing part is never lost: numbers and names stay in the sentence', () => {
+    const count = (k: string) => k.split('{}').length - 1, bad: string[] = [];
+    for (const [l, m] of [['ta', ta], ['hi', hi]] as const) for (const [k, v] of Object.entries(m)) { const n = count(k), used = new Set([...v.matchAll(/\{(\d*)\}/g)].map((x, i) => x[1] ? +x[1] : i + 1)); if (used.size > n || [...used].some(x => x > n)) bad.push(`${l}: ${k}`); }
+    expect(bad).toEqual([]);
+  });
+  it('nothing the code can show is left without a translation', () => { const out = execFileSync('node', ['scripts/words.mjs', 'status'], { encoding: 'utf8' }); expect(out).toMatch(/ 0 without a translation/); });
+  it('invented names are written in the script of the language', () => { use('ta', makeBook(ta)); expect(tr('Kayal Poongavanam')).toBe('கயல் பூங்காவனம்'); expect(tr('Unsolved: "The health centre is locked by noon".')).not.toMatch(/[A-Za-z]/); use('hi', makeBook(hi)); expect(tr('You did not pick up when your mother called.')).toBe('आपकी माँ ने फ़ोन किया और आपने नहीं उठाया।'); use('en', null); });
 });

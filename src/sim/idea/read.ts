@@ -2,20 +2,23 @@
 import type { Funding, Safeguard, Tier } from '../types';
 import { ACTS, actById, type Act } from './acts';
 import { LAWS, type Law } from './laws';
+import { INDIC_LAWS } from './lawsIndic';
 import { TOPICS, topicById, WHO, whoById, type Topic, type Who } from './topics';
 
 export interface Part { act: string; topic: string; who: string; size: 1 | 2 | 3; amt: number; per: 'm' | 'y' | 'o' | ''; guess: boolean; said: string }
 export interface Reading { ok: boolean; parts: Part[]; law: Law | null; funding: Funding | null; safeguards: Safeguard[]; missing: string }
 
 interface Word<T> { w: string; of: T; weak: boolean; sov: boolean; latin: boolean }
-interface Hit<T> { of: T; at: number; end: number; weak: boolean; sov: boolean; len: number }
+interface Hit<T> { of: T; at: number; end: number; weak: boolean; sov: boolean; len: number; w?: string }
 const LATIN = /^[\x00-\x7f]+$/;
-const words = <T extends { id: string }>(list: { of: T; w: string[]; sov?: boolean }[]): Word<T>[] => list.flatMap(({ of, w, sov }) => w.map(x => { const weak = x.startsWith('~'), v = (weak ? x.slice(1) : x).toLowerCase().replace(/(?<=.{3})\u0bcd$/u, ''); /* Tamil endings replace the final dot: குழாய், குழாயை */ return { w: v, of, weak, sov: !!sov || !LATIN.test(v), latin: LATIN.test(v) }; }));
+/** One spelling for each word: Hindi dots under letters and moon-dots are often left out, and Tamil adds a hard letter before the next word (வரியைக் குறை, வரியை குறை). */
+export const plainScript = (t: string): string => t.normalize('NFC').replace(/\u093c/g, '').replace(/\u0901/g, '\u0902').replace(/([\u0b80-\u0bff])(?<!தலி)[கசதப]\u0bcd(?= )/gu, '$1');
+const words = <T extends { id: string }>(list: { of: T; w: string[]; sov?: boolean }[]): Word<T>[] => list.flatMap(({ of, w, sov }) => w.map(x => { const weak = x.startsWith('~'), v = plainScript((weak ? x.slice(1) : x).toLowerCase()).replace(/(?<=[\u0b80-\u0bff]{4})(?:[கசதப]\u0bcd|\u0bc1)$/u, '').replace(/(?<=.{3})\u0bcd$/u, '').replace(/(?<=[\u0900-\u097f]{4})\u093e$/u, ''); /* Tamil endings replace the final dot: குழாய், குழாயை */ return { w: v, of, weak, sov: !!sov || !LATIN.test(v), latin: LATIN.test(v) }; }));
 const TOPIC_WORDS = words<Topic>(TOPICS.map(of => ({ of, w: of.words }))), WHO_WORDS = words<Who>(WHO.map(of => ({ of, w: of.words })));
 const ACT_WORDS = [...words<Act>(ACTS.map(of => ({ of, w: of.words }))), ...words<Act>(ACTS.map(of => ({ of, w: of.sov, sov: true })))];
 
 /** Lower case, plain quotes, one space between words, a space at both ends. */
-export const clean = (s: string): string => ' ' + s.toLowerCase().replace(/[À-ɏ]/g, c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).normalize('NFC').replace(/[’‘`]/g, "'").replace(/[“”"()[\]{}<>*_#~|\\/]/g, ' ').replace(/(\d)[,](\d)/g, '$1$2').replace(/([.,;:!?।])/g, ' $1 ').replace(/\s+/g, ' ').trim() + ' ';
+export const clean = (s: string): string => plainScript(' ' + s.toLowerCase().replace(/[À-ɏ]/g, c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).normalize('NFC').replace(/[’‘`]/g, "'").replace(/[“”"()[\]{}<>*_#~|\\/]/g, ' ').replace(/(\d)[,](\d)/g, '$1$2').replace(/([.,;:!?।])/g, ' $1 ').replace(/\s+/g, ' ').trim() + ' ');
 const TAIL = /^(s|es|'s|s'|ed|ing|er|ers)?(?= )/;
 function find<T>(text: string, list: Word<T>[]): Hit<T>[] {
   const out: Hit<T>[] = [];
@@ -23,19 +26,19 @@ function find<T>(text: string, list: Word<T>[]): Hit<T>[] {
     for (let i = text.indexOf(' ' + x.w); i >= 0; i = text.indexOf(' ' + x.w, i + 1)) {
       const at = i + 1, end = at + x.w.length;
       if (x.latin && !TAIL.test(text.slice(end))) continue;
-      out.push({ of: x.of, at, end, weak: x.weak, sov: x.sov, len: x.w.length });
+      out.push({ of: x.of, at, end, weak: x.weak, sov: x.sov, len: x.w.length, w: x.w });
     }
   }
   /* A longer phrase hides the shorter words inside it: "water tanker" is not "water". */
-  return out.filter(a => !out.some(b => b !== a && b.at <= a.at && b.end >= a.end && b.len > a.len)).sort((a, b) => a.at - b.at || b.len - a.len);
+  return out.filter((a, i) => !out.some((b, j) => j < i && b.of === a.of && b.at === a.at && b.end === a.end)).filter(a => !out.some(b => b !== a && b.at <= a.at && b.end >= a.end && b.len > a.len)).sort((a, b) => a.at - b.at || b.len - a.len);
 }
 /** If a sentence names only people, this is the subject people usually mean. */
 const WHO_TOPIC: Record<string, string> = { widow: 'pension', girl: 'school', mother: 'clinic', women: 'womensafe', disabled: 'pension', elders: 'pension', children: 'school', students: 'school', youth: 'job', farmers: 'crop', labour: 'wage', drivers: 'auto', fishers: 'fish', weavers: 'craft', vendors: 'market', poor: 'money', tribal: 'forest', dalit: 'caste', trans: 'job', migrants: 'job', locals: 'job', faithful: 'faith', upper: 'caste', men: 'job', police: 'police', mine: 'accounts' };
 /** And if a sentence names only an act. */
 const ACT_TOPIC: Record<string, string> = { teach: 'skill', move: 'slum', share: 'sabha', cash: 'money', tax: 'tax', cuttax: 'tax', ask: 'sabha', publish: 'accounts', punish: 'crime', celebrate: 'festival', insure: 'insurance', lend: 'loan', waive: 'loan', train: 'skill', floor: 'wage', capprice: 'price', trade: 'neighbour', deadline: 'office', restore: 'tree', reserve: 'job', cut: 'staff', digital: 'office', hire: 'job' };
 
-const MONEY = /(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)\s*(lakh|lakhs|crore|crores|thousand|k|லட்சம்|கோடி|ஆயிரம்|लाख|करोड़|हज़ार|हजार)?|(\d+(?:\.\d+)?)\s*(lakh|lakhs|crore|crores|thousand|k|லட்சம்|கோடி|ஆயிரம்|लाख|करोड़|हज़ार|हजार)?\s*(?:rupees?|rupaye|rubai|ரூபாய்|ரூ|रुपये|रुपए|रुपया)/u;
-const MULT: Record<string, number> = { lakh: 1e5, lakhs: 1e5, crore: 1e7, crores: 1e7, thousand: 1e3, k: 1e3, 'லட்சம்': 1e5, 'கோடி': 1e7, 'ஆயிரம்': 1e3, 'लाख': 1e5, 'करोड़': 1e7, 'हज़ार': 1e3, 'हजार': 1e3 };
+const MONEY = /(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)\s*(lakh|lakhs|crore|crores|thousand|k|லட்சம்|கோடி|ஆயிரம்|लाख|करोड|हजार)?|(\d+(?:\.\d+)?)\s*(lakh|lakhs|crore|crores|thousand|k|லட்சம்|கோடி|ஆயிரம்|लाख|करोड|हजार)?\s*(?:rupees?|rupaye|rubai|ரூபாய்|ரூ|रुपये|रुपए|रुपया)/u;
+const MULT: Record<string, number> = { lakh: 1e5, lakhs: 1e5, crore: 1e7, crores: 1e7, thousand: 1e3, k: 1e3, 'லட்சம்': 1e5, 'கோடி': 1e7, 'ஆயிரம்': 1e3, 'लाख': 1e5, 'करोड': 1e7, 'हजार': 1e3 };
 function sum(text: string): { amt: number; per: Part['per'] } {
   const m = MONEY.exec(text); if (!m) return { amt: 0, per: '' };
   const amt = Math.min(1e9, Number(m[1] ?? m[3]) * (MULT[m[2] ?? m[4] ?? ''] ?? 1));
@@ -60,7 +63,8 @@ const SPLIT = / (?:and then|and also|and|also|plus|but|then|while|மற்ற�
 const PURPOSE = / (?:to pay for|to fund|to build|and use (?:it|the money) for|so we can build) /;
 
 /** Trouble with a useful thing: "stop the power cuts" asks for repair, not for a ban on electricity. */
-const TROUBLE = /\b(leak\w*|overflow\w*|flowing|going into|entering|cuts?|shortages?|accidents?|deaths?|delays?|problems?|crowding|breakdowns?|wastage|queues?)\b|வெட்டு|தட்டுப்பாடு|कटौती|किल्लत|दुर्घटना/u;
+const TROUBLE = /\b(leak\w*|overflow\w*|flowing|going into|entering|cuts?|shortages?|accidents?|deaths?|delays?|problems?|crowding|breakdowns?|wastage|queues?)\b|வெட்ட|தட்டுப்பாட|கசிவு|வீணா|வீண்|விபத்து|कटौती|किल्लत|दुर्घटना|हादस|रिसाव|बर्बादी|लीक/u;
+const INDIC = /[\u0900-\u097f\u0b80-\u0bff]/, AIM = /^\S*(?:க்கு|க்காக|க்கும்) |^\S* के लिए /u, LIGHT = /^(?:கொடு|கொடுக்க|வழங்கு|வழங்க|தர வேண்டும|அமை|அமைக்க|दो|दें|देना|लगाओ|लगाएं|लगवाओ|बनाओ|बनाएं|बनाए|बनाना)$/u;
 const EVERY = /\b(every|each|all) (house|home|household|houses|homes|households)\b|ஒவ்வொரு வீட்ட|எல்லா வீட்ட|हर घर|har ghar/u;
 const KEY = /\b(keys?|chaabi|chabi|saavi)\b|சாவி|चाबी/u, NOBODY = /\b(nobody|no one|never|illegal|rule that|not allowed)\b/, FIT = /\b(new|guard|watch|watchman|camera|protect|fence|box|strong|stronger|cover)\b|புதிய|नया/u;
 const BUYS = new Set(['tap', 'power', 'crop', 'ration', 'medicine', 'solar', 'gas', 'fuel', 'cattle', 'net']);
@@ -70,7 +74,7 @@ const HEAD = / (?:with|without|near|around|along|beside|behind|outside|next to|b
 const MODIFIER = new Set(['price', 'tax', 'wage', 'accounts']), STAFF = new Set(['doctor', 'teacher', 'police', 'staff', 'perks', 'creche', 'court', 'fire', 'waste', 'bus', 'mind']);
 function readPart(raw: string, prev: Part | null): Part | null {
   raw = raw.replace(/\b(?:turn|convert|change) .+? into (?:an? |the )?/, 'build ').replace(/\bpay (?:the |our )?([a-z]+(?: [a-z]+)?) (?:more|better|higher)\b/, 'raise the pay of $1').replace(/\bpay (?:the |our |all )?([a-z]+(?: [a-z]+)?) (on time|within .+|every week|before .+)$/, 'wages of $1 on time $2'); const text = ' ' + raw.trim() + ' ', who = find(text, WHO_WORDS), acts0 = find(text, ACT_WORDS);
-  let topics = find(text, TOPIC_WORDS); const away = topics.filter(t => !who.some(w => w.at <= t.at && w.end >= t.end && w.len > t.len)); if (away.length) topics = away; else if (who.length) topics = [];
+  let topics = find(text, TOPIC_WORDS); if (INDIC.test(text)) { const near = topics.filter(t => !/^\S* (?:से पहले|के बाद|முன்|பிறகு)/u.test(text.slice(t.end))); if (near.length) topics = near; } const away = topics.filter(t => !who.some(w => w.at <= t.at && w.end >= t.end && w.len > t.len)); if (away.length) topics = away; else if (who.length) topics = [];
   /* "Vaccinate the dogs": a word that is both the verb and a subject is only the subject when there is no other. */
   const real = topics.filter(t => t.of.id === 'tree' || !acts0.some(a => !a.weak && a.at <= t.at && a.end >= t.end)); if (real.length) topics = real;
   /* "Give every house a tap" is about the tap. */
@@ -79,6 +83,10 @@ function readPart(raw: string, prev: Part | null): Part | null {
   if (head !== text) topics = topics.filter(t => t.end <= head.length);
   const free = acts0.filter(a => a.of.id === 'give' || !topics.some(t => t.at <= a.at && t.end >= a.end && t.len > a.len)), inHead = free.filter(a => a.end <= head.length), acts = inHead.some(a => !a.weak) ? inHead : free;
   const strong = acts.filter(a => !a.weak), early = acts.find(a => a.weak && inHead.includes(a) && head !== text); let a = strong[0] && (!early || inHead.includes(strong[0])) ? strong[0] : early ?? strong[0] ?? acts[0] ?? null;
+  /* Tamil and Hindi put the main verb last, and a plain "give", "put" or "do" at the end only finishes it: "जुर्माना लगाओ" is a fine. */
+  if (INDIC.test(text) && acts0.length) {
+    const late = acts0.filter(x => !AIM.test(text.slice(x.end))), all = late.length ? late : acts0, end = all.at(-1)!, firm = all.filter(x => !x.weak), main = firm.filter(x => !LIGHT.test(x.w ?? '')).at(-1) ?? firm.at(-1) ?? end; a = { ...main, at: end.at, end: end.end, sov: true };
+  }
   const money = sum(text), has = (id: string) => real.some(t => t.of.id === id);
   /* Money named with "give" or with no verb means cash, unless it is a fine, a tax or a price. */
   if (money.amt && !has('wage') && (!a || a.of.id === 'give' || a.weak)) { a = { of: actById('cash')!, at: a?.at ?? 0, end: a?.end ?? 0, weak: false, sov: a?.sov ?? false, len: 1 }; if (!has('pension') && !has('nrega')) topics = []; }
@@ -94,6 +102,8 @@ function readPart(raw: string, prev: Part | null): Part | null {
     if (/\b(buy|get|import|bring) .+ from /.test(text) && BUYS.has(topic.id)) act = 'trade';
     if (['ban', 'limit', 'close', 'cut'].includes(act) && !topic.bad && !['wage', 'perks', 'tax'].includes(topic.id) && TROUBLE.test(text)) act = 'repair';
     if (act === 'give' && ['money', 'pension'].includes(topic.id)) act = 'cash';
+    if (act === 'give' && topic.id === 'insurance') act = 'insure'; if (act === 'floor' && STAFF.has(topic.id)) act = 'raise';
+    if (act === 'partner' && topic.id === 'neighbour') act = 'trade';
     if (has('tax') && ['ban', 'move', 'close', 'cut', 'limit', 'subsidy', 'waive', 'repair'].includes(act)) act = 'cuttax';
     if (has('wage') && STAFF.has(topic.id) && act !== 'deadline') act = ['cut', 'limit', 'ban', 'close'].includes(act) ? 'cut' : 'raise';
     if (topic.id === 'sabha' && ['celebrate', 'build', 'hire', ''].includes(act)) act = 'ask';
@@ -121,7 +131,7 @@ function readPart(raw: string, prev: Part | null): Part | null {
 /** Finds what the law says about the words themselves, before looking at powers. */
 export function lawOf(text: string, parts: Part[], tier: Tier): Law | null {
   const t = clean(text).trim(), rank = { refuse: 3, stop: 2, care: 1 }; let best: Law | null = null;
-  for (const l of LAWS) { if (best && rank[l.level] <= rank[best.level]) continue; const hit = l.when ? parts.some(p => l.when!({ act: p.act, topic: p.topic, who: p.who, tier })) : l.re.test(t); if (hit && !(l.not && l.not.test(t))) best = l; }
+  for (const l of LAWS) { if (best && rank[l.level] <= rank[best.level]) continue; const own = INDIC.test(t) ? INDIC_LAWS[l.id] : undefined, hit = l.when ? parts.some(p => l.when!({ act: p.act, topic: p.topic, who: p.who, tier })) : l.re.test(t) || !!own?.re.test(t); if (hit && !(l.not && l.not.test(t)) && !own?.not?.test(t)) best = l; }
   return best;
 }
 const VOLUNTEER = /\b(volunteers?|villagers run|community[- ]run|by the (community|people|villagers))\b/;
@@ -133,7 +143,9 @@ function means(s: string): string {
 export function read(text: string, tier: Tier): Reading {
   const t = clean(text.slice(0, 400)), parts: Part[] = []; let funding: Funding | null = null;
   const [first, ...rest] = t.split(PURPOSE), whole = (first + (rest.length ? ' . build ' + rest.join(' ') : '')).split(/(?<= [.;!?।]) /u).map(means).join(' ');
-  const chunks = whole.split(SPLIT).map(x => x?.trim() ?? '').filter(Boolean);
+  let chunks = whole.split(SPLIT).map(x => x?.trim() ?? '').filter(Boolean);
+  /* "गेहूं, चावल के दाम तय करो": in a verb-last language, names listed before the verb belong to it. */
+  if (INDIC.test(t)) { const out: string[] = []; let wait = ''; for (const c of chunks) { const full = wait ? `${wait} ${c}` : c; if (find(' ' + c + ' ', ACT_WORDS).length) { out.push(full); wait = ''; } else wait = full; } if (wait) out.push(wait); chunks = out; }
   let hold = '';
   for (const c of chunks) {
     if (parts.length >= 4) break; if (parts.length && CHECK.test(c)) continue; const p = readPart(c, parts.at(-1) ?? null);

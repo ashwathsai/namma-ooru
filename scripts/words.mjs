@@ -2,6 +2,7 @@
 //   node scripts/words.mjs list            writes lang/keys.txt (one sentence per line, {} marks a changing part)
 //   node scripts/words.mjs todo N [skip] [file pattern]   prints the next N sentences that have no translation yet, with their numbers
 //   node scripts/words.mjs add <file>      adds lines of the form  number|tamil|hindi  to public/lang/ta.json and hi.json
+//   node scripts/words.mjs more            adds lang/extra.txt (English|tamil|hindi) and lang/names.txt (invented names, in rows)
 //   node scripts/words.mjs status          how much is translated
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'; import { join } from 'node:path'; import { parseSync } from 'rolldown/utils';
 export const norm = t => t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/(?<![\w{])\d[\d,]*(\.\d+)?/g, '{}').trim();
@@ -29,9 +30,17 @@ export function keys() {
   }
   return seen;
 }
+// Not sentences for a player: key names, licence names, file names, clause lists and one code word. They stay as they are on purpose.
+export const LEAVE = x => /^(Shift|Tab|Esc|MIT|YXZ|Anek \w+|Fontsource packages|SIL Open.*|MIT and Apache.*|stroke-dasharray.*|namma-ooru-.*|back\|flaw\|.*)$/.test(x) || /^\{\}-year-old/.test(x) || /^[a-z]+( [a-z]+){1,3}$/.test(x) && /\b(tankers|vigilance|upkeep|etenders|tanks|teachers|meals|drains|roads|medstock|sandban|polluters|waste|titles|smartmeter|solar|patrol|fastcourt|payfast|feeders|pipes|stores|meters|hospital|insurance|rentlaw|buses|skills|bankrules|floorprice|works|reserve|industry)\b/.test(x);
 const file = l => `public/lang/${l}.json`, load = l => existsSync(file(l)) ? JSON.parse(readFileSync(file(l), 'utf8')) : {}, [cmd, a, b] = process.argv.slice(2);
 const listed = () => readFileSync('lang/keys.txt', 'utf8').trimEnd().split('\n').map(x => x.split('\t')[1]);
 if (cmd === 'list') { const k = keys(), old = existsSync('lang/keys.txt') ? listed() : [], all = [...old.filter(x => k.has(x) || load('ta')[x]), ...[...k.keys()].filter(x => !old.includes(x))]; void all; const keep = [...old]; for (const x of k.keys()) if (!keep.includes(x)) keep.push(x); writeFileSync('lang/keys.txt', keep.map(x => `${k.get(x) ?? '-'}\t${x}`).join('\n') + '\n'); console.log(keep.length, 'sentences,', keep.join(' ').split(/\s+/).length, 'words'); }
 if (cmd === 'todo') { const t = load('ta'), h = load('hi'), L = listed(); const part = process.argv[5], from = readFileSync('lang/keys.txt', 'utf8').trimEnd().split('\n').map(x => x.split('\t')[0]), live = keys(); let n = +a, skip = +(b ?? 0); L.forEach((x, i) => { if (!live.has(x) || part && !new RegExp(part).test(from[i])) return; if (n > 0 && !(t[x] && h[x])) { if (skip-- > 0) return; n--; console.log(`${i}|${x}`); } }); }
 if (cmd === 'add') { mkdirSync('public/lang', { recursive: true }); const t = load('ta'), h = load('hi'), L = listed(); let n = 0; for (const line of readFileSync(a, 'utf8').split('\n')) { if (!line.trim()) continue; const [i, x, y] = line.split('|').map(s => s.trim()), k = L[+i]; if (!k || !x || !y) { console.log('bad line:', line.slice(0, 90)); continue; } const need = s => [...s.matchAll(/<\/?[bi]>/g)].map(m => m[0]).sort().join(); if (need(x) !== need(k) && need(x) || need(y) !== need(k) && need(y)) console.log('tags differ:', line.slice(0, 90)); t[k] = x; h[k] = y; n++; } for (const [l, v] of [['ta', t], ['hi', h]]) writeFileSync(file(l), JSON.stringify(v)); console.log('added', n, 'have', Object.keys(t).length, 'of', L.length); }
-if (cmd === 'status') { const k = keys(), t = load('ta'), h = load('hi'); const miss = [...k.keys()].filter(x => !t[x] || !h[x]); console.log(k.size, 'sentences,', miss.length, 'without a translation'); }
+if (cmd === 'status') { const k = keys(), t = load('ta'), h = load('hi'); const miss = [...k.keys()].filter(x => (!t[x] || !h[x]) && !LEAVE(x)); console.log(k.size, 'sentences,', miss.length, 'without a translation'); miss.forEach(x => console.log('  ', x)); if (miss.length) process.exitCode = 1; }
+if (cmd === 'more') {
+  const t = load('ta'), h = load('hi'); let n = 0, m = 0; const put = (k, x, y) => { t[k] = x; h[k] = y; };
+  for (const line of readFileSync('lang/extra.txt', 'utf8').split('\n')) { if (!line.trim()) continue; const [k, x, y, z] = line.split('|'); if (!y || z) { console.log('bad line:', line.slice(0, 90)); continue; } put(k, x, y); n++; }
+  for (const line of readFileSync('lang/names.txt', 'utf8').split('\n')) { if (!line.trim()) continue; const [a, b, c] = line.split('|').map(q => q.trim().split(/\s+/)); if (a.length !== b.length || a.length !== c.length) { console.log('names differ in number:', line.slice(0, 60), a.length, b.length, c.length); continue; } a.forEach((k, i) => { put(k, b[i], c[i]); m++; }); }
+  for (const [l, v] of [['ta', t], ['hi', h]]) writeFileSync(file(l), JSON.stringify(v)); const pool = readFileSync('src/sim/content/names.ts', 'utf8').match(/^  \w+: P\(.*$/gm).flatMap(r => [...r.matchAll(/'([^']*)'/g)].slice(0, 6).flatMap(q => q[1].split(' '))); const left = [...new Set(pool)].filter(x => !t[x] || !h[x]); console.log(n, 'extra lines and', m, 'names added.', left.length ? 'Names without a translation: ' + left.join(' ') : 'Every invented name is covered.');
+}
