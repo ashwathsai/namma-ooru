@@ -65,7 +65,7 @@ export const inGov = (s: GameState) => !!s.house && s.house.gov.includes(s.me.pa
 /* ---------- How each bloc decides ---------- */
 export interface Reading { p: number; score: number; parts: { label: string; pts: number }[] }
 /** Doing nothing is always the easiest vote. Bigger houses are harder to move. */
-const NATURAL_NO: Record<HouseId, number> = { panchayat: 12, council: 13.5, assembly: 14, loksabha: 14.5, rajyasabha: 10 };
+const NATURAL_NO: Record<HouseId, number> = { panchayat: 7, council: 11.5, assembly: 13, loksabha: 14, rajyasabha: 10 };
 const logistic = (x: number) => 1 / (1 + Math.exp(-x));
 export function readBloc(s: GameState, h: House, b: Bloc, bill: Bill): Reading {
   const parts: { label: string; pts: number }[] = [], add = (label: string, pts: number) => { if (Math.abs(pts) >= .4) parts.push({ label, pts }); };
@@ -85,7 +85,8 @@ export function readBloc(s: GameState, h: House, b: Bloc, bill: Bill): Reading {
   if (bill.funding === 'reallocate') add('Money moves away from other areas', -5);
   if (bill.funding === 'borrow') add('Worried about debt', -2.5 - 3 * Math.max(0, b.stance.clean));
   if (bill.funding === 'partner') add(b.stance.market > 0 ? 'Likes a private partner' : 'Distrusts a private partner', b.stance.market * 7);
-  add('Evidence you gathered', Math.min(7, bill.evidence * 1.35));
+  add('Evidence you gathered', Math.min(6, bill.evidence * 1.25)); if (!bill.problemId) add('Nobody asked for this', -1.5);
+  if (bill.clauses.every(c => c.level === 1)) add('Small enough to try', 2.5);
   add(bill.popular >= 0 ? 'Voters want this' : 'Voters fear this', bill.popular * .38 + (trust(s) - 50) * .16);
   const tight = Number(bill.safeguards.includes('audit')) + Number(bill.safeguards.includes('etender'));
   if (tight) add(b.greed > .5 ? 'The safeguards would cost someone money' : 'Trusts the safeguards', tight * (b.greed > .5 ? -(b.greed - .3) * 9 : (.6 - b.greed) * 5));

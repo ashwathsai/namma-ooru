@@ -9,7 +9,7 @@ import { mark } from './study';
 export interface Stop { hour: number; spot: Spot; svc: Service; text: string; law?: string }
 export interface Day { who: Citizen; group: Group; stops: Stop[]; learned: string[]; helped: boolean }
 type Lines = [bad: string, fair: string, good: string];
-const MORNING: Lines = ['It is 4.40. {n} is ninth in the queue with three pots. The tap coughs, and everybody looks at it.', 'It is 5.30. The tap runs for forty minutes. {n} knows exactly how many pots that is.', 'It is 6.10. {n} turns the tap and water comes. {n} does not notice. That is what working means.'];
+const MORNING: Lines = ['{n} is ninth in the queue with three pots. The tap coughs, and everybody looks at it.', 'The tap runs for forty minutes. {n} knows exactly how many pots that is.', '{n} turns the tap and water comes. {n} does not notice. That is what working means.'];
 const TRAVEL: Lines = ['The bus does not come. {n} walks to the main road with shoes in one hand.', 'The bus comes, late and full. {n} rides on the step.', 'The bus comes on time. {n} sits, and looks out at the fields like a person in a film.'];
 const WORK: Record<Group, Lines> = {
   farmers: ['The trader weighs {n}\'s sacks with a thumb on the scale. There is no other trader.', 'Two traders today. The price goes up by one rupee because of it.', 'The price is on a board, and the money is in {n}\'s phone before the tea is.'], workers: ['Forty people wait at the corner for eleven jobs. {n} is the fourteenth.', 'Four days of work this week. {n} has marked them on the wall.', 'It is a real job, with a slip at the end of the month. {n} keeps the slips in a biscuit tin.'],

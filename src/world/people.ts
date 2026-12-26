@@ -50,11 +50,15 @@ export class People {
   remove(pred: (p: Person) => boolean): void { for (const o of OUTFITS) { const n = this.lists[o].filter(p => !pred(p)); if (n.length !== this.lists[o].length) { this.lists[o] = n; n.forEach((p, i) => { p.i = i; }); this.dirty.add(o); } } }
   clear(): void { this.remove(() => true); }
   recolor(p: Person): void { this.dirty.add(p.outfit); }
-  update(): void {
+  private near = {} as Record<Outfit, Person[]>; private tick = 0;
+  /** Only people within `far` metres of the camera are drawn. Who that is gets checked a few times a second. */
+  update(cx = 0, cz = 0, far = 1e6): void {
+    const again = far < 1e6 && this.tick++ % 12 === 0;
     for (const o of OUTFITS) {
-      const m = this.meshes[o], list = this.lists[o], g = m.geometry; m.count = list.length; if (!list.length) { this.dirty.delete(o); continue; } const mv = g.attributes.aMove as THREE.InstancedBufferAttribute, A = mv.array as Float32Array;
-      if (this.dirty.has(o)) { const set = (n: string, k: 'top' | 'bottom' | 'skin' | 'hair') => { const a = g.attributes[n] as THREE.InstancedBufferAttribute; for (const p of list) { col.setHex(p[k]); a.setXYZ(p.i, col.r, col.g, col.b); } a.needsUpdate = true; }; set('aTop', 'top'); set('aBottom', 'bottom'); set('aSkin', 'skin'); set('aHair', 'hair'); this.dirty.delete(o); }
-      for (const p of list) { q.setFromAxisAngle(up, p.ry); const s = p.show ? p.scale : 0; mat4.compose(P.set(p.x, p.y - p.sit * .4 * p.scale, p.z), q, S.set(s, s, s)); m.setMatrixAt(p.i, mat4); const k = p.i * 4; A[k] = p.phase; A[k + 1] = p.swing; A[k + 2] = p.sit; A[k + 3] = p.wave; }
+      const m = this.meshes[o], g = m.geometry; if (again || this.dirty.has(o) || !this.near[o]) { const was = this.near[o], now = far < 1e6 ? this.lists[o].filter(p => (p.x - cx) ** 2 + (p.z - cz) ** 2 < far * far) : [...this.lists[o]]; if (!was || was.length !== now.length || now.some((p, i) => p !== was[i])) this.dirty.add(o); this.near[o] = now; }
+      const list = this.near[o]; m.count = list.length; if (!list.length) { this.dirty.delete(o); continue; } const mv = g.attributes.aMove as THREE.InstancedBufferAttribute, A = mv.array as Float32Array;
+      if (this.dirty.has(o)) { const set = (n: string, k: 'top' | 'bottom' | 'skin' | 'hair') => { const a = g.attributes[n] as THREE.InstancedBufferAttribute; list.forEach((p, i) => { col.setHex(p[k]); a.setXYZ(i, col.r, col.g, col.b); }); a.needsUpdate = true; }; set('aTop', 'top'); set('aBottom', 'bottom'); set('aSkin', 'skin'); set('aHair', 'hair'); this.dirty.delete(o); }
+      for (let i = 0; i < list.length; i++) { const p = list[i]!; q.setFromAxisAngle(up, p.ry); const s = p.show ? p.scale : 0; mat4.compose(P.set(p.x, p.y - p.sit * .4 * p.scale, p.z), q, S.set(s, s, s)); m.setMatrixAt(i, mat4); const k = i * 4; A[k] = p.phase; A[k + 1] = p.swing; A[k + 2] = p.sit; A[k + 3] = p.wave; }
       m.instanceMatrix.needsUpdate = true; mv.needsUpdate = true;
     }
   }

@@ -1,5 +1,5 @@
 import { AXES, GROUPS, SERVICES, SERVICE_NAME, type ActResult, type Action, type Axis, type Bill, type BillClause, type Bloc, type Funding, type Fx, type GameState, type Group, type Problem, type Safeguard, type Service, type Tier } from './types';
-import { addCash, addGrp, addStat, addSvc, applyFx, childMark, clamp, money, newId, news, note, polById, remember, unit, LIKES } from './core';
+import { addCash, addGrp, addStat, addSvc, applyFx, childMark, clamp, low, money, newId, news, note, polById, remember, unit, LIKES } from './core';
 import { chance, int, range, rnd } from './rng';
 import { clauseById, findClause, type ClauseDef } from './content/clauses';
 import { problemById, type CauseDef } from './content/problems';
@@ -10,7 +10,7 @@ import { newSecret } from './shadow';
 import { cause, within } from './cause';
 import { mark, studyBill } from './study';
 import { addStress } from './life';
-import { ideaClause, lawById } from './idea';
+import { ideaClause, isIdea, lawById } from './idea';
 
 export const LEVEL_FX = { 1: .6, 2: 1, 3: 1.45 } as const, LEVEL_COST = { 1: .55, 2: 1, 3: 1.6 } as const;
 export const LEVEL_NAME = { 1: 'Pilot', 2: 'Full', 3: 'Maximum' } as const;
@@ -69,7 +69,7 @@ export function tableBill(s: GameState, a: Extract<Action, { t: 'table' }>): Act
   s.bills.push(bill); if (s.bills.length > 60) s.bills.shift(); s.days -= s.first ? 0 : 2; const seen = studyBill(s, bill);
   return { ok: true, msg: `"${title}" is tabled. Now count your votes.${seen}` };
 }
-export const autoTitle = (cl: BillClause[]) => { const d = clauseById(cl[0]!.id); return `${SERVICE_NAME[d.svc].split(' ')[0]} (${d.name}) Bill`; };
+export const autoTitle = (cl: BillClause[]) => { const d = clauseById(cl[0]!.id); return isIdea(d.id) ? cl.length > 1 ? `${d.name}, and more` : d.name : `${SERVICE_NAME[d.svc].split(' ')[0]} (${d.name}) Bill`; };
 function reprice(s: GameState, b: Bill) { const e = priceBill(s, b.clauses, b.funding, b.safeguards, b.amendment); b.vec = e.vec; b.capital = e.capital; b.yearly = e.yearly; b.legal = e.legal; }
 
 export function lobby(s: GameState, a: Extract<Action, { t: 'lobby' }>): ActResult {
@@ -111,8 +111,8 @@ function persuade(s: GameState, a: Extract<Action, { t: 'lobby' }>, bill: Bill, 
 
 export function voteBill(s: GameState, id: string): ActResult {
   const bill = s.bills.find(b => b.id === id && (b.status === 'tabled' || b.status === 'ordinance')), h = s.house; if (!bill || !h) return { ok: false, msg: 'That bill is not waiting for a vote.' };
-  if (s.days < 1) return { ok: false, msg: 'No working days left this quarter.' };
-  s.days--; const wasOrd = bill.status === 'ordinance'; let v = holdVote(s, bill, h); bill.votes.push(v);
+  if (s.days < 1 && !s.first) return { ok: false, msg: 'No working days left this quarter.' };
+  s.days -= s.first ? 0 : 1; const wasOrd = bill.status === 'ordinance'; let v = holdVote(s, bill, h); bill.votes.push(v);
   if (v.passed && s.upper && !bill.money) { const u = holdVote(s, bill, s.upper); bill.votes.push(u); if (!u.passed) { v = u; } }
   if (v.passed) {
     bill.status = 'passed'; s.stats.passed++; s.stats.votesWon++; addStat(s, 'influence', 4, `"${bill.title}" passed`); addStat(s, 'standing', 2.5, `"${bill.title}" passed`);
@@ -194,14 +194,14 @@ export function openBillCase(s: GameState, bill: Bill): void {
 export function solve(s: GameState, p: Problem): void {
   const d = problemById(p.def), tier = p.tier, k = d.causes.find(c => c.id === p.cause)!; p.status = 'solved'; s.stats.solved++;
   addSvc(s, tier, d.svc, 4, `"${d.title}" was solved at the root`); addGrp(s, tier, 'all', 2.5, `"${d.title}" was solved at the root`); addStat(s, 'influence', 3, 'You solved a problem at the root');
-  news(s, `Solved: ${d.title.toLowerCase()}`, `The real cause was this: ${k.label.toLowerCase()}. The fix went to the cause.`, .7); for (const c of s.citizens.filter(x => x.need === d.svc).slice(0, 3)) remember(s, c.id, `You found out why "${d.title.toLowerCase()}" and fixed it.`, 16);
+  news(s, `Solved: ${low(d.title)}`, `The real cause was this: ${k.label.toLowerCase()}. The fix went to the cause.`, .7); for (const c of s.citizens.filter(x => x.need === d.svc).slice(0, 3)) remember(s, c.id, `You found out why "${d.title.toLowerCase()}" and fixed it.`, 16);
 }
 export function tickProblems(s: GameState): void {
   const tier = s.me.tier;
   for (const p of s.problems) {
     if (p.status !== 'open' || p.tier !== tier) continue; const d = problemById(p.def), cause_ = d.causes.find(c => c.id === p.cause)!;
     if (p.solvedTurn !== undefined && s.turn >= p.solvedTurn) {
-      const law = s.bills.filter(b => b.problemId === p.id && b.status === 'passed').at(-1); within(s, cause(s, 'event', `Solved: ${d.title.toLowerCase()}`, [law?.via?.at(-1) ?? law?.c, p.c]), () => solve(s, p)); void cause_; continue;
+      const law = s.bills.filter(b => b.problemId === p.id && b.status === 'passed').at(-1); within(s, cause(s, 'event', `Solved: ${low(d.title)}`, [law?.via?.at(-1) ?? law?.c, p.c]), () => solve(s, p)); void cause_; continue;
     }
     p.age++;
     if (p.solvedTurn === undefined) within(s, p.n ??= cause(s, 'event', `Left unsolved: ${d.title.toLowerCase()}`, [p.c]), () => { addSvc(s, tier, d.svc, -1.1, `Unsolved: "${d.title}"`, .3); if (p.age >= 3 && isExec(s)) addGrp(s, tier, 'all', -.7, `Unsolved for ${p.age} quarters: "${d.title}"`); });

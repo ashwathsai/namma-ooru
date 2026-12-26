@@ -1,5 +1,34 @@
 # Progress (read this first when resuming)
 
+Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). Version 1.0.0 is on `main` and is what players see online. Version 2 is not published. Publishing needs the owner's approval.
+
+## Version 2: done so far (26 December 2026)
+
+- [x] Idea engine (src/sim/idea): reads any sentence offline, says what the law allows, offers lawful routes. Tested with 100 varied ideas.
+- [x] Rules: web of causes, phone calls, rumours, stress and family, a rival who studies you, debates, walk a day, practice mode with rewind
+- [x] First morning (two-minute mission), short films when a law passes or arrives, law boards, crowds, officer's low-to-high ranges
+- [x] Screens: Today, Laws (own words, microphone button), calls, rumours, debate, butterfly map, two futures compared
+- [x] Village votes made fair: an idea nobody asked for nearly always fails, one good piece of evidence passes about 7 in 10
+- [x] Only people near the camera are drawn, so big crowds stay light
+
+## Version 2: last checks (26 December 2026)
+
+- 242 rule and server tests passed
+- Browser checks passed for: mission, rewind, first quarter, dialogs, screens, places, ranked, spots
+- One browser check fails: in the long `play` run the buttons "expose" and "walk" were never pressed. "Walk a day" was watched working in a separate run (scripts/films.mjs). "Expose" was not checked in version 2. Next: add a direct test for both in tests/e2e/run.mjs. `play` was last run on laptop before the crowd change.
+
+## Version 2: still to do, in order
+
+1. Finish the village term: the two button checks, sounds for films and calls, retune the ranked challenges with scripts/balance.ts, look at the first morning again on a phone
+2. Child who returns as challenger: check it on screen
+3. Real places loaded on demand, local names and powers, 8 union territories (raw data was in a temporary folder and may need downloading again; sources are in docs/PLAN-V2.md)
+4. Tamil and Hindi, voice in those languages, accessibility options, music
+5. Newspaper and film of a term to share, player scenarios with moderation and reporting
+6. Friends run neighbouring states (last)
+7. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.
+
+# Version 1 record
+
 Status: **version 1.0.0**, 26 December 2026. All planned features are built and pass their tests at laptop and phone sizes. Published.
 
 ## Done

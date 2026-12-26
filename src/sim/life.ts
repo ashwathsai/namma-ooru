@@ -1,5 +1,5 @@
 import { GROUPS, type ActResult, type Cohort, type GameState, type Group, type Rumour, type Tier } from './types';
-import { addGrp, addStat, applyFx, clamp, news, newId, note } from './core';
+import { addGrp, addStat, applyFx, clamp, low, news, newId, note } from './core';
 import { chance, pick, range } from './rng';
 import { CALLS, callById, RUMOURS, rumourById, type CallDef } from './content/calls';
 import { COMPANIES } from './content/story';
@@ -28,7 +28,7 @@ export function answerCall(s: GameState, id: string, i: number): ActResult {
   if (o.fx) applyFx(s, o.fx, why); if (o.stress) addStress(s, o.stress, why); if (o.family) addFamily(s, o.family, why); if (o.later) s.delayed.push({ due: s.turn + o.later.in, tier: s.me.tier, fx: o.later.fx, why: o.later.why }); if (o.rumour) startRumour(s, o.rumour); if (o.know) s.areas[s.me.tier].expect = Math.max(10, s.areas[s.me.tier].expect - .8);
   return { ok: true, msg: fill(s, o.say) };
 }
-function missCalls(s: GameState): void { for (const c of s.calls) { const m = callById(c.def).missed; within(s, cause(s, 'choice', `You did not pick up: ${c.from}`, [c.c]), () => { const why = `You did not pick up when ${c.from.charAt(0).toLowerCase()}${c.from.slice(1)} called`; if (m.fx) applyFx(s, m.fx, why); if (m.stress) addStress(s, m.stress, why); if (m.family) addFamily(s, m.family, why); if (m.rumour) startRumour(s, m.rumour); }); } s.calls = []; }
+function missCalls(s: GameState): void { for (const c of s.calls) { const m = callById(c.def).missed; within(s, cause(s, 'choice', `You did not pick up: ${c.from}`, [c.c]), () => { const why = `You did not pick up when ${/^Unknown/.test(c.from) ? 'an ' : ''}${low(c.from)} called`; if (m.fx) applyFx(s, m.fx, why); if (m.stress) addStress(s, m.stress, why); if (m.family) addFamily(s, m.family, why); if (m.rumour) startRumour(s, m.rumour); }); } s.calls = []; }
 
 /* ---------- Rumours and videos ---------- */
 export function startRumour(s: GameState, id: string, by = ''): Rumour | null {
@@ -37,7 +37,7 @@ export function startRumour(s: GameState, id: string, by = ''): Rumour | null {
 }
 export function answerRumour(s: GameState, id: string, how: 'facts' | 'own' | 'meet' | 'trace' | 'joke'): ActResult {
   const r = s.rumours.find(x => x.id === id); if (!r) return { ok: false, msg: 'Nobody is saying that any more.' }; if (r.tried.includes(how)) return { ok: false, msg: 'You have already tried that.' };
-  const cost = { facts: 1, own: 0, meet: 2, trace: 1, joke: 0 }[how]; if (s.days < cost) return { ok: false, msg: `That takes ${cost} working day${cost > 1 ? 's' : ''}. You have ${s.days}.` }; if (how === 'trace' && s.influence < 3) return { ok: false, msg: 'You need 3 influence.' }; s.days -= cost; r.tried.push(how); const drop = (n: number) => { r.belief = clamp(r.belief - n); }, title = r.text.toLowerCase();
+  const cost = { facts: 1, own: 0, meet: 2, trace: 1, joke: 0 }[how]; if (s.days < cost) return { ok: false, msg: `That takes ${cost} working day${cost > 1 ? 's' : ''}. You have ${s.days}.` }; if (how === 'trace' && s.influence < 3) return { ok: false, msg: 'You need 3 influence.' }; s.days -= cost; r.tried.push(how); const drop = (n: number) => { r.belief = clamp(r.belief - n); }, title = low(r.text);
   switch (how) {
     case 'facts': if (r.real) { drop(-12); addStat(s, 'integrity', -4, `You denied something true: ${title}`); return { ok: true, msg: 'You showed papers. Someone asked for the page you had left out. It is worse now, because it is true.' }; } drop(26 + s.integrity * .24); return { ok: true, msg: r.belief < 9 ? 'Dates, originals, one witness. By evening people were embarrassed to have repeated it.' : 'Half the street believes the papers. The other half has not reached that message yet.' };
     case 'own': if (!r.real) { drop(-16); addStat(s, 'integrity', -3, 'You apologised for something you did not do'); return { ok: true, msg: 'You apologised for something that never happened. Now it has a confession.' }; } drop(38); addStat(s, 'integrity', 4, `You admitted it: ${title}`); addGrp(s, s.me.tier, r.group, -1, `You admitted it: ${title}`); return { ok: true, msg: 'You said yes, it is true, and what you will do about it. The clip lost its music.' };
@@ -49,10 +49,10 @@ export function answerRumour(s: GameState, id: string, how: 'facts' | 'own' | 'm
 function tickRumours(s: GameState): void {
   for (const r of s.rumours) {
     r.belief = clamp(r.belief + (r.video ? 7 : 4) + (56 - s.integrity) * .14 + (s.press - 30) * .06 + range(s, -4, 5) - (s.turn - r.start) * 5.5);
-    if (r.belief >= 12) within(s, r.n ??= cause(s, 'event', `People believed it: ${r.text.toLowerCase()}`, [r.c]), () => addGrp(s, s.me.tier, r.group, -r.belief * (r.group === 'all' ? .032 : .06), `Rumour: ${r.text.toLowerCase()}`));
+    if (r.belief >= 12) within(s, r.n ??= cause(s, 'event', `People believed it: ${low(r.text)}`, [r.c]), () => addGrp(s, s.me.tier, r.group, -r.belief * (r.group === 'all' ? .032 : .06), `Rumour: ${low(r.text)}`));
   }
   s.rumours = s.rumours.filter(r => r.belief >= 8 && s.turn - r.start < 7);
-  if (s.me.role !== 'president' && s.rumours.length < 2 && chance(s, .17 + s.press / 420)) { const w = RUMOURS.map(d => ({ d, w: lately(s, `ru-${d.id}`, 14) ? 0 : d.w(s) })); let q = range(s, 0, w.reduce((t, x) => t + x.w, 0)); for (const x of w) { q -= x.w; if (q <= 0 && x.w > 0) { stamp(s, `ru-${x.d.id}`); within(s, cause(s, 'world', `A rumour began: ${x.d.text.toLowerCase()}`, blame(s, /Trust|Support/, -1, s.turn - 4, 1)), () => startRumour(s, x.d.id)); break; } } }
+  if (s.me.role !== 'president' && s.rumours.length < 2 && chance(s, .17 + s.press / 420)) { const w = RUMOURS.map(d => ({ d, w: lately(s, `ru-${d.id}`, 14) ? 0 : d.w(s) })); let q = range(s, 0, w.reduce((t, x) => t + x.w, 0)); for (const x of w) { q -= x.w; if (q <= 0 && x.w > 0) { stamp(s, `ru-${x.d.id}`); within(s, cause(s, 'world', `A rumour began: ${low(x.d.text)}`, blame(s, /Trust|Support/, -1, s.turn - 4, 1)), () => startRumour(s, x.d.id)); break; } } }
 }
 
 /* ---------- Tiredness and home ---------- */

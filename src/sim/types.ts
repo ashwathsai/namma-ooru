@@ -114,7 +114,7 @@ export type Action =
   | { t: 'vote'; billId: string } | { t: 'withdraw'; billId: string } | { t: 'ordinance'; billId: string }
   | { t: 'crisis'; option: number; say?: string }
   | { t: 'call'; id: string; option: number } | { t: 'rumour'; id: string; how: 'facts' | 'own' | 'meet' | 'trace' | 'joke' } | { t: 'rest'; how: 'rest' | 'home' | 'late' } | { t: 'walk'; billId: string } | { t: 'debate'; picks: number[] }
-  | { t: 'settle'; name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; hard: 1 | 2; place: Place | null }
+  | { t: 'settle'; name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; hard: 1 | 2; place: Place | null; practice?: boolean }
   | { t: 'offer'; how: 'accept' | 'refuse' | 'report' }
   | { t: 'power'; id: string; arg?: string }
   | { t: 'budget'; tax: number; outlay: number; alloc: Record<Service, number> }

@@ -16,8 +16,11 @@ export function money(cr: number): string {
   const f = (n: number) => n >= 100 ? Math.round(n).toLocaleString('en-IN') : n >= 10 ? n.toFixed(1) : n.toFixed(2);
   if (a >= 100000) return `${sign}₹${f(a / 100000)} lakh crore`;
   if (a >= 1) return `${sign}₹${f(a)} crore`;
+  if (a < .01) { const n = Math.round(a * 1e7), k = n >= 10000 ? 100 : 10; return n < 5 ? '₹0' : `${sign}₹${(Math.round(n / k) * k).toLocaleString('en-IN')}`; }
   return `${sign}₹${f(a * 100)} lakh`;
 }
+/** A title in the middle of a sentence. */
+export const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 /** Size of a private bribe, donation or campaign cost at each level, in crore. */
 export const UNIT: Record<Tier, number> = { village: .04, city: 2, state: 40, union: 300 };
 export const unit = (s: GameState) => UNIT[s.me.tier];

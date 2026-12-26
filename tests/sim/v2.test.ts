@@ -13,7 +13,9 @@ import { problemById } from '../../src/sim/content/problems';
 import { advise } from '../../src/sim/idea';
 import { modern, valid } from '../../src/services/save';
 import { IDEAS } from './ideas100';
-import type { Action, GameState, Tier } from '../../src/sim/types';
+import { SERVICES, SERVICE_NAME, type Action, type GameState, type Tier } from '../../src/sim/types';
+import { outlook } from '../../src/sim/outlook';
+import { backTo, timeline } from '../../src/sim/rewind';
 
 const base = (o: Partial<NewGame> = {}): NewGame => ({ name: 'Test', g: 'f', look: 1, stateId: 'TN', background: 'teacher', partyId: 'bridge', seed: 42, hard: 1, mode: 'career', ...o });
 const say = (s: GameState, text: string, problemId: string | null = null) => { const a = advise(text, s.me.tier); expect(a.ok, text).toBe(true); return apply(s, { t: 'table', problemId, title: text.slice(0, 60), clauses: a.ids, funding: 'account', safeguards: a.reading.safeguards, say: text }); };
@@ -95,4 +97,23 @@ describe('old saves and replays', () => {
     for (let k = 0; k < 8; k++) { const s = newGame(base({ seed: 900 + k })), d = dice(k + 3); for (let i = 0; i < 40 && s.phase !== 'over'; i++) { playQuarter(s, i % 3 ? 'honest' : 'random', d); if (i % 2) continue; const tries = [...s.bills.slice(-1).flatMap(b => [{ t: 'vote', billId: b.id }, ...(s.house?.blocs ?? []).slice(0, 2).flatMap(x => ['argue', 'concede', 'favour', 'pressure', 'bribe'].map(how => ({ t: 'lobby', billId: b.id, blocId: x.id, how })))]), ...['rti', 'pil', 'gramsabha', 'horse', 'joint', 'visit', 'wardfund', 'question'].map(id => ({ t: 'power', id })), ...s.problems.slice(-1).flatMap(p => [{ t: 'investigate', id: p.id, method: 'audit' }, { t: 'table', problemId: p.id, title: '', clauses: [{ id: 'pipes', level: 2 }], funding: 'borrow', safeguards: ['hearing'] }]), { t: 'contest', office: 'cm' }, { t: 'contest', office: 'ward' }, { t: 'auction', amount: 1e9, years: 10, cut: 1 }, { t: 'rest', how: 'late' }, { t: 'smear', pol: s.pols[0]!.id }, { t: 'expose', pol: s.pols[0]!.id }, { t: 'offer', how: 'accept' }, { t: 'promise', kind: 'bill', ambition: 1 }, { t: 'secret', how: 'launder' }, { t: 'join', partyId: 'ind' }, { t: 'crisis', option: 0, say: 'Beat them all' }, { t: 'debate', picks: [0, 0, 0] }] as Action[]; for (const a of tries) { const c = cloneState(s), b = JSON.stringify(c), r = apply(c, a); if (!r.ok) expect(JSON.stringify(c) === b, `${JSON.stringify(a)} ${r.msg}`).toBe(true); } } }
   });
   it('the call list is wide enough', () => { expect(CALLS.length).toBeGreaterThan(24); expect(callById('amma1').who).toBe('family'); });
+});
+
+describe('the officer\'s range', () => {
+  it('always contains what the law then does', () => {
+    let seen = 0; for (const [i, x] of IDEAS.entries()) {
+      const text = x[1], s = newGame(base({ seed: 100 + i })), a = advise(text, 'village'); if (!a.ok || a.level === 'stop') continue; const pid = i % 2 ? s.problems[0]!.id : null, looks = a.ids.map(c => outlook(s, c, a.reading.safeguards, pid)); say(s, text, pid); const n = s.delayed.length; if (!pass(s).ok) continue;
+      const b = s.bills.at(-1)!, made = s.delayed.slice(n).filter(d => d.billId === b.id); let k = 0; for (const [j, L] of looks.entries()) for (const l of L.later) { const d = made[k++]; if (!d || !b.clauses[j]) continue; for (const line of l.lines.filter(q => q.kind === 'svc')) { const svc = SERVICES.find(q => SERVICE_NAME[q] === line.what)!, raw = d.fx.svc![svc]!, soft = raw > 0 ? 1 - Math.max(0, newGame(base({ seed: 100 + i })).areas.village.services[svc] - 40) / 62 : 1; seen++; expect(raw * soft, `${text}: ${line.what} ${line.lo} to ${line.hi}`).toBeGreaterThanOrEqual(line.lo - .02); expect(raw * soft, `${text}: ${line.what} ${line.lo} to ${line.hi}`).toBeLessThanOrEqual(line.hi + .02); } }
+    } expect(seen).toBeGreaterThan(60);
+  });
+});
+
+describe('going back in time', () => {
+  const setup = base({ seed: 77, practice: true }), play = (say: string[]) => { const s = newGame(setup), log: Action[] = []; const go = (a: Action) => { if (apply(s, a).ok) log.push(structuredClone(a)); }; for (const t of say) { if (s.crisis) go({ t: 'crisis', option: 0 }); const a = advise(t, 'village'); go({ t: 'table', problemId: null, title: t, clauses: a.ids.map(x => ({ ...x })), funding: 'account', safeguards: [], say: t }); const b = s.bills.at(-1); if (b?.status === 'tabled') go({ t: 'vote', billId: b.id }); go({ t: 'end' }); } return { s, log }; };
+  it('rebuilds every earlier quarter exactly, and the present', () => { const { s, log } = play(['Repair the road', 'Run a late bus for women', 'Hire a nurse for the clinic']), marks = timeline(setup, null, log); expect(marks.length).toBe(4); expect(marks.map(m => m.turn)).toEqual([0, 1, 2, 3]); expect(JSON.stringify(backTo(setup, null, log, log.length))).toBe(JSON.stringify(s)); expect(backTo(setup, null, log, marks[1]!.at).turn).toBe(1); });
+  it('the same choices give the same future; a different one changes it', () => { const { s, log } = play(['Repair the road', 'Repair the road']), at = timeline(setup, null, log)[1]!.at, a = backTo(setup, null, log, at), b = backTo(setup, null, log, at); for (const x of log.slice(at)) apply(a, x); expect(JSON.stringify(a)).toBe(JSON.stringify(s)); apply(b, { t: 'rest', how: 'home' }); apply(b, { t: 'end' }); expect(JSON.stringify(b)).not.toBe(JSON.stringify(s)); });
+  it('works from an old save that has only a state, never changing that state', () => { const { s } = play(['Repair the road']), was = JSON.stringify(s), log: Action[] = [{ t: 'end' }]; expect(backTo(setup, s, log, 1).turn).toBe(s.turn + 1); expect(JSON.stringify(s)).toBe(was); });
+});
+describe('a fair village vote', () => {
+  it('one piece of evidence wins about two in three; an idea nobody asked for nearly always fails', () => { const run = (ev: boolean) => { let ok = 0, n = 0; for (let seed = 1; seed <= 60; seed++) { const s = newGame(base({ seed: seed * 13 })); if (s.crisis) apply(s, { t: 'crisis', option: 0 }); const p = s.problems.find(x => x.status === 'open'); if (!p) continue; if (ev) apply(s, { t: 'investigate', id: p.id, method: 'site', onSite: true }); const say = 'Repair the school', a = advise(say, 'village'); if (!apply(s, { t: 'table', problemId: ev ? p.id : null, title: say, clauses: a.ids.map(x => ({ ...x })), funding: 'account', safeguards: [], say }).ok) continue; const b = s.bills.at(-1)!; apply(s, { t: 'vote', billId: b.id }); n++; if (b.status === 'passed') ok++; } return ok / n; }; expect(run(true)).toBeGreaterThan(.45); expect(run(true)).toBeLessThan(.92); expect(run(false)).toBeLessThan(.25); });
 });

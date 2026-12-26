@@ -48,9 +48,12 @@ const FUND: [Funding, RegExp][] = [
   ['tax', /\b(by taxing|from a tax|with a tax|new tax|levy|cess|paid by the rich)\b/u], ['reallocate', /\b(cut other|from other departments|by cutting|instead of|save money from|using the money from)\b/u],
 ];
 const GUARD: [Safeguard, RegExp][] = [
-  ['audit', /\b(audit|audited|social audit|yearly check|publish the accounts|publish accounts|show the accounts|public accounts)\b|தணிக்கை|கணக்கு வெளியிட|ऑडिट|लेखा जांच/u], ['etender', /\b(open tender|e-tender|etender|public tender|open bidding|lowest bidder)\b|திறந்த டெண்டர்|खुला टेंडर/u],
+  ['audit', /\b(audit|audited|social audit|yearly check|publish the accounts|publish accounts|show the accounts|public accounts|check (?:the |its |their |this )?(?:list|names|money|accounts|work|spending)|checked (?:every|each) (?:year|month|quarter))\b|தணிக்கை|கணக்கு வெளியிட|ऑडिट|लेखा जांच/u], ['etender', /\b(open tender|e-tender|etender|public tender|open bidding|lowest bidder)\b|திறந்த டெண்டர்|खुला टेंडर/u],
   ['sunset', /\b(for (one|two|three|1|2|3|a) years?|for \d+ months|temporary|temporarily|until|for a year|trial|pilot)\b|ஒரு வருடத்துக்கு|एक साल के लिए/u], ['hearing', /\b(public hearing|after asking|ask people first|consult|after a hearing|with consent|gram sabha approval|hear the families)\b|கருத்து கேட்டு|जन सुनवाई/u],
 ];
+
+/** "and check the list every year" is a safeguard on the first idea, not a second idea. */
+const CHECK = /^(?:(?:check|audit|publish|show) (?:the |its |their |this )?(?:list|names|money|accounts|work|spending)|hold a public hearing|ask people first)\b/;
 
 const SPLIT = / (?:and then|and also|and|also|plus|but|then|while|மற்றும்|மேலும்|பிறகு|और|एवं|तथा|aur|mattrum) | [.;,!?।] /u;
 /** "Tax the rich to pay for hospitals" is a purpose with a way to pay for it. */
@@ -62,14 +65,14 @@ const EVERY = /\b(every|each|all) (house|home|household|houses|homes|households)
 const KEY = /\b(keys?|chaabi|chabi|saavi)\b|சாவி|चाबी/u, NOBODY = /\b(nobody|no one|never|illegal|rule that|not allowed)\b/, FIT = /\b(new|guard|watch|watchman|camera|protect|fence|box|strong|stronger|cover)\b|புதிய|नया/u;
 const BUYS = new Set(['tap', 'power', 'crop', 'ration', 'medicine', 'solar', 'gas', 'fuel', 'cattle', 'net']);
 /** The main thing comes before these words; what follows is where, when, for whom or why. */
-const HEAD = / (?:with|without|near|because|so that|so|in return for|during|when|if|instead of|to|for|from|at|in|on|across|until|by) /;
+const HEAD = / (?:with|without|near|around|along|beside|behind|outside|next to|because|so that|so|in return for|during|when|if|instead of|to|for|from|at|in|on|across|until|by) /;
 /** Words that describe another subject: "the price of onions" is about onions. */
 const MODIFIER = new Set(['price', 'tax', 'wage', 'accounts']), STAFF = new Set(['doctor', 'teacher', 'police', 'staff', 'perks', 'creche', 'court', 'fire', 'waste', 'bus', 'mind']);
 function readPart(raw: string, prev: Part | null): Part | null {
-  raw = raw.replace(/\b(?:turn|convert|change) .+? into (?:an? |the )?/, 'build '); const text = ' ' + raw.trim() + ' ', who = find(text, WHO_WORDS), acts0 = find(text, ACT_WORDS);
+  raw = raw.replace(/\b(?:turn|convert|change) .+? into (?:an? |the )?/, 'build ').replace(/\bpay (?:the |our )?([a-z]+(?: [a-z]+)?) (?:more|better|higher)\b/, 'raise the pay of $1').replace(/\bpay (?:the |our |all )?([a-z]+(?: [a-z]+)?) (on time|within .+|every week|before .+)$/, 'wages of $1 on time $2'); const text = ' ' + raw.trim() + ' ', who = find(text, WHO_WORDS), acts0 = find(text, ACT_WORDS);
   let topics = find(text, TOPIC_WORDS); const away = topics.filter(t => !who.some(w => w.at <= t.at && w.end >= t.end && w.len > t.len)); if (away.length) topics = away; else if (who.length) topics = [];
   /* "Vaccinate the dogs": a word that is both the verb and a subject is only the subject when there is no other. */
-  const real = topics.filter(t => !acts0.some(a => !a.weak && a.at <= t.at && a.end >= t.end)); if (real.length) topics = real;
+  const real = topics.filter(t => t.of.id === 'tree' || !acts0.some(a => !a.weak && a.at <= t.at && a.end >= t.end)); if (real.length) topics = real;
   /* "Give every house a tap" is about the tap. */
   if (topics.length > 1 && EVERY.test(text)) { const rest = topics.filter(t => t.of.id !== 'house'); if (rest.length) topics = rest; }
   let head = text; const m = HEAD.exec(text); if (m && real.some(t => t.end <= m.index + 1 && (t.of.id === 'accounts' || !MODIFIER.has(t.of.id)))) head = text.slice(0, m.index + 1);
@@ -92,7 +95,7 @@ function readPart(raw: string, prev: Part | null): Part | null {
     if (['ban', 'limit', 'close', 'cut'].includes(act) && !topic.bad && !['wage', 'perks', 'tax'].includes(topic.id) && TROUBLE.test(text)) act = 'repair';
     if (act === 'give' && ['money', 'pension'].includes(topic.id)) act = 'cash';
     if (has('tax') && ['ban', 'move', 'close', 'cut', 'limit', 'subsidy', 'waive', 'repair'].includes(act)) act = 'cuttax';
-    if (has('wage') && STAFF.has(topic.id)) act = ['cut', 'limit', 'ban', 'close'].includes(act) ? 'cut' : 'raise';
+    if (has('wage') && STAFF.has(topic.id) && act !== 'deadline') act = ['cut', 'limit', 'ban', 'close'].includes(act) ? 'cut' : 'raise';
     if (topic.id === 'sabha' && ['celebrate', 'build', 'hire', ''].includes(act)) act = 'ask';
     /* Locks: opening one is a repair, handing out its key is sharing it, a new one is guarding it. */
     if (has('valve') || topic.id === 'valve') { const bad = ['punish', 'fine', 'ban', 'inspect', 'publish', 'digital', 'limit', 'require', 'tax'].includes(act); if (topic.id === 'tanker' && bad) { /* the man, not the lock */ } else { topic = topicById('valve')!; if (/\b(police case|file a case|fir)\b/.test(text)) act = 'punish'; else if (!bad && KEY.test(text)) act = 'share'; else if (NOBODY.test(text)) act = 'ban'; else if (!bad && FIT.test(text)) act = 'guard'; else if (!bad) act = 'repair'; } }
@@ -104,6 +107,8 @@ function readPart(raw: string, prev: Part | null): Part | null {
   if (act === 'ban' && free.filter(x => x.of.id === 'ban').length > 1) act = 'allow';
   const w = who.find(x => x.of.flag) ?? who[0] ?? null; let guess = false;
   if (!topic) { const id = (act && !(prev && act === prev.act) ? ACT_TOPIC[act] : undefined) ?? (w ? WHO_TOPIC[w.of.id] : undefined); if (id) { topic = topicById(id)!; guess = true; } }
+  /* A monthly sum for people who cannot work is a pension. */
+  if (act === 'cash' && money.per === 'm' && w && WHO_TOPIC[w.of.id] === 'pension' && (!topic || topic.id === 'money')) topic = topicById('pension')!;
   if (!topic && prev && a) { topic = topicById(prev.topic)!; guess = true; }
   if (!topic) return null;
   if (!act) {
@@ -131,7 +136,7 @@ export function read(text: string, tier: Tier): Reading {
   const chunks = whole.split(SPLIT).map(x => x?.trim() ?? '').filter(Boolean);
   let hold = '';
   for (const c of chunks) {
-    if (parts.length >= 4) break; const p = readPart(c, parts.at(-1) ?? null);
+    if (parts.length >= 4) break; if (parts.length && CHECK.test(c)) continue; const p = readPart(c, parts.at(-1) ?? null);
     if (!p) { hold = `${hold} ${c}`.trim(); const again = readPart(hold, parts.at(-1) ?? null); if (again && !parts.some(x => x.act === again.act && x.topic === again.topic)) { parts.push(again); hold = ''; } continue; }
     /* "women and children": the second half adds nothing new, so it belongs to the first. */
     const same = parts.find(x => x.topic === p.topic && x.act === p.act); if (same) { if (same.who === 'all') same.who = p.who; if (!same.amt) { same.amt = p.amt; same.per = p.per; } continue; }

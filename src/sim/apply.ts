@@ -14,7 +14,7 @@ import { endQuarter, finish } from './turn';
 import { loseOffice } from './career';
 import { newGame, type NewGame } from './init';
 import { rankedScore } from './legacy';
-import { cause, tag } from './cause';
+import { cause, tag, trim } from './cause';
 import { describe } from './say';
 import { answerCall, answerRumour, rest } from './life';
 import { debate } from './study';
@@ -26,10 +26,10 @@ export function apply(s: GameState, a: Action): ActResult {
   if (!wellFormed(a)) return { ok: false, msg: 'That is not a move in this game.' };
   if (s.phase === 'over') return { ok: false, msg: 'This story has ended.' }; if (s.phase === 'formation' && a.t !== 'partner' && a.t !== 'claim') return { ok: false, msg: 'Form a government first.' };
   if (s.first === 1 && !FIRST.includes(a.t)) return { ok: false, msg: 'First, the tap.' }; if (s.first === 2 && a.t !== 'settle') return { ok: false, msg: 'Choose your name and your place first.' }; if (a.t === 'settle' && s.first !== 2) return { ok: false, msg: 'You have already begun.' };
-  const d = describe(s, a); tag(s, 0); if (!d) { const r = route(s, a); if (r.ok) s.actions++; return r; }
+  const d = describe(s, a); tag(s, 0); if (!d) { const r = route(s, a); if (r.ok) { s.actions++; trim(s); } return r; }
   const id = cause(s, d.k, d.text, d.from), n = s.news.length, log = s.log.at(-1); s.cur = id; let r: ActResult; try { r = route(s, a); } finally { s.cur = 0; } const born = tag(s, id), c = s.web.at(-1)!;
   if (r.ok) s.actions++; if (a.t === 'vote' || a.t === 'lobby') { const b = s.bills.find(x => x.id === a.billId); if (b && r.ok) (b.via ??= []).push(id); }
-  if (c.id === id && !born && (!r.ok || (s.log.at(-1) === log && s.news.length === n && !['table', 'lobby', 'vote', 'withdraw'].includes(a.t)))) { s.web.pop(); s.causes--; } return r;
+  if (c.id === id && !born && (!r.ok || (s.log.at(-1) === log && s.news.length === n && !['table', 'lobby', 'vote', 'withdraw'].includes(a.t)))) { s.web.pop(); s.causes--; } if (r.ok) trim(s); return r;
 }
 const FIRST: Action['t'][] = ['investigate', 'talk', 'table', 'lobby', 'vote', 'withdraw'];
 function route(s: GameState, a: Action): ActResult {

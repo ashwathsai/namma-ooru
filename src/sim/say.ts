@@ -1,5 +1,5 @@
 import type { Action, CauseKind, GameState } from './types';
-import { partyInfo, polById } from './core';
+import { low, partyInfo, polById } from './core';
 import { crisisById } from './content/crises';
 import { problemById } from './content/problems';
 import { callText } from './life';
@@ -9,7 +9,7 @@ import { POWERS } from './powers';
 export function describe(s: GameState, a: Action): { k: CauseKind; text: string; from: (number | undefined)[] } | null {
   const bill = (id: string) => s.bills.find(b => b.id === id), pol = (id: string) => polById(s, id)?.name ?? 'a rival', person = (id: string) => s.citizens.find(c => c.id === id)?.name ?? 'somebody';
   switch (a.t) {
-    case 'investigate': { const p = s.problems.find(x => x.id === a.id); return { k: 'choice', text: `You looked into it: ${p ? problemById(p.def).title.toLowerCase() : 'a problem'}`, from: [p?.c] }; }
+    case 'investigate': { const p = s.problems.find(x => x.id === a.id); return { k: 'choice', text: `You looked into it: ${p ? low(problemById(p.def).title) : 'a problem'}`, from: [p?.c] }; }
     case 'talk': return { k: 'word', text: `You sat with ${person(a.id)}`, from: [] };
     case 'table': { const p = s.problems.find(x => x.id === a.problemId); return { k: 'law', text: a.say ? `You said: "${a.say}"` : `You proposed "${a.title}"`, from: [p?.c, ...(p?.clues.map(c => c.c).slice(-2) ?? [])] }; }
     case 'lobby': return { k: a.how === 'bribe' ? 'money' : 'word', text: `You worked on votes for "${bill(a.billId)?.title ?? 'a law'}"`, from: [bill(a.billId)?.c] };
@@ -28,7 +28,7 @@ export function describe(s: GameState, a: Action): { k: CauseKind; text: string;
     case 'child': return { k: 'word', text: `You answered ${s.child?.name ?? 'the child'}`, from: [] };
     case 'join': return { k: 'choice', text: `You joined ${partyInfo(a.partyId).name}`, from: [] }; case 'resign': return { k: 'choice', text: 'You resigned', from: [] };
     case 'call': { const c = s.calls.find(x => x.id === a.id); if (!c) return null; const t = callText(s, c.def); return { k: 'word', text: `${t.from} called. You: ${t.def.a[a.option]?.label ?? ''}`, from: [c.c] }; }
-    case 'rumour': { const r = s.rumours.find(x => x.id === a.id); return { k: 'word', text: `You answered a rumour: ${r?.text.toLowerCase() ?? ''}`, from: [r?.n ?? r?.c] }; }
+    case 'rumour': { const r = s.rumours.find(x => x.id === a.id); return { k: 'word', text: `You answered a rumour: ${r ? low(r.text) : ''}`, from: [r?.n ?? r?.c] }; }
     case 'rest': return { k: 'choice', text: { rest: 'You slept', home: 'You spent a day at home', late: 'You worked through the nights' }[a.how], from: [] };
     case 'walk': return { k: 'choice', text: `You walked a day under "${bill(a.billId)?.title ?? 'your law'}"`, from: [bill(a.billId)?.via?.at(-1)] };
     case 'file': return { k: 'law', text: 'You acted on a file as President', from: [] };
