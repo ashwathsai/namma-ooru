@@ -1,6 +1,6 @@
 # Progress (read this first when resuming)
 
-Status: **version 2.0.0 is live** since 26 December 2026, published from branch `v2` with the owner's approval (plan: docs/PLAN-V2.md): https://namma-ooru.ashwathsai0606.workers.dev. Version 1.0.0 is on `main`. To go back to version 1 online: `npx wrangler rollback 16da6a9d-7af4-4356-921b-56588bc7ae36`.
+Status: **version 2.0.0 is live** since 26 December 2026, with the owner's approval (plan: docs/PLAN-V2.md): https://namma-ooru.ashwathsai0606.workers.dev. Branch `v2` is merged into `main`, so work goes on from `main`. Version 1.0.0 ends at commit `059edbb`. To go back to version 1 online: `npx wrangler rollback 16da6a9d-7af4-4356-921b-56588bc7ae36`.
 
 ## Version 2: done so far (26 December 2026)
 
@@ -16,7 +16,7 @@ Status: **version 2.0.0 is live** since 26 December 2026, published from branch 
 - [x] Real places: any of 790 districts, 2.6 lakh village panchayats, 4,800 towns, 4,116 Assembly seats and 543 Lok Sabha seats can be the start of a career. One small file per district is loaded when it is opened. Hall sizes follow the real number of wards. No borders are drawn
 - [x] All 8 union territories. Five have no Assembly. Careers in Delhi and Chandigarh begin in the city. Delhi cannot make laws on police or land, Jammu and Kashmir cannot on police
 - [x] Local office names by state (Sarpanch, Pradhan, Mukhiya, Panchayat President and so on), with sources and law notes on the Real India page
-- [x] Tamil and Hindi: all 5,846 sentences the game can show, and every invented name, in both. A test fails if a new sentence is left out. The Real India page, real place names and the signs in the 3D world stay as they are
+- [x] Tamil and Hindi: all 5,846 sentences the game can show, every name a law can have, and every invented name, in both. A test fails if a new sentence is left out. The Real India page, real place names and the signs in the 3D world stay as they are
 - [x] Ideas can be typed or spoken in Tamil and Hindi. 60 everyday ideas and 64 legal ones (harmful, unlawful, and lawful ones that sound close) are permanent tests. On first try, before any fixing, 55 of the 60 were read correctly
 - [x] Voice input with a privacy note, lines read aloud, larger text, stronger contrast, less movement, films that wait for a tap
 - [x] Original music in five moods, made in code
@@ -34,7 +34,7 @@ Status: **version 2.0.0 is live** since 26 December 2026, published from branch 
 
 ## Version 2: last checks (26 December 2026)
 
-- 503 rule and server tests passed (470 and 33), type check clean, build works
+- 504 rule and server tests passed (471 and 33), type check clean, build works
 - 1,189 browser checks passed in Chrome at 1366x768, 390x844, 360x640 and 844x390, plus 44 against the real server code and 23 with two browsers at one table
 - Old saves: 36 careers made by the real version 1 code opened with the same office, date and money and played 30 more quarters. In a real browser, version 1 was swapped for version 2 at the same address and the career went on (`node tests/e2e/upgrade.mjs <version 1 dist>`, 18 checks)
 - Smooth: 60 frames a second in all five places at phone size with the processor slowed 4 times (`node tests/e2e/smooth.mjs`). The graphics chip was the Mac's, so this is not proof for a cheap phone. Low graphics draws about a third as much
@@ -43,21 +43,31 @@ Status: **version 2.0.0 is live** since 26 December 2026, published from branch 
 - Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
 - The owner tried version 2 on their own phone and said it works well. They did not say which parts they tried, so the sound, the film on an iPhone and the Tamil and Hindi still count as unchecked
 
+## Public repository (26 December 2026)
+
+- [x] MIT licence for the owner's own code (LICENSE), and exact credit lines for the government data (public/licences/places.txt, linked from the credits page)
+- [x] Documents: README with pictures (`node scripts/pictures.mjs` makes them again), docs/PLAYING.md, HOW-IT-WORKS.md, DATA.md, HOSTING.md, TESTING.md, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md
+- [x] Every file and the whole Git history searched for keys, passwords and private data
+- [x] Found while making the pictures and fixed: laws that name a group of people ("Run more buses for women") stayed in English in Tamil and Hindi. All 58,697 names a law can have are now tested
+- [x] Three speed tests failed when the computer was busy. They now take the fastest of several runs, with the same limits
+- [ ] The live site still shows the older translations and credits page. It needs one more publish, with the owner's approval
+- [ ] The repository is made public only after the owner has seen everything and agreed
+
 ## Version 2: still to do, in order
 
 1. Done: finish the village term
 2. Done: child who returns as challenger
 3. Done: real places, local names and powers, 8 union territories. To rebuild the files, see the top of scripts/places.py
 4. Done: Tamil and Hindi, voice in those languages, accessibility options, music. New English text needs a line in lang/ (see the top of scripts/words.mjs)
-5. Done: newspaper and film of a term to share, player scenarios with moderation and reporting. Before the gallery can open online, the owner must set a key (README, step 6) and the live database needs the new tables
-6. Done: friends run neighbouring states (src/sim/neighbours.ts, server/rooms.ts, src/services/table.ts, src/ui/friends.ts). The live database needs the new tables `rooms` and `seats` (README, step 4)
+5. Done: newspaper and film of a term to share, player scenarios with moderation and reporting. Before the gallery can open online, the owner must set a key (docs/HOSTING.md, step 6) and the live database needs the new tables
+6. Done: friends run neighbouring states (src/sim/neighbours.ts, server/rooms.ts, src/services/table.ts, src/ui/friends.ts). The live database needs the new tables `rooms` and `seats` (docs/HOSTING.md, step 4)
 7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
    - done: rupee and bank crises that follow from the economy, not from luck
    - done: invented news houses you can talk to, please or anger
    - done: passers-by with a name, family, job and money, and a stated share of the people
    - done: invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
 8. Done: full checks, old saves, README, licences
-9. Done: published. The live database has the new tables. The gallery of player scenarios stays closed until the owner sets a key (README, step 6)
+9. Done: published. The live database has the new tables. The gallery of player scenarios stays closed until the owner sets a key (docs/HOSTING.md, step 6)
 
 ## Version 2: known gaps so far
 
@@ -116,7 +126,6 @@ Status: **version 1.0.0**, 26 December 2026. All planned features are built and 
 - The rules of government are simplified. Terms are always five years.
 - The score board stops forged scores. It cannot stop someone using a program to play well.
 - The Real India page does not update itself. Someone must recheck it and change CHECKED_ON.
-- The game's own code has no licence yet. The owner must choose one.
 
 ## Ideas for later
 

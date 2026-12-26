@@ -1,0 +1,22 @@
+Place names and figures in Namma Ooru
+
+These statements follow section 5 of the Government Open Data License - India.
+
+1. Names, codes, ward counts and seats of districts, village panchayats, towns and constituencies
+
+Ministry of Panchayati Raj, Government of India, 2022, Local Government Directory (LGD), Open Government Data Platform India, files of 08/12/2026, https://www.data.gov.in/catalog/local-government-directory-lgd. Published under Government Open Data License - India: https://www.data.gov.in/Godl
+
+The files were read from daily copies of https://lgdirectory.gov.in kept by the DataMeet community: https://github.com/ramSeraph/opendata
+The directory's own copyright policy also allows free reproduction with the source named: https://lgdirectory.gov.in/copyRightPolicy.do
+
+2. People, reading and work, by district and town
+
+Registrar General and Census Commissioner, India, Ministry of Home Affairs, 2011, Primary Census Abstract, Census of India 2011, https://censusindia.gov.in/nada/index.php/catalog/42619. The same tables are on Open Government Data Platform India, state by state, for example https://tn.data.gov.in/catalog/villagetown-wise-primary-census-abstract-2011-tamil-nadu. Published there under Government Open Data License - India: https://www.data.gov.in/Godl
+
+What was changed
+
+The lists were shortened, joined, put into small files, and names were given normal capital letters. Ward names were left out because some are people's names. No boundaries are used.
+
+No endorsement
+
+The Government of India, its ministries and the DataMeet community do not endorse this game. People and events in the game are invented, also when the place is real. The data comes without any warranty.

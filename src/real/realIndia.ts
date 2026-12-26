@@ -1,5 +1,5 @@
 /**
- * REAL INDIA: reference only. Never imported by src/sim (tests/sim/separation.test.ts enforces this).
+ * REAL INDIA: reference only. Never imported by src/sim (tests/sim/content.test.ts enforces this).
  * Every table names its source and the date it was read. Office-holders change: re-check before relying on them.
  */
 export const CHECKED_ON = '26 December 2026';

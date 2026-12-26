@@ -1,20 +1,35 @@
 # Namma Ooru
 
-A free, tough 3D browser game about Indian governance. You start as a Ward Member with eleven votes to spare and can rise to Mayor, Chief Minister, Prime Minister or President, or fall into opposition.
+A free, tough 3D browser game about Indian governance. You start as a Ward Member who won by eleven votes. You can rise to Mayor, Chief Minister, Prime Minister or President, or fall into opposition.
 
-It is a simulation. Every politician, party, company, citizen and foreign country in the game is invented. Real office-holders appear only on the "Real India" page, with sources and a date.
+**[Play it now](https://namma-ooru.ashwathsai0606.workers.dev)** on a laptop or a phone. No account, no payment, no download.
 
-What you can do in version 2:
+![A village street in the game, with the panchayat office, a bus, people and the player in a red saree](docs/images/street.jpg)
 
-- Start in a real district, town, panchayat or constituency, with the local names for each office
-- Propose any law or project in your own words, typed or spoken, in English, Tamil or Hindi. The game says what the law allows and shows a range of results before you decide
-- See how one decision caused later events, walk a day as someone it touched, and rewind time in practice mode
-- Face a rival who studies you, news houses that remember, money crises, and a child who may grow up to stand against you
-- Tap anybody in the street to see their job, family, money and what they think of you
-- Play the daily challenge, write and share your own scenario, or run neighbouring states with friends
-- Make a front page and a short film of your term on your own device
+> This is a simulation for play and learning. Every politician, party, company, citizen and foreign country in the game is invented, also when the place name is real. Real office-holders appear only on the "Real India" page, with sources and a date. The game does not predict or judge anyone.
 
-## Run it on your Mac
+## What you can do
+
+- **Say any law in your own words**, typed or spoken, in English, Tamil or Hindi. The game reads it without AI, says what the law allows, and shows a range of results before you decide.
+- **Start in a real place**: 790 districts, about 2.6 lakh village panchayats, 4,800 towns and every Lok Sabha seat, with the local names for each office.
+- **See what your decision caused.** The butterfly map traces each result back to the choice behind it. Walk a day as someone it touched. Rewind time in practice mode.
+- **Run the money**: budgets, bonds, inflation, late and corrected figures, and a rupee or bank crisis that follows from what you did.
+- **Face people who remember**: a rival who studies you, three news houses, and a child who may grow up to stand against you.
+- **Tap anybody in the street** to see their job, family, month's money and what they think of you.
+- **Play with others**: ranked challenges, a daily challenge, scenarios you write and share by link, or neighbouring states run by two to four friends.
+- **Make a front page and a short film** of your term on your own device.
+
+| Say a law in your own words | See what it caused |
+|---|---|
+| ![The Laws page: a typed idea about dumping in the lake, the officer's reply that it is lawful, the clause, its cost and its expected results](docs/images/laws.jpg) | ![The butterfly map: a sentence led to a vote, and the vote led to newly hired bus staff](docs/images/butterfly.jpg) |
+
+| On a phone | Anybody in the street | In Tamil |
+|---|---|---|
+| ![The street on a phone, with a walking stick and large buttons](docs/images/phone-street.jpg) | ![A passer-by's card with a month's income and costs](docs/images/phone-person.jpg) | ![The Laws page in Tamil](docs/images/phone-tamil.jpg) |
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install
@@ -36,98 +51,39 @@ npm run build
 npm run preview -- --host
 ```
 
-## Controls
+The whole game works without a server, an account or AI. A small optional server adds the score board, tables for friends, a gallery and AI replies.
 
-| | Laptop | Phone |
-|---|---|---|
-| Walk or drive | W A S D or arrow keys, Shift to run | Left circle |
-| Look | Drag the mouse, wheel to zoom | Drag the screen, pinch to zoom |
-| Enter, talk, look | E | Yellow button |
-| Scooter or jeep | F | Scooter button |
-| Desk, map, menu | Tab, M, Esc | Buttons at the top |
+## Documents
 
-Low graphics is in Menu, Graphics. The game also switches to it by itself when the picture is slow.
-
-## Put it online for free
-
-The game is live at https://namma-ooru.ashwathsai0606.workers.dev, set up with Way 2. To publish a change, repeat step 5. Both ways need your own account.
-
-### Way 1: only the game
-
-Run `npm run build`, then upload the `dist` folder to any free static host. Cloudflare Pages, Netlify and GitHub Pages all work. Saves, all offices and ranked challenges work. The public score board and AI chat stay off.
-
-### Way 2: the game, score board and AI chat (Cloudflare free plan)
-
-1. Make a free Cloudflare account, then sign in from the terminal. `npm install` has already installed Cloudflare's tool, Wrangler.
-
-   ```bash
-   npx wrangler login
-   ```
-
-2. Make the score database. It prints an id.
-
-   ```bash
-   npx wrangler d1 create namma-ooru
-   ```
-
-3. Open `wrangler.jsonc` and put your own id in the `d1_databases` line.
-
-4. Make the tables for scores, scenarios and tables of friends. Running it again after an update is safe: it only adds what is missing.
-
-   ```bash
-   npx wrangler d1 execute namma-ooru --remote --file server/schema.sql
-   ```
-
-5. Build and publish.
-
-   ```bash
-   npm run build
-   ```
-
-   ```bash
-   npx wrangler deploy
-   ```
-
-6. Only if you want the public gallery of scenarios written by players: choose a long key of your own (16 letters or more) and type it when this asks. It is stored inside Cloudflare, not in the webpage or in Git.
-
-   ```bash
-   npx wrangler secret put MODERATOR_KEY
-   ```
-
-   Without this key the gallery stays closed, and players can still share scenarios by link. With it, nothing appears in public until you approve it: open the game, go to Ranked challenges, then "For the owner: check scenarios". Three reports from different people hide a scenario until you look again.
-
-The AI and the database are attached by name inside Cloudflare, so no secret is in the webpage or in Git. To leave the AI out, delete the `ai` line in `wrangler.jsonc`. To leave the board out, delete the `d1_databases` line and the comma before it.
-
-Stay on the Workers **Free** plan and Cloudflare stops at the daily limit instead of charging. When the AI limit is used up, citizens go back to the replies written for the game.
-
-## Tests
-
-```bash
-npm test
-```
-
-```bash
-npm run build
-```
-
-```bash
-npm run e2e
-```
-
-- `npm test` checks money, votes, elections, crises, replays, content rules and the score server.
-- `npm run e2e` opens the built game in Google Chrome at laptop, phone, small phone and sideways phone sizes. Build first. It needs Chrome installed.
-- `npm run balance` plays many careers with bots, to check that the game is hard but fair.
-
-## Where things are
-
-| Folder | What is in it |
+| Read this | To learn |
 |---|---|
-| `src/sim` | All rules: money, votes, elections, crises. No graphics, no clock, no hidden randomness. |
-| `src/world` | The 3D world, built in code with Three.js |
-| `src/ui` | Screens, dialogs, controls |
-| `src/services` | Saves, sound, optional online features |
-| `src/real` | The sourced and dated "Real India" facts |
-| `server` | The optional Cloudflare server |
-| `tests` | Rule, server and browser tests |
+| [docs/PLAYING.md](docs/PLAYING.md) | How to play, the offices, the controls, settings |
+| [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) | How the code is built and why |
+| [docs/DATA.md](docs/DATA.md) | Place data, real facts, languages, and how to update them |
+| [docs/TESTING.md](docs/TESTING.md) | How everything is tested |
+| [docs/HOSTING.md](docs/HOSTING.md) | How to put your own copy online for free |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report a mistake or send a change |
+| [SECURITY.md](SECURITY.md) | What the game stores, and how to report a security problem |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [PROGRESS.md](PROGRESS.md) | The full record of what is done, checked and missing |
+| [docs/PLAN.md](docs/PLAN.md), [docs/PLAN-V2.md](docs/PLAN-V2.md) | The designs of versions 1 and 2 |
 
-[PROGRESS.md](PROGRESS.md) lists what is done and what is not. [LICENCES.md](LICENCES.md) lists everything used. [docs/PLAN.md](docs/PLAN.md) is the design.
+## Known limits
+
+- The Tamil and Hindi were written by the AI that built the game. No native speaker has checked them yet. Corrections are very welcome.
+- Automatic tests use Chrome only. Few real phones have been tried, and Safari's film recording is untested.
+- The rules of government are simplified. Terms are always five years, and State Legislative Councils are missing.
+- Difficulty was tuned with bots, not with many people.
+- The "Real India" page is right only for the date shown on it. It does not update itself.
+
+[PROGRESS.md](PROGRESS.md) has the longer list.
+
+## How it was made
+
+Namma Ooru was directed by Ashwath Sai and written with Claude Code, an AI coding tool. The models, icons, sounds and music are all made in code.
+
+## Licence
+
+The code and everything made for this game are under the [MIT License](LICENSE), copyright 2026 Ashwath Sai.
+
+Some parts belong to others and keep their own licences: government place data and census figures (Government Open Data License - India), the Anek fonts (SIL Open Font Licence 1.1) and three.js (MIT). [LICENCES.md](LICENCES.md) lists them all.
