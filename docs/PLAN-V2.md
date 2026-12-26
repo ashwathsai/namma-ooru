@@ -52,4 +52,17 @@ Each stage ends with tests, a build, a commit and an honest note in PROGRESS.md.
 5. **Languages, voice, accessibility**, music.
 6. **Newspaper, film, player scenarios** with moderation and reporting.
 7. **Friends run neighbouring states.**
-8. Full checks, old saves, documents. Then ask the owner before publishing.
+8. **Nation, press and people** (added 26 December 2026 after the owner's six-point check, see below).
+9. Full checks, old saves, documents. Then ask the owner before publishing.
+
+## The owner's six-point check (26 December 2026)
+Each point was looked up in the code. Only the last column is new work.
+
+| # | Asked for | What the code already does | Missing or weak, now planned |
+|---|---|---|---|
+| 1 | Career from Ward Member to President, correct powers | Ten offices and opposition, 33 office powers, age and court limits, ministers' portfolios, files for the President (`career.ts`, `powers.ts`, `president.ts`) | Local names and powers by state: already in stage 4 |
+| 2 | Treasury, debt, inflation, currency shocks, bank crises | Four budgets, bond auctions, repo rate, late and revised figures, rupee and bank-queue crises (`economy.ts`, `crises.ts`) | Rupee and bank crises come mostly by luck. They must follow from the economy: low reserves, a falling rupee, high bank stress |
+| 3 | Coalitions, elections, media, debates, leaks, bribery, smears | All playable among invented people (`house.ts`, `election.ts`, `shadow.ts`, `study.ts`) | Media is only headlines. Add three invented news houses with owners and leanings, press meetings, interviews and pressure |
+| 4 | Millions simulated, hundreds shown with families, jobs, money, memories; weather, floods, protests | 18 groups of households with income, spending and debt; 17 named people with memories; weather, flood and protest scenes (`life.ts`, `people.ts`, `world/`) | The hundreds in the street have no name, family, job or money, and the game never says how many people it stands for |
+| 5 | National decisions: trade, foreign relations, conflict, no real military detail | A state visit, limits on gold imports, a deal with an unnamed neighbour | No other countries exist. Add invented countries with relations, trade terms, visits, disputes and a border crisis settled by talks, pressure or restraint. Never any operational detail |
+| 6 | Daily challenge, fair leaderboard, low graphics, smooth phones | Same seed for everyone, server replays every run, low graphics, crowds cut by distance | Scores need a rules version so version 1 and 2 never mix (already in stage 9). Frame rate on real phones is unmeasured |

@@ -25,7 +25,12 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 4. Tamil and Hindi, voice in those languages, accessibility options, music
 5. Newspaper and film of a term to share, player scenarios with moderation and reporting
 6. Friends run neighbouring states (last)
-7. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.
+7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
+   - rupee and bank crises that follow from the economy, not from luck
+   - invented news houses you can talk to, please or anger
+   - passers-by with a name, family, job and money, and a stated number of people
+   - invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
+8. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.
 
 # Version 1 record
 
