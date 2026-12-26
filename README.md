@@ -78,7 +78,7 @@ Run `npm run build`, then upload the `dist` folder to any free static host. Clou
    npx wrangler deploy
    ```
 
-There are no keys to copy. The AI and the database are attached by name inside Cloudflare, so no secret is in the webpage or in Git. To leave the AI out, delete the `ai` line in `wrangler.jsonc`. To leave the board out, skip steps 2 to 4.
+There are no keys to copy. The AI and the database are attached by name inside Cloudflare, so no secret is in the webpage or in Git. To leave the AI out, delete the `ai` line in `wrangler.jsonc`. To leave the board out, delete the `d1_databases` line and the comma before it.
 
 Stay on the Workers **Free** plan and Cloudflare stops at the daily limit instead of charging. When the AI limit is used up, citizens go back to the replies written for the game.
 
