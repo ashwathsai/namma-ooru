@@ -1,0 +1,12 @@
+{
+  // Free Cloudflare hosting. No keys or secrets belong in this file.
+  "name": "namma-ooru",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-20",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // Free AI for what citizens say. Remove this line to switch AI off.
+  "ai": { "binding": "AI" },
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 12, "period": 60 } }]
+  // Public score board (optional). After "npx wrangler d1 create namma-ooru", add a comma above and uncomment:
+  // "d1_databases": [{ "binding": "DB", "database_name": "namma-ooru", "database_id": "PASTE_THE_ID_HERE" }]
+}

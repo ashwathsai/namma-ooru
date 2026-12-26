@@ -49,7 +49,7 @@ function play(s: GameState, d: CrisisDef, o: CrisisOption, k: number, credit: nu
   if (o.risk && chance(s, o.risk.p)) { applyFx(s, { ...o.risk.fx, grp: o.risk.fx.grp && Object.fromEntries(Object.entries(o.risk.fx.grp).map(([a, v]) => [a, v * Math.max(.4, credit)])) as Fx['grp'] }, o.risk.why); news(s, o.risk.why, `It followed this decision: ${o.label.toLowerCase()}.`, -.7); return `${o.why}. Then it went wrong: ${o.risk.why.charAt(0).toLowerCase()}${o.risk.why.slice(1)}.`; }
   news(s, o.why, d.title, 0); return `${o.why}.`;
 }
-export function ignoreCrisis(s: GameState): void { const c = s.crisis; if (!c) return; const d = crisisById(c.def); applyFx(s, d.ignored, `Nobody decided anything: "${d.title}"`, s.me.tier, c.member ? .6 : 1); news(s, 'Three months. No decision.', d.title, -.9); s.crisisLog.push({ def: c.def, turn: s.turn, choice: 'No decision' }); s.crisis = null; }
+export function ignoreCrisis(s: GameState): void { const c = s.crisis; if (!c) return; const d = crisisById(c.def); applyFx(s, d.ignored, `Nobody decided anything when it happened: ${d.title}`, s.me.tier, c.member ? .6 : 1); news(s, 'Three months. No decision.', d.title, -.9); s.crisisLog.push({ def: c.def, turn: s.turn, choice: 'No decision' }); s.crisis = null; }
 
 /* ---------- The child ---------- */
 export function maybeChildEvent(s: GameState): void {

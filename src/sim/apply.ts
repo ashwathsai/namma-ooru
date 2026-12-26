@@ -1,3 +1,4 @@
+import { wellFormed } from './guard';
 import type { Action, ActResult, GameState } from './types';
 import { addGrp, addStat, news, partyInfo } from './core';
 import { investigate, makePromise, talk } from './people';
@@ -16,6 +17,7 @@ import { rankedScore } from './legacy';
 
 /** The only door into the simulation. Every button in the game ends here. */
 export function apply(s: GameState, a: Action): ActResult {
+  if (!wellFormed(a)) return { ok: false, msg: 'That is not a move in this game.' };
   if (s.phase === 'over') return { ok: false, msg: 'This story has ended.' }; if (s.phase === 'formation' && a.t !== 'partner' && a.t !== 'claim') return { ok: false, msg: 'Form a government first.' };
   const r = route(s, a); if (r.ok) s.actions++; return r;
 }
