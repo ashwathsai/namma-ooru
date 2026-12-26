@@ -113,15 +113,19 @@ function makeFormation(s: GameState, office: Formation['office'], seats: Record<
   const asks: Formation['asks'] = {}; for (const p of s.parties) if (p.id !== partyId && (seats[p.id] ?? 0) > 0) { const x = p.stance.clean > .6 ? ASKS[3]! : pick(s, ASKS.slice(0, 3)); asks[p.id] = { ...x, paid: false }; }
   void allies; return { office, seats, need, tries: 4, partners: [], asks, refused: [] };
 }
-export const signChance = (s: GameState, mood: number) => clamp(.62 + mood / 90 + (s.influence - 30) / 220, .3, .95);
-export const counterChance = (s: GameState, mood: number) => clamp(.25 + s.influence / 220 + mood / 150, .1, .75);
+/** A party with more seats than yours wants the chair itself. From 1 (no matter) down to 0 (never). An independent frightens nobody. */
+export function pride(s: GameState, id: string): number { const f = s.formation, mine = f?.seats[s.me.partyId] ?? 0, theirs = f?.seats[id] ?? 0; if (!f || s.me.partyId === 'ind' || theirs <= mine) return 1; const r = mine / theirs; return r < .4 ? 0 : .25 + (r - .4) * 1.25; }
+const moodOf = (s: GameState, id: string) => s.parties.find(p => p.id === id)?.mood ?? 0;
+export const signChance = (s: GameState, id: string) => clamp(.62 + moodOf(s, id) / 90 + (s.influence - 30) / 220, .3, .95) * pride(s, id);
+export const counterChance = (s: GameState, id: string) => clamp(.25 + s.influence / 220 + moodOf(s, id) / 150, .1, .75) * pride(s, id);
 export const formationSeats = (s: GameState) => { const f = s.formation!; return (f.seats[s.me.partyId] ?? 0) + f.partners.reduce((t, p) => t + (f.seats[p] ?? 0), 0); };
 export function partner(s: GameState, id: string, how: 'accept' | 'counter'): ActResult {
   const f = s.formation; if (!f || s.phase !== 'formation') return { ok: false, msg: 'There is no government to form.' }; const ask = f.asks[id], p = s.parties.find(x => x.id === id); if (!ask || !p) return { ok: false, msg: 'That party has no seats to offer.' }; if (f.partners.includes(id)) return { ok: false, msg: `${p.name} has already signed.` }; if (f.refused.includes(id)) return { ok: false, msg: `${p.name} has left the table.` }; if (f.tries <= 0) return { ok: false, msg: 'Time is up. Stake your claim or step back.' };
+  if (!pride(s, id)) return { ok: false, msg: `${p.name} has far more seats than you, and wants the chair itself.` };
   const tier = OFFICE_TIER[f.office], U = { village: .04, city: 2, state: 40, union: 300 }[tier];
-  if (how === 'counter') { f.tries--; if (chance(s, counterChance(s, p.mood))) { f.partners.push(id); addStat(s, 'influence', -3, `${p.name} joined without its price`); return { ok: true, msg: `${p.name} blinked first. They sign for a handshake and a photograph.` }; } f.refused.push(id); p.mood -= 8; return { ok: true, msg: `${p.name} left by the side door. Two cameras followed.` }; }
+  if (how === 'counter') { f.tries--; if (chance(s, counterChance(s, id))) { f.partners.push(id); addStat(s, 'influence', -3, `${p.name} joined without its price`); return { ok: true, msg: `${p.name} blinked first. They sign for a handshake and a photograph.` }; } f.refused.push(id); p.mood -= 8; return { ok: true, msg: `${p.name} left by the side door. Two cameras followed.` }; }
   if (ask.price === 'cash' && s.black + s.funds < U * 1.2) return { ok: false, msg: `They want ${money(U * 1.2)}. You do not have it.` }; f.tries--;
-  if (!chance(s, signChance(s, p.mood))) { f.refused.push(id); return { ok: true, msg: `${p.name} agreed at dinner and signed with your rival at midnight. You paid nothing, and lost an evening you needed.` }; }
+  if (!chance(s, signChance(s, id))) { f.refused.push(id); return { ok: true, msg: `${p.name} agreed at dinner and signed with your rival at midnight. You paid nothing, and lost an evening you needed.` }; }
   f.partners.push(id); ask.paid = true;
   if (ask.price === 'post') { addStat(s, 'influence', -8, `You gave ${p.name} a powerful post`); addStat(s, 'standing', -5, 'Your own party lost a post to an ally'); }
   else if (ask.price === 'scheme') s.budgets[tier].recurring.push({ id: 'ally:' + id, label: `${p.name}'s scheme`, yearly: s.budgets[tier].revenue * .012, until: s.turn + 20 });
@@ -165,7 +169,8 @@ export function tickOther(s: GameState): void { // governments the player does n
 
 /* ---------- President ---------- */
 export function electorSupport(s: GameState): { id: string; share: number; p: number; why: string }[] {
-  return s.parties.map(p => { const own = p.id === s.me.partyId, x = (own ? 1.3 + (s.standing - 40) * .02 : -1.05) + p.mood * .045 + (s.integrity - 55) * .035 + (s.influence - 30) * .012 + (s.constitution - 50) * .012 + (s.campaign?.actions['court:' + p.id] ?? 0) * .62 + p.stance.clean * (s.integrity - 50) * .02 - (s.hard - 1) * .3; return { id: p.id, share: p.vote, p: 1 / (1 + Math.exp(-x)), why: own ? 'Your own party' : s.integrity >= 60 ? 'Respects your record' : 'Doubts your record' }; });
+  const theirs = polById(s, s.campaign?.rivals[0] ?? '')?.partyId;
+  return s.parties.map(p => { const own = p.id === s.me.partyId, rival = !own && p.id === theirs, gov = !own && !rival && p.id === s.govParty.union, x = (own ? 1.3 + (s.standing - 40) * .02 : rival ? -3 : gov ? -2.1 : -1.4) + p.mood * .045 + (s.integrity - 55) * .035 + (s.influence - 30) * .012 + (s.constitution - 50) * .012 + (s.campaign?.actions['court:' + p.id] ?? 0) * .62 + p.stance.clean * (s.integrity - 50) * .02 - (s.hard - 1) * .3; return { id: p.id, share: p.vote, p: 1 / (1 + Math.exp(-x)), why: own ? 'Your own party' : rival ? 'Has a candidate of its own' : gov ? 'Governs, and wants an easy President' : s.integrity >= 60 ? 'Respects your record' : 'Doubts your record' }; });
 }
 function courtElectors(s: GameState, how: string): ActResult {
   const c = s.campaign!; if (!how.startsWith('court:')) return { ok: false, msg: 'A Presidential candidate does not hold rallies. Talk to the parties.' }; const id = how.slice(6), p = s.parties.find(x => x.id === id); if (!p) return { ok: false, msg: 'No such party.' }; if (s.days < 2) return { ok: false, msg: 'A visit takes 2 working days.' }; if ((c.actions[how] ?? 0) >= 3) return { ok: false, msg: `${p.name} has heard you out.` };

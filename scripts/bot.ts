@@ -8,7 +8,7 @@ import { legalFunding } from '../src/sim/bills';
 import { canBorrow, canBudget, debtRatio, fairYield, isExec } from '../src/sim/economy';
 import { powersFor, powerBlock } from '../src/sim/powers';
 import { OFFICES, officeCheck } from '../src/sim/career';
-import { CAMPAIGN, formationSeats } from '../src/sim/election';
+import { CAMPAIGN, formationSeats, pride } from '../src/sim/election';
 import { CHILD_EVENTS, ROLE_RANK } from '../src/sim/content/story';
 import { trust } from '../src/sim/core';
 import type { Action, BillClause, Funding, GameState } from '../src/sim/types';
@@ -56,7 +56,7 @@ export function playQuarter(s: GameState, style: Style, dice: () => number, log?
   go({ t: 'end' }); if (s.phase === ('formation' as string)) form(s, style, go);
 }
 function form(s: GameState, style: Style, go: (a: Action) => { ok: boolean }): void {
-  for (let i = 0; i < 6 && s.formation && formationSeats(s) < s.formation.need; i++) { const f = s.formation, c = Object.keys(f.asks).filter(x => !f.partners.includes(x) && !f.refused.includes(x)).sort((a, b) => f.seats[b]! - f.seats[a]!)[0]; if (!c) break; const dirty = f.asks[c]!.price === 'cash' && style === 'honest'; if (!go({ t: 'partner', partyId: c, how: dirty ? 'counter' : 'accept' }).ok) if (!go({ t: 'partner', partyId: c, how: 'counter' }).ok) break; }
+  for (let i = 0; i < 6 && s.formation && formationSeats(s) < s.formation.need; i++) { const f = s.formation, c = Object.keys(f.asks).filter(x => !f.partners.includes(x) && !f.refused.includes(x) && pride(s, x) > 0).sort((a, b) => f.seats[b]! - f.seats[a]!)[0]; if (!c) break; const dirty = f.asks[c]!.price === 'cash' && style === 'honest'; if (!go({ t: 'partner', partyId: c, how: dirty ? 'counter' : 'accept' }).ok) if (!go({ t: 'partner', partyId: c, how: 'counter' }).ok) break; }
   go({ t: 'claim' });
 }
 export function dice(seed: number) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
