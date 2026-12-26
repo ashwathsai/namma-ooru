@@ -15,7 +15,7 @@ export function describe(s: GameState, a: Action): { k: CauseKind; text: string;
     case 'lobby': return { k: a.how === 'bribe' ? 'money' : 'word', text: `You worked on votes for "${bill(a.billId)?.title ?? 'a law'}"`, from: [bill(a.billId)?.c] };
     case 'vote': { const b = bill(a.billId); return { k: 'vote', text: `The house voted on "${b?.title ?? 'a law'}"`, from: [b?.c, ...(b?.via ?? []).slice(-3)] }; }
     case 'ordinance': return { k: 'law', text: `You signed an ordinance: "${bill(a.billId)?.title ?? ''}"`, from: [bill(a.billId)?.c] };
-    case 'crisis': return { k: 'choice', text: a.say ? `In the crisis you said: "${a.say}"` : `You decided: ${s.crisis ? crisisById(s.crisis.def).options[a.option]?.label.toLowerCase() ?? 'to go there yourself' : ''}`, from: [s.crisis?.c] };
+    case 'crisis': return { k: 'choice', text: a.say ? `In the crisis you said: "${a.say}"` : `You decided: ${s.crisis ? low(crisisById(s.crisis.def).options[a.option]?.label ?? 'to go there yourself') : ''}`, from: [s.crisis?.c] };
     case 'offer': return { k: 'money', text: { accept: `You took money from ${s.offer?.company}`, refuse: `You refused ${s.offer?.company}`, report: `You reported ${s.offer?.company}` }[a.how], from: [s.offer?.c] };
     case 'power': return { k: 'choice', text: POWERS.find(p => p.id === a.id)?.name ?? 'You used your office', from: [] };
     case 'budget': return { k: 'money', text: 'You changed the budget', from: [] }; case 'auction': return { k: 'money', text: 'You borrowed from the market', from: [] }; case 'buyback': return { k: 'money', text: 'You bought back a loan', from: [] };

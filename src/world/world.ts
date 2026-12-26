@@ -33,8 +33,12 @@ export class World {
     this.low = q.low; this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !q.low, powerPreference: q.low ? 'low-power' : 'high-performance' }); this.renderer.setPixelRatio(q.ratio); this.renderer.shadowMap.enabled = !q.low; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping; this.renderer.toneMappingExposure = 1; this.sky = new Sky(q.low); this.mat = solidMaterial(!q.low, this.sky.wet); this.mat.userData.shared = true; this.wall = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide }); this.wall.userData.shared = true; this.glow.userData.shared = true; this.markMat.userData.shared = true;
     this.dense = q.dense ?? 1; this.crowd = new People(q.low ? 60 : 160, !q.low); this.mass = new People(q.low ? 70 : 190, !q.low); this.fx = new Effects(this.mat, this.glow); this.hero = new People(2, !q.low); this.scene.fog = this.sky.fog; this.scene.add(this.sky.group, this.root, this.crowd.group, this.mass.group, this.fx.group, this.hero.group); if (!q.low) for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffc27a, 0, 17, 1.4); this.lights.push(l); this.scene.add(l); } this.sky.onThunder = () => this.ev.step('thunder', 1); this.resize();
   }
+  get view(): HTMLCanvasElement { return this.canvas; }
   setQuality(q: Quality): void { this.low = q.low; this.dense = q.dense ?? 1; this.renderer.setPixelRatio(q.ratio); this.renderer.shadowMap.enabled = !q.low; this.sky.sun.castShadow = !q.low; this.sig = ''; this.resize(); if (this.s) this.setState(this.s); }
-  resize(): void { const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 68 : 56; this.cam.updateProjectionMatrix(); }
+  private fixed: { w: number; h: number; ratio: number } | null = null;
+  /** Draws at a set size for a picture or a film, whatever the shape of the screen. Null goes back to the screen. */
+  lens(w: number | null, h = 0): void { if (w) { this.fixed ??= { w, h, ratio: this.renderer.getPixelRatio() }; this.fixed.w = w; this.fixed.h = h; this.renderer.setPixelRatio(1); } else if (this.fixed) { this.renderer.setPixelRatio(this.fixed.ratio); this.fixed = null; } this.resize(); }
+  resize(): void { const w = this.fixed?.w ?? (this.canvas.clientWidth || innerWidth), h = this.fixed?.h ?? (this.canvas.clientHeight || innerHeight); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 68 : 56; this.cam.updateProjectionMatrix(); }
   // ---------- state to world ----------
   private tiers(s: GameState, id: PlaceId): Tiers { const a = id === 'village' ? s.areas.village : id === 'town' ? { services: Object.fromEntries(SERVICES.map(k => [k, (s.areas.village.services[k] + s.areas.city.services[k]) / 2])) as typeof s.areas.village.services } : id === 'city' ? s.areas.city : id === 'capital' ? s.areas.state : s.areas.union; return Object.fromEntries(SERVICES.map(k => [k, lv(a.services[k])])) as Tiers; }
   private signature(s: GameState): string { const t = this.tiers(s, this.placeId); return `${this.placeId}|${s.me.stateId}|${s.seed}|${this.low}|${SERVICES.map(k => t[k]).join('')}|${s.campaign ? 1 : 0}`; }
@@ -131,7 +135,10 @@ export class World {
   // ---------- loop ----------
   tick(): void {
     const now = performance.now(), dt = Math.min(.05, (now - (this.last || now)) / 1000); this.last = now; if (!this.s || !this.place) return; this.frames++; this.fpsN++; this.fpsT += dt; if (this.fpsT > 1) { this.fps = Math.round(this.fpsN / this.fpsT); this.fpsT = this.fpsN = 0; } if (this.autoHour && !this.paused) this.sky.hour = (this.sky.hour + dt * .035) % 24;
-    if (!this.paused && !this.cine && !this.reel) this.move(dt); this.animate(dt); this.camera(dt); const f = this.focus.set(this.me.x, 0, this.me.z); this.sky.update(dt, f, !!this.room, this.low ? 170 : 290); this.scene.background = this.room ? (this.roomBg ??= new THREE.Color(0x3a2c22)) : null; const far = this.room ? 1e6 : this.low ? 48 : 64, cp = this.cam.position; this.crowd.update(cp.x, cp.z, far); this.mass.update(cp.x, cp.z, far); this.hero.update(); const n = this.paused || this.cine || this.reel ? null : this.near(), key = JSON.stringify(n); if (key !== this.lastT) { this.lastT = key; this.target = n; this.ev.target(n); } this.renderer.render(this.scene, this.cam);
+    if (!this.paused && !this.cine && !this.reel) this.move(dt); this.animate(dt); this.camera(dt); this.draw(dt); const n = this.paused || this.cine || this.reel ? null : this.near(), key = JSON.stringify(n); if (key !== this.lastT) { this.lastT = key; this.target = n; this.ev.target(n); }
+  }
+  private draw(dt: number): void {
+    const f = this.focus.set(this.me.x, 0, this.me.z); this.sky.update(dt, f, !!this.room, this.low ? 170 : 290); this.scene.background = this.room ? (this.roomBg ??= new THREE.Color(0x3a2c22)) : null; const far = this.room ? 1e6 : this.low ? 48 : 64, cp = this.cam.position; this.crowd.update(cp.x, cp.z, far); this.mass.update(cp.x, cp.z, far); this.hero.update(); this.renderer.render(this.scene, this.cam);
   }
   private focus = new THREE.Vector3(); private roomBg: THREE.Color | null = null; private lastT = 'x';
   boxes(): Box2[] { return this.place.site.colliders; }
@@ -157,6 +164,13 @@ export class World {
     const eye = (a: number, d: number, h: number): V3 => [x + Math.sin(a) * d, h, z + Math.cos(a) * d]; let az = ry + .5, h = 3.3; const tries = onRoad ? [.6, -.6, 1.2, -1.2] : [.35, -.35, .8, -.8, 1.3, -1.3, 2, -2, 0, 3.1]; const ok = tries.find(a => this.clear(eye(ry + a, 9, h), x, z)); if (ok !== undefined) az = ry + ok; else { h = 9; az = ry + .4; } if (!onRoad && c.spot !== 'lowtap') ry += (ok ?? .4) * .75;
     const start = () => { if (onRoad && this.traffic) this.traffic.group.visible = false; const set = new Set(this.fxCast); if (this.fxCast.length > 26) { this.mass.remove(p => set.has(p)); this.fxCast = []; } for (const p of this.idlers) if (Math.hypot(p.p.x - x, p.p.z - z) < 3.4) p.p.y = -20; this.add(this.fx.spawn(c.kind, x, z, ry, { title: c.title, shadow: !this.low })); };
     return { from: eye(az + .3, 10.4, h + .7), to: eye(az - .12, 7.9, h - .5), look: [x, 1.35, z], dur: 4.4, start };
+  }
+  /** The whole place from a rooftop, drifting closer. */
+  wide(back = false): Shot { const p = this.placeId === 'village' ? this.spotAt('lowtap') : this.place.spawn, a = back ? -1 : 1, near = this.placeId === 'village' ? 1 : 1.5; return { from: [p.x + 40 * a * near, 19 * near, p.z + 36 * near], to: [p.x + 24 * a * near, 12 * near, p.z + 24 * near], look: [p.x - 4 * a, 1, p.z - 2], look2: [p.x, 2, p.z], dur: 4.4, hour: back ? 17.4 : 6.6 }; }
+  /** One still picture for the newspaper. The caller must copy it before anything else is drawn. */
+  photo(s: Shot): HTMLCanvasElement {
+    for (const m of this.marks.values()) m.mesh.visible = false; const hour = this.sky.hour; this.sky.hour = s.hour ?? 9.5; s.start?.(); for (let i = 0; i < 24; i++) { s.tick?.(.55); this.animate(.05); } const l = s.look2 ?? s.look; this.cam.position.set(...s.to); this.cam.lookAt(...l); const me = { x: this.me.x, z: this.me.z }; this.me.x = l[0]; this.me.z = l[2]; const seen = this.hero.group.visible; this.hero.group.visible = false; this.draw(.016);
+    this.hero.group.visible = seen; this.me.x = me.x; this.me.z = me.z; this.sky.hour = hour; for (const m of this.marks.values()) m.mesh.visible = true; this.camPos.set(0, -99, 0); return this.canvas;
   }
   /** One stop in somebody's day: they walk in, and stand where the thing happens. */
   follow(spot: string, look: ReturnType<typeof lookFor>, hour: number): Shot {

@@ -24,7 +24,7 @@ export function ringPhones(s: GameState): void {
 export function answerCall(s: GameState, id: string, i: number): ActResult {
   const c = s.calls.find(x => x.id === id), d = c && callById(c.def), o = d?.a[i]; if (!c || !d || !o) return { ok: false, msg: 'The line is dead.' };
   if ((o.days ?? 0) > s.days) return { ok: false, msg: `That takes ${o.days} working day${o.days === 1 ? '' : 's'}. You have ${s.days}.` };
-  s.days -= o.days ?? 0; s.calls = s.calls.filter(x => x !== c); const why = `${fill(s, d.from)} called: ${o.label.replaceAll('"', '').toLowerCase()}`;
+  s.days -= o.days ?? 0; s.calls = s.calls.filter(x => x !== c); const why = `${fill(s, d.from)} called: ${low(o.label.replaceAll('"', ''))}`;
   if (o.fx) applyFx(s, o.fx, why); if (o.stress) addStress(s, o.stress, why); if (o.family) addFamily(s, o.family, why); if (o.later) s.delayed.push({ due: s.turn + o.later.in, tier: s.me.tier, fx: o.later.fx, why: o.later.why }); if (o.rumour) startRumour(s, o.rumour); if (o.know) s.areas[s.me.tier].expect = Math.max(10, s.areas[s.me.tier].expect - .8);
   return { ok: true, msg: fill(s, o.say) };
 }

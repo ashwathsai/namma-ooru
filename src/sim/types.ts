@@ -1,3 +1,4 @@
+import type { Made } from './scenario';
 export const SERVICES = ['roads', 'schools', 'health', 'water', 'homes', 'power', 'safety', 'jobs', 'nature'] as const;
 export type Service = typeof SERVICES[number];
 export const SERVICE_NAME: Record<Service, string> = { roads: 'Roads and buses', schools: 'Schools', health: 'Health', water: 'Water', homes: 'Homes', power: 'Power', safety: 'Safety and courts', jobs: 'Jobs and farming', nature: 'Rivers, air and waste' };
@@ -101,7 +102,7 @@ export interface GameState {
   news: NewsItem[]; log: LogLine[]; report: Report | null; legacy: Legacy | null; used: string[]; weather: 'clear' | 'rain' | 'storm' | 'flood' | 'heat'; protest: number;
   stats: { passed: number; failed: number; bribesTaken: number; bribesRefused: number; bribesPaid: number; caught: number; crises: number; solved: number; votesWon: number; votesLost: number; auctions: number; talks: number };
   /** version 2 */
-  web: Cause[]; cur: number; causes: number; stress: number; family: number; calls: Call[]; rumours: Rumour[]; people: Cohort[]; study: Study; first: 0 | 1 | 2; practice: boolean; place: Place | null;
+  web: Cause[]; cur: number; causes: number; stress: number; family: number; calls: Call[]; rumours: Rumour[]; people: Cohort[]; study: Study; first: 0 | 1 | 2; practice: boolean; place: Place | null; made?: Made | null;
 }
 /** A real place name the player picked. Everything that happens there is invented. */
 export interface Place { state: string; district: string; name: string; kind: string; ward: number; code: number; /** how many wards the chosen place has */ wards?: number; start?: 'ward' | 'councillor' | 'mla' | 'mp'; block?: string; village?: string; vWards?: number; town?: string; townKind?: string; tWards?: number; ac?: string; pc?: string }

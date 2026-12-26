@@ -4415,7 +4415,7 @@ src/ui/rewind.ts	Trust, other
 src/ui/rewind.ts	Services, this
 src/ui/rewind.ts	Services, other
 src/ui/rewind.ts	Trust in you
-src/ui/rewind.ts	Average service
+src/sim/scenario.ts	Average service
 src/ui/rewind.ts	Public account, % of income
 src/ui/rewind.ts	At {}, trust is <b>{}</b> and services are <b>{}</b> compared with the future you left.
 src/ui/rewind.ts	Return to the future I left
@@ -4677,3 +4677,166 @@ src/ui/panels2.ts	Tap the microphone beside the box where you write an idea. {}
 src/ui/panels2.ts	Anek Devanagari
 src/ui/panels2.ts	Anek Latin, Anek Tamil and Anek Devanagari, by Ek Type
 src/services/voice.ts	Your browser turns the sound into words, and some browsers send it to their maker to do that. This game never records it.
+src/ui/app.ts	namma-ooru-{}-{}
+src/ui/app.ts	The street after "{}".
+src/ui/app.ts	{}, this week.
+src/ui/app.ts	Your front page
+src/ui/app.ts	Your film
+src/ui/app.ts	Write a scenario
+src/ui/app.ts	A scenario
+src/ui/app.ts	Check scenarios
+src/ui/app.ts	Three crises at most. Remove one first.
+src/ui/app.ts	This clears the scenario you are writing. Begin a new one?
+src/ui/app.ts	Begin a new one
+src/ui/app.ts	The link is copied.
+src/ui/app.ts	Copy the link from the box below.
+src/ui/app.ts	That is not a scenario link. Copy the whole link and try again.
+src/ui/app.ts	The owner has already said no to this scenario.
+src/ui/app.ts	Saved to your downloads.
+src/ui/app.ts	The link did not carry a whole scenario. Ask for it again.
+src/ui/app.ts	The server did not answer.
+src/ui/panels2.ts	Your own front page
+src/ui/panels2.ts	Everything you have done so far, on one page or in half a minute of film.
+src/ui/panels2.ts	Show someone
+src/sim/init.ts	That scenario cannot be read
+src/sim/scenario.ts	{} at {} or better
+src/sim/scenario.ts	Laws passed
+src/sim/scenario.ts	Problems solved
+-	Solve {} problem{} at the root
+src/sim/scenario.ts	Money saved
+src/sim/scenario.ts	Respect for the Constitution
+src/sim/scenario.ts	Money wasted or stolen
+src/sim/scenario.ts	Waste and theft at {}% or less
+src/sim/scenario.ts	svc.{}>={}
+src/sim/scenario.ts	NFC
+src/sim/scenario.ts	Give it a title.
+src/sim/scenario.ts	Tell the player what is wrong, in a sentence or two.
+src/sim/scenario.ts	Choose at least one goal.
+src/sim/scenario.ts	Two goals ask for the same thing.
+src/sim/scenario.ts	"{}" is already true on the first day. Ask for more.
+-	{} {} by {} point{}.
+-	{} gets {} in {}
+src/sim/story.ts	{} is a little better than it was
+src/sim/story.ts	{} is losing patience
+src/sim/story.ts	{} is still waiting
+src/sim/story.ts	After "{}": {}
+src/sim/story.ts	No law from this office has changed daily life yet.
+-	{} in {} people trust {}. Services in {} are {} since the start.
+-	where they were
+-	{} {} points on average
+src/sim/story.ts	Promises kept
+src/sim/story.ts	Bribes refused
+src/ui/share.ts	A simulation. People and events are invented.
+src/ui/share.ts	rgba({}{})
+src/ui/share.ts	rgba({})
+src/ui/share.ts	The story so far
+src/ui/share.ts	A simulation. People, parties and events are invented. The {}D streets are imagined.
+src/ui/share.ts	Print a front page
+src/ui/share.ts	Make a short film
+src/ui/share.ts	Your term as a front page, built only from what happened in your game. Save the picture or send it to a friend.
+src/ui/share.ts	The picture is made on this device. Nothing is uploaded.
+src/ui/share.ts	The press is running.
+src/ui/share.ts	Share
+src/ui/share.ts	Save the picture
+src/ui/share.ts	The film was made on this device. Nothing is uploaded.
+src/ui/share.ts	Save the film
+src/ui/share.ts	Make it again
+src/ui/share.ts	About half a minute: your street, the laws that changed it most, and what one person says about you. It plays once while it is being recorded, so leave this page open.
+src/ui/share.ts	Shape
+src/ui/share.ts	Tall, for phones
+src/ui/share.ts	Wide
+src/ui/share.ts	This browser cannot record a film. The front page still works, or try the latest Chrome, Edge or Safari.
+src/ui/share.ts	Start recording
+src/ui/studio.ts	As usual
+src/ui/studio.ts	In ruins
+src/ui/studio.ts	Very bad
+src/ui/studio.ts	Bad
+src/ui/studio.ts	Weak
+src/ui/studio.ts	Good
+src/ui/studio.ts	The Year of Two Floods
+src/ui/studio.ts	Two or three sentences. Use invented names only.
+src/ui/studio.ts	Shown to other players. You can leave it empty.
+src/ui/studio.ts	Write a start for other people. You choose what is broken, what goes wrong and what counts as success. The rules of the game do the rest.
+src/ui/studio.ts	The story
+src/ui/studio.ts	What has gone wrong?
+src/ui/studio.ts	Your name or a nickname
+src/ui/studio.ts	Where it starts
+src/ui/studio.ts	State or union territory
+src/ui/studio.ts	What is broken
+src/ui/studio.ts	Up to four services.
+src/ui/studio.ts	What goes wrong
+src/ui/studio.ts	Up to three crises. The first one is waiting on the first day.
+src/ui/studio.ts	What counts as success
+src/ui/studio.ts	One to three goals.
+src/ui/studio.ts	Quarters to play
+src/ui/studio.ts	Trust on the first day
+src/ui/studio.ts	Money in the account, as a share of a year
+src/ui/studio.ts	Old debt, as a share of a year
+src/ui/studio.ts	The government survives by one or two seats
+src/ui/studio.ts	Goal {}
+src/ui/studio.ts	How much
+src/ui/studio.ts	Add a goal
+src/ui/studio.ts	Play it
+src/ui/studio.ts	Copy a link to it
+src/ui/studio.ts	Start again
+src/ui/studio.ts	To put it in the public gallery, first finish it yourself and meet at least one of your goals. The offer comes on the last page. The owner of the game reads every scenario before others can see it.
+src/ui/studio.ts	The public gallery is not open. A link works without it.
+src/ui/studio.ts	Before others can play it:
+src/ui/studio.ts	Ready to play.
+src/ui/studio.ts	Send this link to a friend. The whole scenario is inside it.
+src/ui/studio.ts	What you walk into
+src/ui/studio.ts	This came from a link. Nobody has checked its words.
+src/ui/studio.ts	Written by <b>{}</b>
+src/ui/studio.ts	No crisis is planned. Something will find you.
+src/ui/studio.ts	Change it into your own
+src/ui/studio.ts	Thank you. The owner will look at it.
+src/ui/studio.ts	Report this scenario
+src/ui/studio.ts	Three reports hide it until the owner has looked. Your report carries no name.
+src/ui/studio.ts	Paste it here
+src/ui/studio.ts	Made by players
+src/ui/studio.ts	Starts written by other people, played by the same rules.
+src/ui/studio.ts	Did somebody send you a link or a code?
+src/ui/studio.ts	Write your own
+src/ui/studio.ts	Newest
+src/ui/studio.ts	Most played
+src/ui/studio.ts	Opening the gallery.
+src/ui/studio.ts	Finished once
+src/ui/studio.ts	Finished {} times
+src/ui/studio.ts	Nothing here yet. Yours could be the first.
+src/ui/studio.ts	For the owner: check scenarios
+src/ui/studio.ts	Put this scenario in the public gallery?
+src/ui/studio.ts	It is with the owner. If they say yes, everybody can play it.
+src/ui/studio.ts	The title, the story and the name on it become public after the owner has read them.
+src/ui/studio.ts	Send it to the owner
+src/ui/studio.ts	Meet at least one of its goals first, so that others know it can be done.
+src/ui/studio.ts	Only the owner of this game has the key. It is kept in this window only, and forgotten when you close the page.
+src/ui/studio.ts	Owner's key
+src/ui/studio.ts	Approve
+src/ui/studio.ts	Nothing here.
+src/ui/studio.ts	Hidden after reports
+src/ui/studio.ts	Waiting for you
+src/ui/studio.ts	Public now
+src/services/scenarios.ts	Links and addresses are not allowed.
+src/services/scenarios.ts	Phone numbers are not allowed.
+src/services/scenarios.ts	Some of these words insult people. Please change them.
+src/services/scenarios.ts	Real politicians and parties are not part of the game. Please use invented names.
+src/services/scenarios.ts	The story asks for harm to people. That cannot be shared.
+src/services/scenarios.ts	It attacks people for who they are
+src/services/scenarios.ts	It names a real person or party
+src/services/scenarios.ts	It shares private details
+src/services/scenarios.ts	It uses abusive words
+src/services/scenarios.ts	It does not work
+src/services/scenarios.ts	Something else
+src/sim/scenario.ts	Pass one law
+src/sim/scenario.ts	Pass {} laws
+src/sim/scenario.ts	Solve one problem at the root
+src/sim/story.ts	{} rose by {} point.
+src/sim/story.ts	{} fell by {} point.
+src/sim/story.ts	{} rose by {} points.
+src/sim/story.ts	{} fell by {} points.
+src/sim/story.ts	{} gets better in {}
+src/sim/story.ts	{} gets worse in {}
+src/sim/story.ts	{} in {} people trust {}.
+src/sim/story.ts	Services in {} are where they were at the start.
+src/sim/story.ts	Services in {} are up {} points on average since the start.
+src/sim/story.ts	Services in {} are down {} points on average since the start.

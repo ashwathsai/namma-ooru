@@ -20,7 +20,7 @@ export function money(cr: number): string {
   return `${sign}₹${f(a * 100)} lakh`;
 }
 /** A title in the middle of a sentence. */
-export const low = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+export const low = (t: string) => /^(?:I\b|[A-Z]{2})/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
 /** Size of a private bribe, donation or campaign cost at each level, in crore. */
 export const UNIT: Record<Tier, number> = { village: .04, city: 2, state: 40, union: 300 };
 export const unit = (s: GameState) => UNIT[s.me.tier];

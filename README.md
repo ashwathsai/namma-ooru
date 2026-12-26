@@ -78,7 +78,15 @@ Run `npm run build`, then upload the `dist` folder to any free static host. Clou
    npx wrangler deploy
    ```
 
-There are no keys to copy. The AI and the database are attached by name inside Cloudflare, so no secret is in the webpage or in Git. To leave the AI out, delete the `ai` line in `wrangler.jsonc`. To leave the board out, delete the `d1_databases` line and the comma before it.
+6. Only if you want the public gallery of scenarios written by players: choose a long key of your own (16 letters or more) and type it when this asks. It is stored inside Cloudflare, not in the webpage or in Git.
+
+   ```bash
+   npx wrangler secret put MODERATOR_KEY
+   ```
+
+   Without this key the gallery stays closed, and players can still share scenarios by link. With it, nothing appears in public until you approve it: open the game, go to Ranked challenges, then "For the owner: check scenarios". Three reports from different people hide a scenario until you look again.
+
+The AI and the database are attached by name inside Cloudflare, so no secret is in the webpage or in Git. To leave the AI out, delete the `ai` line in `wrangler.jsonc`. To leave the board out, delete the `d1_databases` line and the comma before it.
 
 Stay on the Workers **Free** plan and Cloudflare stops at the daily limit instead of charging. When the AI limit is used up, citizens go back to the replies written for the game.
 

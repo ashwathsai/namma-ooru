@@ -70,7 +70,7 @@ export function tableBill(s: GameState, a: Extract<Action, { t: 'table' }>): Act
   s.bills.push(bill); if (s.bills.length > 60) s.bills.shift(); s.days -= s.first ? 0 : 2; const seen = studyBill(s, bill);
   return { ok: true, msg: `"${title}" is tabled. Now count your votes.${seen}` };
 }
-export const autoTitle = (cl: BillClause[]) => { const d = clauseById(cl[0]!.id); return isIdea(d.id) ? cl.length > 1 ? `${d.name}, and more` : d.name : `${SERVICE_NAME[d.svc].split(' ')[0]} (${d.name}) Bill`; };
+export const autoTitle = (cl: BillClause[]) => { const d = clauseById(cl[0]!.id); return isIdea(d.id) ? cl.length > 1 ? `${d.name}, and more` : d.name : `${SERVICE_NAME[d.svc].split(/[ ,]/)[0]} (${d.name}) Bill`; };
 function reprice(s: GameState, b: Bill) { const e = priceBill(s, b.clauses, b.funding, b.safeguards, b.amendment); b.vec = e.vec; b.capital = e.capital; b.yearly = e.yearly; b.legal = e.legal; }
 
 export function lobby(s: GameState, a: Extract<Action, { t: 'lobby' }>): ActResult {
@@ -150,7 +150,7 @@ function scaleFx(fx: Fx, k: number, kBad = 1): Fx {
 function stay(s: GameState, bill: Bill): void {
   for (const c of [...bill.clauses]) {
     const d = ideaClause(c.id); if (!d?.idea.stopped) continue; bill.clauses = bill.clauses.filter(x => x !== c); bill.dropped.push(c.id); const law = lawById(d.idea.law);
-    within(s, cause(s, 'court', `The court stayed it the same evening: ${d.name.toLowerCase()}`, [s.cur]), () => { if (d.now) applyFx(s, d.now, `The court stayed it: ${d.name.toLowerCase()}`, bill.tier); for (const l of d.later) applyFx(s, l.fx, l.why, bill.tier); news(s, 'Court stops it before nightfall', `${d.name}. ${law?.why ?? 'The Constitution does not allow it.'} (${law?.law ?? 'The Constitution of India'})`, -.7); });
+    within(s, cause(s, 'court', `The court stayed it the same evening: ${low(d.name)}`, [s.cur]), () => { if (d.now) applyFx(s, d.now, `The court stayed it: ${low(d.name)}`, bill.tier); for (const l of d.later) applyFx(s, l.fx, l.why, bill.tier); news(s, 'Court stops it before nightfall', `${d.name}. ${law?.why ?? 'The Constitution does not allow it.'} (${law?.law ?? 'The Constitution of India'})`, -.7); });
   }
   if (bill.dropped.length) reprice(s, bill); if (!bill.clauses.length) bill.status = 'struck';
 }
@@ -172,7 +172,7 @@ export function enact(s: GameState, bill: Bill): void {
   for (const c of bill.clauses) {
     const d = clauseById(c.id), lv = LEVEL_FX[c.level], fit = def && prob ? fitOf(prob.cause, def.causes, c.id) : 'none', f = fit === 'root' ? 1.2 : fit === 'other' ? .55 : .8, lost = 1 - a.leak * (1 - guard) * (.35 + d.graft), k = lv * f * lost * (isExec(s) ? 1 : .88) * (c.k ?? 1);
     if (fit === 'root') { root += lv; rootDue = Math.max(rootDue, Math.min(...d.later.map(x => x.in))); } else if (fit === 'other') wrong.push(d);
-    if (d.now) applyFx(s, scaleFx(d.now, lv * lost, lv), `"${bill.title}": ${d.name.toLowerCase()}`, tier);
+    if (d.now) applyFx(s, scaleFx(d.now, lv * lost, lv), `"${bill.title}": ${low(d.name)}`, tier);
     for (const l of d.later) s.delayed.push({ due: s.turn + l.in + (l.in <= 5 ? slow : 0), tier, billId: bill.id, why: l.why + (fit === 'other' && l === d.later[0] ? ', but it was not the root of the problem' : lost < .72 ? ', though much of the money leaked' : ''), fx: scaleFx(l.fx, k, lv) });
   }
   addGrp(s, tier, 'all', clamp(bill.popular * .22, -3, 3), bill.popular >= 0 ? `People wanted "${bill.title}"` : `People were wary of "${bill.title}"`);
@@ -180,7 +180,7 @@ export function enact(s: GameState, bill: Bill): void {
     prob.fix = Math.max(prob.fix, root); prob.seenAt = s.turn;
     if (root >= 1 && def.quick) { solve(s, prob); if (s.first) s.first = 2; } else if (root >= 1) prob.solvedTurn = s.turn + rootDue + slow; else prob.solvedTurn = undefined;
     if (root < 1) prob.age = Math.max(prob.age, 2);
-    if (wrong.length && root < 1) s.delayed.push({ due: s.turn + 4 + slow, tier, why: `"${bill.title}" treated the wrong cause: the truth was "${def.causes.find(c => c.id === prob.cause)!.label.toLowerCase()}"`, fx: { grp: { all: -2 }, influence: -2 } });
+    if (wrong.length && root < 1) s.delayed.push({ due: s.turn + 4 + slow, tier, why: `"${bill.title}" treated the wrong cause: the truth was "${low(def.causes.find(c => c.id === prob.cause)!.label)}"`, fx: { grp: { all: -2 }, influence: -2 } });
   }
   if (!s.first && chance(s, bill.legal * .8)) openBillCase(s, bill);
   if (s.child && !s.child.rival && (targets.has('schools') || targets.has('homes') || targets.has('water')) && tier === s.me.tier) childMark(s, `"${bill.title}" changed something in my street.`, root >= 1 ? 5 : 2);
@@ -188,14 +188,14 @@ export function enact(s: GameState, bill: Bill): void {
 export function openBillCase(s: GameState, bill: Bill): void {
   const worst = bill.clauses.map(c => clauseById(c.id)).sort((x, y) => y.legal - x.legal)[0]!;
   s.cases.push({ id: newId(s, 'c'), kind: 'bill', title: `Challenge to "${bill.title}"`, text: `Petitioners say "${worst.name}" goes beyond the law. ${s.me.tier === 'union' ? 'The Supreme Court' : 'The High Court'} will hear it.`, stage: 1, due: s.turn + int(s, 2, 4), strength: clamp(bill.legal * 130 + range(s, 0, 16)), billId: bill.id, tried: [], status: 'open', opened: s.turn });
-  news(s, `${bill.title} challenged in court`, `The petition targets one clause: ${worst.name.toLowerCase()}.`, -.3);
+  news(s, `${bill.title} challenged in court`, `The petition targets one clause: ${low(worst.name)}.`, -.3);
 }
 
 /* ---------- Problems ---------- */
 export function solve(s: GameState, p: Problem): void {
   const d = problemById(p.def), tier = p.tier, k = d.causes.find(c => c.id === p.cause)!; p.status = 'solved'; s.stats.solved++;
   addSvc(s, tier, d.svc, 4, `"${d.title}" was solved at the root`); addGrp(s, tier, 'all', 2.5, `"${d.title}" was solved at the root`); addStat(s, 'influence', 3, 'You solved a problem at the root');
-  news(s, `Solved: ${low(d.title)}`, `The real cause was this: ${k.label.toLowerCase()}. The fix went to the cause.`, .7); for (const c of s.citizens.filter(x => x.need === d.svc).slice(0, 3)) remember(s, c.id, `You found out why "${d.title.toLowerCase()}" and fixed it.`, 16);
+  news(s, `Solved: ${low(d.title)}`, `The real cause was this: ${low(k.label)}. The fix went to the cause.`, .7); for (const c of s.citizens.filter(x => x.need === d.svc).slice(0, 3)) remember(s, c.id, `You found out why "${low(d.title)}" and fixed it.`, 16);
 }
 export function tickProblems(s: GameState): void {
   const tier = s.me.tier;
@@ -205,8 +205,8 @@ export function tickProblems(s: GameState): void {
       const law = s.bills.filter(b => b.problemId === p.id && b.status === 'passed').at(-1); within(s, cause(s, 'event', `Solved: ${low(d.title)}`, [law?.via?.at(-1) ?? law?.c, p.c]), () => solve(s, p)); void cause_; continue;
     }
     p.age++;
-    if (p.solvedTurn === undefined) within(s, p.n ??= cause(s, 'event', `Left unsolved: ${d.title.toLowerCase()}`, [p.c]), () => { addSvc(s, tier, d.svc, -1.1, `Unsolved: "${d.title}"`, .3); if (p.age >= 3 && isExec(s)) addGrp(s, tier, 'all', -.7, `Unsolved for ${p.age} quarters: "${d.title}"`); });
-    if (p.age > 9) { p.status = 'faded'; news(s, `Nobody asks any more: ${d.title.toLowerCase()}`, 'People have built their lives around the problem.', -.5); }
+    if (p.solvedTurn === undefined) within(s, p.n ??= cause(s, 'event', `Left unsolved: ${low(d.title)}`, [p.c]), () => { addSvc(s, tier, d.svc, -1.1, `Unsolved: "${d.title}"`, .3); if (p.age >= 3 && isExec(s)) addGrp(s, tier, 'all', -.7, `Unsolved for ${p.age} quarters: "${d.title}"`); });
+    if (p.age > 9) { p.status = 'faded'; news(s, `Nobody asks any more: ${low(d.title)}`, 'People have built their lives around the problem.', -.5); }
   }
   s.problems = s.problems.filter(p => p.status === 'open' || s.turn - p.seenAt < 30);
 }

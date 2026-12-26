@@ -20,11 +20,15 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Ideas can be typed or spoken in Tamil and Hindi. 60 everyday ideas and 64 legal ones (harmful, unlawful, and lawful ones that sound close) are permanent tests. On first try, before any fixing, 55 of the 60 were read correctly
 - [x] Voice input with a privacy note, lines read aloud, larger text, stronger contrast, less movement, films that wait for a tap
 - [x] Original music in five moods, made in code
+- [x] A front page and a film of your term (about 20 seconds, tall or wide, with sound), made on the player's own device from what really happened in the game. Nothing is uploaded
+- [x] Scenarios written by players: choose the office, state, broken services, crises and goals, then share it as a link that holds the whole scenario. A public gallery with an owner's desk: nothing is shown before the owner approves it, the writer must first finish it and meet a goal, links, phone numbers, insults and real names are refused, and three reports from different people hide it
+- [x] Version 2 scores are kept apart from version 1 scores
+- [x] Messages on a phone no longer cover the buttons, and a rise in stress, waste or debt is no longer shown in green
 
 ## Version 2: last checks (26 December 2026)
 
-- 406 rule and server tests passed, type check clean, build works
-- Browser checks passed after the language work: Tamil and Hindi 188, desk screens 334, dialogs 52, first quarter and mission 85. Not run again since then: direct buttons, ranked, long play, rewind, places, spots, real places
+- 426 rule and server tests passed, type check clean, build works
+- All browser checks passed after the sharing work: desk screens 334, Tamil and Hindi 188, real places, spots and every 3D place, dialogs, first quarter and mission, direct buttons, long play, ranked runs, rewind, sharing 34, and 44 against the real server code
 - Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
 - Careful play by a bot meets 34% to 71% of the challenge goals. Doing nothing meets 0% to 33%
 
@@ -34,7 +38,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 2. Done: child who returns as challenger
 3. Done: real places, local names and powers, 8 union territories. To rebuild the files, see the top of scripts/places.py
 4. Done: Tamil and Hindi, voice in those languages, accessibility options, music. New English text needs a line in lang/ (see the top of scripts/words.mjs)
-5. Newspaper and film of a term to share, player scenarios with moderation and reporting
+5. Done: newspaper and film of a term to share, player scenarios with moderation and reporting. Before the gallery can open online, the owner must set a key (README, step 6) and the live database needs the new tables
 6. Friends run neighbouring states (last)
 7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
    - rupee and bank crises that follow from the economy, not from luck
@@ -49,6 +53,8 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - Titles for villages in Meghalaya and Sikkim, and for the heads of small towns, were not checked against a source
 - In some states several councillors share one ward. The game gives each ward one seat
 - The Tamil and Hindi were written by the AI that builds the game. No native speaker has checked them
+- The film was tried only in Chrome on a laptop. Safari and real phones are untested. Where a browser cannot record, the game says so
+- The word filter for scenarios is a list. The owner's reading is the real check
 - State Legislative Councils (the second house in six states) are not in the game
 
 # Version 1 record

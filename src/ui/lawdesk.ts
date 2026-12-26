@@ -6,7 +6,7 @@ import { ROLES } from '../sim/content/story';
 import { autoTitle, canMove, fitOf, FUNDINGS, FUNDING_NAME, FUNDING_WHAT, legalFunding, LEVEL_COST, LEVEL_NAME, priceBill, SAFEGUARDS, SAFEGUARD_NAME, SAFEGUARD_WHAT } from '../sim/bills';
 import { houseName } from '../sim/content/local';
 import { causeScores } from '../sim/people';
-import { money } from '../sim/core';
+import { money, low } from '../sim/core';
 import { isIdea, type Advice } from '../sim/idea';
 import { outlook, type Line } from '../sim/outlook';
 import { canListen, listening, VOICE_NOTE } from '../services/voice';
@@ -53,7 +53,7 @@ export function bills(a: App): string {
   const waiting = s.bills.find(b => b.status === 'tabled' && b.tier === s.me.tier), open = s.problems.filter(p => p.status === 'open' && p.tier === s.me.tier), prob = open.find(p => p.id === d.problemId), P = priceBill(s, d.clauses, d.funding, d.safeguards, d.amendment), rev = s.budgets[s.me.tier].revenue, adv = a.ui.idea.adv, cash = s.budgets[s.me.tier].cash;
   const fund = picks(FUNDINGS.map(f => ({ v: f, name: FUNDING_NAME[f], what: FUNDING_WHAT[f], on: d.funding === f, off: legalFunding(s, f) })), 'funding'), safe = picks(SAFEGUARDS.map(g => ({ v: g, name: SAFEGUARD_NAME[g], what: SAFEGUARD_WHAT[g], on: d.safeguards.includes(g) })), 'safe'), theft = P.graft / Math.max(.001, P.capital);
   return `${waiting ? `<div class="note"><b>"${esc(waiting.title)}" is waiting for a vote.</b><div class="bs">${go('Count votes and lobby', `openbill:${waiting.id}`, 'p')}</div></div>` : ''}
-  <div class="split w top"><section>${prob ? `<p class="about">About: <b>${esc(problemById(prob.def).title)}</b>. ${prob.clues.length ? `Your evidence points to: ${esc(causeScores(prob)[0]!.label.toLowerCase())}.` : 'You have no evidence yet, so you are guessing.'} ${link('Not about this', 'about:')}</p>` : ''}${ideaBox(a, { does: 'idea', button: 'Read it back to me', hint: 'What should happen, to what, and for whom?', label: `What should the new ${word} do?` })}${adv ? officer(adv, 'idea') : ''}
+  <div class="split w top"><section>${prob ? `<p class="about">About: <b>${esc(problemById(prob.def).title)}</b>. ${prob.clues.length ? `Your evidence points to: ${esc(low(causeScores(prob)[0]!.label))}.` : 'You have no evidence yet, so you are guessing.'} ${link('Not about this', 'about:')}</p>` : ''}${ideaBox(a, { does: 'idea', button: 'Read it back to me', hint: 'What should happen, to what, and for whom?', label: `What should the new ${word} do?` })}${adv ? officer(adv, 'idea') : ''}
   ${d.clauses.length ? `<h3>${cap(word)}, as your officer would write it</h3>${d.clauses.map(c => clauseView(s, c, { safeguards: d.safeguards, problemId: d.problemId, edit: true })).join('')}` : ''}
   <details${a.ui.more ? ' open' : ''}><summary data-do="more">Or pick from ready-made clauses</summary>${catalogue(a, prob?.def)}</details></section>
   <section>${d.clauses.length ? `<h3>Who pays?</h3>${fund}<h3>Safeguards</h3>${safe}${s.me.role === 'pm' ? `<label class="tick"><input type="checkbox" data-in="draft.amendment"${d.amendment ? ' checked' : ''}> Move it as a constitutional amendment. Needs two thirds in both Houses, and courts rarely strike it.</label>` : ''}

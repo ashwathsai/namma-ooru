@@ -1,7 +1,7 @@
 import { during } from './cause';
 import { startRumour } from './life';
 import type { ActResult, Action, GameState, Politician, Secret } from './types';
-import { addGrp, addStat, applyFx, childMark, clamp, money, newId, news, note, partyInfo, polById, unit } from './core';
+import { addGrp, addStat, applyFx, childMark, clamp, money, newId, news, note, partyInfo, polById, unit, low } from './core';
 import { chance, int, pick, range } from './rng';
 import { OFFERS, COMPANIES } from './content/story';
 import { loseOffice } from './career';
@@ -22,7 +22,7 @@ export function answerOffer(s: GameState, how: 'accept' | 'refuse' | 'report'): 
   s.offer = null;
   if (how === 'accept') {
     s.black += f.amount; s.stats.bribesTaken++; note(s, 'Unaccounted cash', f.amount, d.title, 'cr'); applyFx(s, d.take, d.takeWhy); s.delayed.push({ due: s.turn + d.later.in, tier: s.me.tier, fx: d.later.fx, why: d.later.why });
-    newSecret(s, 'me', d.title, f.amount, d.heat + (s.me.tier === 'village' ? 6 : 0)); addStat(s, 'standing', 3, 'Your side likes a flexible person'); if (s.child && !s.child.rival) s.child.log.push({ turn: s.turn, text: `Later, I learned about "${d.title.toLowerCase()}".`, delta: 0 });
+    newSecret(s, 'me', d.title, f.amount, d.heat + (s.me.tier === 'village' ? 6 : 0)); addStat(s, 'standing', 3, 'Your side likes a flexible person'); if (s.child && !s.child.rival) s.child.log.push({ turn: s.turn, text: `Later, I learned about "${low(d.title)}".`, delta: 0 });
     return { ok: true, msg: `${money(f.amount)} in unaccounted cash. ${f.company} will never write your name down. They will never forget it either.` };
   }
   s.stats.bribesRefused++;
@@ -58,7 +58,7 @@ export function expose(s: GameState, x: Secret, how: string): void {
   during(s, 'event', [x.c, s.cur], `Caught: ${x.title}`, () => {
   x.out = true; s.stats.caught++; const T = s.me.tier;
   addStat(s, 'integrity', -19, `Caught: ${x.title}`); addGrp(s, T, 'all', -8, `Caught: ${x.title}`); addStat(s, 'standing', -10, `Caught: ${x.title}`); addStat(s, 'press', 10, 'The press smells more'); for (const y of mySecrets(s)) y.heat = clamp(y.heat - 8, 6, 100);
-  openCorruptionCase(s, x); if (s.child) childMark(s, `I read about "${x.title.toLowerCase()}" in the newspaper.`, -13);
+  openCorruptionCase(s, x); if (s.child) childMark(s, `I read about "${low(x.title)}" in the newspaper.`, -13);
   news(s, 'The documents are real', `${how} "${x.title}", ${money(x.amount)}. An inquiry has been ordered.`, -1);
   if (s.me.role === 'minister' && s.standing < 45) loseOffice(s, 'The head of government asked for your resignation after the leak');
   });

@@ -9,15 +9,15 @@ import { chiefRival, debateQuestions, habitById } from '../sim/study';
 import { readPlan } from '../sim/crisis';
 import { causeOf } from '../sim/cause';
 import { ideaBox } from './lawdesk';
-import { act, days, esc, go, meter, n0, pct, portrait, services, signed, tone } from './html';
+import { act, days, esc, go, meter, n0, pct, portrait, services, signed, tone, sour } from './html';
 import { lookFor } from '../world/people';
 import { icon } from './icons';
 import type { App } from './app';
 
 /** The numbers a choice just moved, biggest first. Every choice shows these. */
 export function changes(lines: LogLine[], max = 8): string {
-  const by = new Map<string, { what: string; d: number; unit?: string }>(); for (const l of lines) { const x = by.get(l.what) ?? { what: l.what, d: 0, unit: l.unit }; x.d += l.delta; by.set(l.what, x); } const L = [...by.values()].filter(x => Math.abs(x.d) >= .3).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, max), down = /Waste|Press|Stress/;
-  return L.length ? `<ul class="moved">${L.map(x => `<li><span>${esc(x.what.replace('Support: ', 'Support, '))}</span><b class="${x.d * (down.test(x.what) ? -1 : 1) >= 0 ? 'good' : 'bad'}">${x.unit === 'cr' ? money(x.d) : signed(x.d)}</b></li>`).join('')}</ul>` : '';
+  const by = new Map<string, { what: string; d: number; unit?: string }>(); for (const l of lines) { const x = by.get(l.what) ?? { what: l.what, d: 0, unit: l.unit }; x.d += l.delta; by.set(l.what, x); } const L = [...by.values()].filter(x => Math.abs(x.d) >= .3).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, max);
+  return L.length ? `<ul class="moved">${L.map(x => `<li><span>${esc(x.what.replace('Support: ', 'Support, '))}</span><b class="${sour({ what: x.what, delta: x.d }) ? 'bad' : 'good'}">${x.unit === 'cr' ? money(x.d) : signed(x.d)}</b></li>`).join('')}</ul>` : '';
 }
 /* ---------- Today ---------- */
 export function desk(a: App): string {
@@ -72,6 +72,6 @@ export function planBox(a: App): string {
 /* ---------- The quarter report: three things that mattered, then the rest ---------- */
 export function headline(s: GameState): string {
   const r = s.report!, by = new Map<string, { what: string; d: number; lines: LogLine[] }>(); for (const l of r.lines) if (l.unit !== 'cr') { const x = by.get(l.what) ?? { what: l.what, d: 0, lines: [] }; x.d += l.delta; x.lines.push(l); by.set(l.what, x); }
-  const w = (k: string) => /^(Trust|Support)/.test(k) ? 1.5 : /Stress|Family|Press|Mood|Party/.test(k) ? .6 : 1.2, top = [...by.values()].filter(x => Math.abs(x.d) >= .8).sort((a, b) => Math.abs(b.d) * w(b.what) - Math.abs(a.d) * w(a.what)).slice(0, 3), down = /Waste|Press|Stress/;
-  return top.length ? `<ol class="three">${top.map(x => { const l = [...x.lines].sort((p, q) => Math.abs(q.delta) - Math.abs(p.delta)).find(q => Math.sign(q.delta) === Math.sign(x.d)) ?? x.lines[0]!, k = l.c && causeOf(s, l.c) ? l.c : 0; return `<li><b class="big ${x.d * (down.test(x.what) ? -1 : 1) >= 0 ? 'good' : 'bad'}">${signed(x.d, Math.abs(x.d) >= 10 ? 0 : 1)}</b><span><b>${esc(x.what.replace('Support: ', 'Support, '))}</b><span class="sm">${esc(l.why)}${/[.!?]"?$/.test(l.why) ? '' : '.'}</span></span>${k ? go('Why?', `web:${k}`) : ''}</li>`; }).join('')}</ol>` : '<p>Almost nothing moved. That is rare.</p>';
+  const w = (k: string) => /^(Trust|Support)/.test(k) ? 1.5 : /Stress|Family|Press|Mood|Party/.test(k) ? .6 : 1.2, top = [...by.values()].filter(x => Math.abs(x.d) >= .8).sort((a, b) => Math.abs(b.d) * w(b.what) - Math.abs(a.d) * w(a.what)).slice(0, 3);
+  return top.length ? `<ol class="three">${top.map(x => { const l = [...x.lines].sort((p, q) => Math.abs(q.delta) - Math.abs(p.delta)).find(q => Math.sign(q.delta) === Math.sign(x.d)) ?? x.lines[0]!, k = l.c && causeOf(s, l.c) ? l.c : 0; return `<li><b class="big ${sour({ what: x.what, delta: x.d }) ? 'bad' : 'good'}">${signed(x.d, Math.abs(x.d) >= 10 ? 0 : 1)}</b><span><b>${esc(x.what.replace('Support: ', 'Support, '))}</b><span class="sm">${esc(l.why)}${/[.!?]"?$/.test(l.why) ? '' : '.'}</span></span>${k ? go('Why?', `web:${k}`) : ''}</li>`; }).join('')}</ol>` : '<p>Almost nothing moved. That is rare.</p>';
 }

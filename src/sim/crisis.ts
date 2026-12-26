@@ -1,5 +1,5 @@
 import type { ActResult, Fx, GameState } from './types';
-import { addGrp, addStat, applyFx, childMark, clamp, news, remember } from './core';
+import { addGrp, addStat, applyFx, childMark, clamp, news, remember, low } from './core';
 import { chance, int, pick, range } from './rng';
 import { CRISES, crisisById, type CrisisDef, type CrisisOption } from './content/crises';
 import { stateById } from './content/states';
@@ -49,7 +49,7 @@ export function readPlan(s: GameState, text: string): OwnPlan {
 }
 function ownPlan(s: GameState, text: string): ActResult {
   const c = s.crisis!, d = crisisById(c.def), p = readPlan(s, text); if (!p.ok) return { ok: false, msg: p.msg }; const def = ideaClause(p.id)!, T = s.me.tier, short = Math.max(0, p.days - s.days), voice = c.member ? .45 : 1; s.days = Math.max(0, s.days - p.days); if (short) addGrp(s, T, 'all', -.8 * short, 'You reacted late because your days were already spent');
-  const why = `Your own plan: ${p.name.toLowerCase()}`, undo = (o?: Record<string, number>) => o && Object.fromEntries(Object.entries(o).filter(([, v]) => v < 0).map(([k, v]) => [k, -v * p.fit * range(s, .55, .95) * voice])); if (c.member) addStat(s, 'influence', -3, 'You pushed your plan on the government'); else applyFx(s, { cash: p.cash }, why);
+  const why = `Your own plan: ${low(p.name)}`, undo = (o?: Record<string, number>) => o && Object.fromEntries(Object.entries(o).filter(([, v]) => v < 0).map(([k, v]) => [k, -v * p.fit * range(s, .55, .95) * voice])); if (c.member) addStat(s, 'influence', -3, 'You pushed your plan on the government'); else applyFx(s, { cash: p.cash }, why);
   applyFx(s, { svc: undo(d.hit.svc as Record<string, number>) as Fx['svc'], grp: { ...(undo(d.hit.grp as Record<string, number>) ?? {}), all: (p.fit * 6 - 2.2) * voice } as Fx['grp'] }, why); if (def.now?.grp) applyFx(s, { grp: Object.fromEntries(Object.entries(def.now.grp).map(([k, v]) => [k, v! * .6 * voice])) as Fx['grp'] }, why); const l = def.later[0]; if (l && p.fit > .3) s.delayed.push({ due: s.turn + Math.max(1, l.in - 1), tier: T, fx: { svc: l.fx.svc && Object.fromEntries(Object.entries(l.fx.svc).map(([k, v]) => [k, v! * .6 * voice])) as Fx['svc'] }, why: l.why });
   let line = p.fit > .6 ? `You said it, and people moved. ${p.name}. The worst did not happen.` : p.fit > .3 ? `${p.name}. It helped some people, and not the ones who were shouting.` : `${p.name}. It was done. The crisis went on beside it.`; if (chance(s, p.risk * .7)) { applyFx(s, { grp: { all: -1.8 }, press: 3 }, `Part of your plan went wrong: ${def.catch.charAt(0).toLowerCase()}${def.catch.slice(1)}`); line += ` Then this happened: ${def.catch}`; }
   news(s, `${s.me.name}: "${text.replace(/[<>]/g, '').slice(0, 70)}"`, d.title, p.fit > .5 ? .3 : -.2); return done(s, c.def, p.name, line);
@@ -60,16 +60,16 @@ export function answerCrisis(s: GameState, i: number, say?: string): ActResult {
   const short = Math.max(0, shown.days - s.days); s.days = Math.max(0, s.days - shown.days); if (short) addGrp(s, s.me.tier, 'all', -.8 * short, 'You reacted late because your days were already spent');
   let line: string;
   if (!c.member) { line = play(s, d, d.options[i]!, 1, 1); }
-  else if (i < d.options.length) { const heard = s.influence >= 4 || chance(s, .4); addStat(s, 'influence', -4, 'You pushed the government during a crisis'); const o = heard ? d.options[i]! : pick(s, d.options); line = (heard ? 'The government did what you pushed for. ' : `The government ignored you and chose: ${o.label.toLowerCase()}. `) + play(s, d, o, 1, .45); }
-  else if (i === d.options.length) { const o = pick(s, d.options); line = `You went. The government chose: ${o.label.toLowerCase()}. ` + play(s, d, o, 1, .25); addGrp(s, s.me.tier, 'all', 3.4, 'You stood with people during the crisis'); addStat(s, 'influence', -2, 'You were away from the house'); if (s.child && !s.child.rival) childMark(s, 'You came when the trouble came.', 7); }
-  else { const o = pick(s, d.options); line = `Your speech was on every channel. The government chose: ${o.label.toLowerCase()}. ` + play(s, d, o, 1.1, .3); addStat(s, 'standing', 5, 'You attacked the government during the crisis'); addStat(s, 'integrity', -3, 'You made speeches while people needed help'); applyFx(s, { mood: -5, grp: { youth: 2, elders: -2 } }, 'You attacked the government during the crisis'); }
+  else if (i < d.options.length) { const heard = s.influence >= 4 || chance(s, .4); addStat(s, 'influence', -4, 'You pushed the government during a crisis'); const o = heard ? d.options[i]! : pick(s, d.options); line = (heard ? 'The government did what you pushed for. ' : `The government ignored you and chose: ${low(o.label)}. `) + play(s, d, o, 1, .45); }
+  else if (i === d.options.length) { const o = pick(s, d.options); line = `You went. The government chose: ${low(o.label)}. ` + play(s, d, o, 1, .25); addGrp(s, s.me.tier, 'all', 3.4, 'You stood with people during the crisis'); addStat(s, 'influence', -2, 'You were away from the house'); if (s.child && !s.child.rival) childMark(s, 'You came when the trouble came.', 7); }
+  else { const o = pick(s, d.options); line = `Your speech was on every channel. The government chose: ${low(o.label)}. ` + play(s, d, o, 1.1, .3); addStat(s, 'standing', 5, 'You attacked the government during the crisis'); addStat(s, 'integrity', -3, 'You made speeches while people needed help'); applyFx(s, { mood: -5, grp: { youth: 2, elders: -2 } }, 'You attacked the government during the crisis'); }
   return done(s, c.def, shown.label, line);
 }
 function play(s: GameState, d: CrisisDef, o: CrisisOption, k: number, credit: number): string {
   const fx: Fx = { ...o.fx, grp: o.fx.grp && Object.fromEntries(Object.entries(o.fx.grp).map(([a, v]) => [a, v * credit])) as Fx['grp'], integrity: o.fx.integrity && o.fx.integrity * credit, standing: o.fx.standing && o.fx.standing * credit, influence: o.fx.influence && o.fx.influence * credit };
   applyFx(s, fx, o.why, s.me.tier, k); if (o.later) s.delayed.push({ due: s.turn + o.later.in, tier: s.me.tier, fx: o.later.fx, why: o.later.why });
   const hit = s.citizens.filter(c => !c.child && (o.fx.grp?.[c.group] ?? 0) !== 0).slice(0, 3); for (const c of hit) remember(s, c.id, `${o.why}.`, (o.fx.grp?.[c.group] ?? 0) * 1.4 * credit);
-  if (o.risk && chance(s, o.risk.p)) { applyFx(s, { ...o.risk.fx, grp: o.risk.fx.grp && Object.fromEntries(Object.entries(o.risk.fx.grp).map(([a, v]) => [a, v * Math.max(.4, credit)])) as Fx['grp'] }, o.risk.why); news(s, o.risk.why, `It followed this decision: ${o.label.toLowerCase()}.`, -.7); return `${o.why}. Then it went wrong: ${o.risk.why.charAt(0).toLowerCase()}${o.risk.why.slice(1)}.`; }
+  if (o.risk && chance(s, o.risk.p)) { applyFx(s, { ...o.risk.fx, grp: o.risk.fx.grp && Object.fromEntries(Object.entries(o.risk.fx.grp).map(([a, v]) => [a, v * Math.max(.4, credit)])) as Fx['grp'] }, o.risk.why); news(s, o.risk.why, `It followed this decision: ${low(o.label)}.`, -.7); return `${o.why}. Then it went wrong: ${o.risk.why.charAt(0).toLowerCase()}${o.risk.why.slice(1)}.`; }
   news(s, o.why, d.title, 0); return `${o.why}.`;
 }
 export function ignoreCrisis(s: GameState): void { const c = s.crisis; if (!c) return; mark(s, 'silent'); const d = crisisById(c.def); applyFx(s, d.ignored, `Nobody decided anything when it happened: ${d.title}`, s.me.tier, c.member ? .6 : 1); news(s, 'Three months. No decision.', d.title, -.9); s.crisisLog.push({ def: c.def, turn: s.turn, choice: 'No decision' }); s.crisis = null; }
@@ -80,7 +80,7 @@ export function maybeChildEvent(s: GameState): void {
 }
 export function answerChild(s: GameState, i: number): ActResult {
   const k = s.child, e = CHILD_EVENTS.find(x => x.id === s.childEvent), o = e?.options[i]; if (!k || !e || !o) return { ok: false, msg: 'Nobody is waiting for an answer.' };
-  s.days = Math.max(0, s.days - o.days); k.events.push(e.id); s.childEvent = null; applyFx(s, o.fx, `${k.name}: ${o.label.toLowerCase()}`); k.stance = clamp(k.stance + o.stance, -100, 100); k.log.push({ turn: s.turn, text: o.memory, delta: o.stance }); remember(s, k.citizenId, o.memory, o.stance * .5);
+  s.days = Math.max(0, s.days - o.days); k.events.push(e.id); s.childEvent = null; applyFx(s, o.fx, `${k.name}: ${low(o.label)}`); k.stance = clamp(k.stance + o.stance, -100, 100); k.log.push({ turn: s.turn, text: o.memory, delta: o.stance }); remember(s, k.citizenId, o.memory, o.stance * .5);
   return { ok: true, msg: `${k.name} looks at you for a moment, and remembers.` };
 }
 export const crisisSeasonText = (s: GameState) => int(s, 0, 1);
