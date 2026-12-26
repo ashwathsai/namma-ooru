@@ -35,7 +35,7 @@ Status: **version 2.0.0 is built and checked on branch `v2`** (plan: docs/PLAN-V
 ## Version 2: last checks (26 December 2026)
 
 - 503 rule and server tests passed (470 and 33), type check clean, build works
-- 1,190 browser checks passed in Chrome at 1366x768, 390x844, 360x640 and 844x390, plus 44 against the real server code and 23 with two browsers at one table
+- 1,189 browser checks passed in Chrome at 1366x768, 390x844, 360x640 and 844x390, plus 44 against the real server code and 23 with two browsers at one table
 - Old saves: 36 careers made by the real version 1 code opened with the same office, date and money and played 30 more quarters. In a real browser, version 1 was swapped for version 2 at the same address and the career went on (`node tests/e2e/upgrade.mjs <version 1 dist>`, 18 checks)
 - Smooth: 60 frames a second in all five places at phone size with the processor slowed 4 times (`node tests/e2e/smooth.mjs`). The graphics chip was the Mac's, so this is not proof for a cheap phone. Low graphics draws about a third as much
 - Hard but possible: careful play by a bot meets 28% to 68% of the challenge goals, doing nothing meets 0% (33% in one). An honest player who climbs on purpose becomes Prime Minister in about 3 of 10 careers and President in about 1 of 3
