@@ -3,6 +3,7 @@ import type { GameState } from './types';
 import { clamp, news } from './core';
 import { chance } from './rng';
 import { debtRatio } from './economy';
+import { tradeScore } from './abroad';
 
 export type StrainKind = 'rupee' | 'bank';
 export interface Part { label: string; pts: number }
@@ -18,6 +19,7 @@ export function rupeeStrain(s: GameState): Strain {
   const e = s.econ; return sum([
     { label: 'Few dollars left to pay for imports', pts: Math.max(0, 10.5 - cover(s)) * 11 }, { label: 'The rupee has been falling for a year', pts: Math.max(0, rupeeFall(s) - 2.5) * 3.6 }, { label: 'Prices rise faster than in other countries', pts: Math.max(0, e.inflation - 5) * 7 },
     { label: 'Oil is expensive', pts: Math.max(0, e.oil - 80) * .65 }, { label: 'The Union borrows too much', pts: Math.max(0, debtRatio(s, 'union') - 2.5) * 9 + Math.max(0, -s.budgets.union.cash / s.budgets.union.revenue) * 120 }, { label: 'Growth is too weak to bring in foreign money', pts: Math.max(0, 5.2 - e.growth) * 4 }, { label: 'Foreign funds do not trust the banks', pts: Math.max(0, e.bank - 45) * .4 },
+    { label: 'Other countries buy less from us', pts: Math.max(0, -tradeScore(s) - .05) * 30 }, { label: 'Trouble on the border frightens investors', pts: (s.abroad.border?.heat ?? 0) * .14 },
   ]);
 }
 export function bankStrain(s: GameState): Strain {

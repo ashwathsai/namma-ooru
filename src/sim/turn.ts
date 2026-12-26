@@ -20,6 +20,7 @@ import { daysFor, familyTurn, ringPhones, tickLife } from './life';
 import { tickStudy } from './study';
 import { warn } from './strain';
 import { tickMedia } from './media';
+import { tickWorld } from './abroad';
 import { crisisById } from './content/crises';
 import { problemById } from './content/problems';
 import { SERVICE_NAME } from './types';
@@ -34,7 +35,7 @@ export function endQuarter(s: GameState): ActResult {
   s.offer = null; s.ministerOffer = null; s.turn++; s.used = s.used.filter(x => x.startsWith('pw:') || x.startsWith('file:')); if (s.used.length > 140) s.used = s.used.slice(-120); s.weather = 'clear'; s.protest = Math.max(0, s.protest - 25);
   tickLife(s, left); tickEcon(s); warn(s);
   const due = s.delayed.filter(d => d.due <= s.turn); s.delayed = s.delayed.filter(d => d.due > s.turn); for (const d of due) during(s, 'event', [d.c], d.why, () => { applyFx(s, d.fx, d.why, d.tier); if (d.billId) news(s, d.why, 'A decision from earlier years arrived today.', .2); }, false);
-  for (const t of TIER) { tickBudget(s, t); tickServices(s, t); } tickApproval(s, s.me.tier); familyTurn(s); tickCourts(s); tickSecrets(s); during(s, 'event', [], 'The news houses', () => tickMedia(s)); tickPromises(s); tickProblems(s); tickPresident(s);
+  for (const t of TIER) { tickBudget(s, t); tickServices(s, t); } tickApproval(s, s.me.tier); familyTurn(s); tickCourts(s); tickSecrets(s); during(s, 'event', [], 'The news houses', () => tickMedia(s)); tickWorld(s); tickPromises(s); tickProblems(s); tickPresident(s);
   for (const b of s.bills) { if (b.status === 'ordinance' && b.expires !== undefined && s.turn >= b.expires) { during(s, 'event', [b.via?.at(-1), b.c], `The ordinance "${b.title}" lapsed`, () => { lapse(s, b, `The ordinance "${b.title}" lapsed`); news(s, `Ordinance lapses: ${b.title}`, 'The house was never asked to approve it in time.', -.4); }); } if (b.status === 'tabled' && s.turn - b.turn > 4) b.status = 'lapsed'; }
   addStat(s, 'influence', s.influence < 40 ? 1.6 : .4, 'Time in public life'); s.influence += (34 - s.influence) * .03; s.standing = clamp(s.standing + (42 - s.standing) * .03); s.integrity = clamp(s.integrity + (55 - s.integrity) * .012); s.funds += ({ village: .04, city: 2, state: 40, union: 300 })[s.me.tier] * (.1 + s.standing / 420) * (s.me.partyId === 'ind' ? .4 : 1);
   tickOther(s); during(s, 'event', blame(s, 'Mood of the house', -1, s.turn - 4), 'The coalition shifted', () => tickCoalition(s)); tickRivals(s); tickStudy(s); tickChild(s);
