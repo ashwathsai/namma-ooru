@@ -1,6 +1,7 @@
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process'; import { readFileSync } from 'node:fs';
 import { makeBook, missing, tr, untr, use } from '../../src/i18n/index';
+import { ideaClause } from '../../src/sim/idea/index'; import { ACTS } from '../../src/sim/idea/acts'; import { TOPICS, WHO } from '../../src/sim/idea/topics';
 const book = makeBook({ 'Water': 'தண்ணீர்', 'Roads': 'சாலைகள்', '{} days': '{} நாட்கள்', 'You have {} seats of {}.': '{2} இடங்களில் உங்களிடம் {1} உள்ளன.', 'You won.': 'நீங்கள் வென்றீர்கள்.', '{} lost the vote': '{} வாக்கெடுப்பில் தோற்றார்', 'You exposed {}': '{} பற்றி அம்பலப்படுத்தினீர்கள்', 'You exposed {} for {}': '{2} காரணமாக {1} அம்பலம்', 'You have <b>{}</b> seats': 'உங்களிடம் <b>{}</b> இடங்கள்', 'It has touched {} other thing{}.': 'இது வேறு {1} விஷயங்களைத் தொட்டது.' });
 describe('words in another language', () => {
   beforeAll(() => use('ta', book)); afterAll(() => use('en', null));
@@ -20,5 +21,9 @@ describe('the real word lists', () => {
     expect(bad).toEqual([]);
   });
   it('nothing the code can show is left without a translation', () => { const out = execFileSync('node', ['scripts/words.mjs', 'status'], { encoding: 'utf8' }); expect(out).toMatch(/ 0 without a translation/); });
+  it('every law an idea can become has a name in both languages, also when it is for one group of people', () => {
+    const names = new Set<string>(); for (const a of ACTS) for (const t of TOPICS) for (const w of ['', ...WHO.map(x => x.id)]) { const c = ideaClause(`i:s:${a.id}:${t.id}:${w}:0:ok:o`); if (c) names.add(c.name); } expect(names.size).toBeGreaterThan(50000);
+    for (const [l, m] of [['ta', ta], ['hi', hi]] as const) { use(l, makeBook(m)); expect([...names].filter(n => { missing.clear(); tr(n); return missing.size > 0; }).slice(0, 10), l).toEqual([]); }
+  });
   it('invented names are written in the script of the language', () => { use('ta', makeBook(ta)); expect(tr('Kayal Poongavanam')).toBe('கயல் பூங்காவனம்'); expect(tr('Unsolved: "The health centre is locked by noon".')).not.toMatch(/[A-Za-z]/); use('hi', makeBook(hi)); expect(tr('You did not pick up when your mother called.')).toBe('आपकी माँ ने फ़ोन किया और आपने नहीं उठाया।'); use('en', null); });
 });
