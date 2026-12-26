@@ -28,7 +28,7 @@ Status: **version 1.0.0**, 26 December 2026. All planned features are built and 
 
 ## Not checked
 
-- No real phone, and no browser other than Chrome. Phone sizes were imitated in Chrome on the Mac.
+- The owner played the live game on their own phone on 26 December 2026 and said it works well. Other phones have not been tried, and the automatic tests only use Chrome.
 - Nobody has listened to the sound and music yet.
 - The AI was tried with only a few questions. It may still say something odd. It can never change votes or money.
 - Difficulty was tuned with bots, not with people.
