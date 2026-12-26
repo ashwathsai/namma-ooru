@@ -1,3 +1,5 @@
+import { during } from './cause';
+import { startRumour } from './life';
 import type { ActResult, Action, GameState, Politician, Secret } from './types';
 import { addGrp, addStat, applyFx, childMark, clamp, money, newId, news, note, partyInfo, polById, unit } from './core';
 import { chance, int, pick, range } from './rng';
@@ -53,11 +55,13 @@ export function secretAct(s: GameState, a: Extract<Action, { t: 'secret' }>): Ac
 }
 export function openCorruptionCase(s: GameState, x: Secret, extra = 0): void { s.cases.push({ id: newId(s, 'c'), kind: 'corruption', title: `Inquiry: ${x.title}`, text: s.me.tier === 'union' ? 'The Lokpal has ordered an inquiry.' : 'The Lokayukta has ordered an inquiry.', stage: 1, due: s.turn + 2, strength: clamp(x.heat + 26 + extra), secretId: x.id, tried: [], status: 'open', opened: s.turn }); }
 export function expose(s: GameState, x: Secret, how: string): void {
+  during(s, 'event', [x.c, s.cur], `Caught: ${x.title}`, () => {
   x.out = true; s.stats.caught++; const T = s.me.tier;
   addStat(s, 'integrity', -19, `Caught: ${x.title}`); addGrp(s, T, 'all', -8, `Caught: ${x.title}`); addStat(s, 'standing', -10, `Caught: ${x.title}`); addStat(s, 'press', 10, 'The press smells more'); for (const y of mySecrets(s)) y.heat = clamp(y.heat - 8, 6, 100);
   openCorruptionCase(s, x); if (s.child) childMark(s, `I read about "${x.title.toLowerCase()}" in the newspaper.`, -13);
   news(s, 'The documents are real', `${how} "${x.title}", ${money(x.amount)}. An inquiry has been ordered.`, -1);
   if (s.me.role === 'minister' && s.standing < 45) loseOffice(s, 'The head of government asked for your resignation after the leak');
+  });
 }
 export function tickSecrets(s: GameState): void {
   for (const x of mySecrets(s)) { if (chance(s, leakChance(s, x))) { expose(s, x, pick(s, ['A driver kept a diary.', 'A bank clerk noticed the pattern.', 'An auditor asked one question too many.', 'Your own ally sent the file.', 'A courier was stopped with the wrong bag.'])); break; } x.heat = clamp(x.heat + range(s, -2.5, 1.2), 6, 100); }
@@ -95,8 +99,8 @@ export function tickRivals(s: GameState): void {
   s.smear = s.smear && s.turn - s.smear.turn < 2 ? s.smear : null; if (s.me.role === 'president') return;
   const list = rivals(s).filter(p => p.partyId !== s.me.partyId && !p.ruined); if (!list.length) return; const p = list.reduce((a, b) => b.grudge > a.grudge ? b : a);
   if (chance(s, .07 + p.grudge / 420 + (s.campaign ? .12 : 0) + (s.hard - 1) * .04)) {
-    const loss = range(s, 2, 4.2); addGrp(s, s.me.tier, 'all', -loss, `${p.name} spread a false story about you`); s.smear = { turn: s.turn, loss, by: p.name };
-    news(s, 'Old photo, new caption', `A picture of you at a wedding is shared as a picture of you taking money. It began with accounts close to ${p.name}.`, -.6);
+    const loss = range(s, 1.2, 2.6); during(s, 'event', [], `${p.name} spread a false story about you`, () => { addGrp(s, s.me.tier, 'all', -loss, `${p.name} spread a false story about you`); s.smear = { turn: s.turn, loss, by: p.name }; startRumour(s, 'smear', p.name);
+    news(s, 'Old photo, new caption', `A picture of you at a wedding is shared as a picture of you taking money. It began with accounts close to ${p.name}.`, -.6); }, false);
   }
   p.grudge = clamp(p.grudge * .96);
 }

@@ -14,18 +14,29 @@ import { endQuarter, finish } from './turn';
 import { loseOffice } from './career';
 import { newGame, type NewGame } from './init';
 import { rankedScore } from './legacy';
+import { cause, tag } from './cause';
+import { describe } from './say';
+import { answerCall, answerRumour, rest } from './life';
+import { debate } from './study';
+import { walkDay } from './walk';
+import { settle } from './init';
 
 /** The only door into the simulation. Every button in the game ends here. */
 export function apply(s: GameState, a: Action): ActResult {
   if (!wellFormed(a)) return { ok: false, msg: 'That is not a move in this game.' };
   if (s.phase === 'over') return { ok: false, msg: 'This story has ended.' }; if (s.phase === 'formation' && a.t !== 'partner' && a.t !== 'claim') return { ok: false, msg: 'Form a government first.' };
-  const r = route(s, a); if (r.ok) s.actions++; return r;
+  if (s.first === 1 && !FIRST.includes(a.t)) return { ok: false, msg: 'First, the tap.' }; if (s.first === 2 && a.t !== 'settle') return { ok: false, msg: 'Choose your name and your place first.' }; if (a.t === 'settle' && s.first !== 2) return { ok: false, msg: 'You have already begun.' };
+  const d = describe(s, a); tag(s, 0); if (!d) { const r = route(s, a); if (r.ok) s.actions++; return r; }
+  const id = cause(s, d.k, d.text, d.from), n = s.news.length, log = s.log.at(-1); s.cur = id; let r: ActResult; try { r = route(s, a); } finally { s.cur = 0; } const born = tag(s, id), c = s.web.at(-1)!;
+  if (r.ok) s.actions++; if (a.t === 'vote' || a.t === 'lobby') { const b = s.bills.find(x => x.id === a.billId); if (b && r.ok) (b.via ??= []).push(id); }
+  if (c.id === id && !born && (!r.ok || (s.log.at(-1) === log && s.news.length === n && !['table', 'lobby', 'vote', 'withdraw'].includes(a.t)))) { s.web.pop(); s.causes--; } return r;
 }
+const FIRST: Action['t'][] = ['investigate', 'talk', 'table', 'lobby', 'vote', 'withdraw'];
 function route(s: GameState, a: Action): ActResult {
   switch (a.t) {
     case 'investigate': return investigate(s, a); case 'talk': return talk(s, a); case 'table': return tableBill(s, a); case 'lobby': return lobby(s, a); case 'vote': return voteBill(s, a.billId); case 'ordinance': return ordinance(s, a.billId);
     case 'withdraw': { const b = s.bills.find(x => x.id === a.billId && x.status === 'tabled'); if (!b) return { ok: false, msg: 'That bill is not waiting for a vote.' }; b.status = 'withdrawn'; return { ok: true, msg: `"${b.title}" is withdrawn.` }; }
-    case 'crisis': return answerCrisis(s, a.option); case 'offer': return answerOffer(s, a.how); case 'power': return usePower(s, a.id, a.arg); case 'budget': return setBudget(s, a.tax, a.outlay, a.alloc); case 'auction': return auction(s, a.amount, a.years, a.cut); case 'buyback': return buyback(s, a.id); case 'promise': return makePromise(s, a); case 'secret': return secretAct(s, a);
+    case 'crisis': return answerCrisis(s, a.option, a.say); case 'call': return answerCall(s, a.id, a.option); case 'rumour': return answerRumour(s, a.id, a.how); case 'rest': return rest(s, a.how); case 'walk': return walkDay(s, a.billId); case 'debate': return debate(s, a.picks); case 'settle': return settle(s, a); case 'offer': return answerOffer(s, a.how); case 'power': return usePower(s, a.id, a.arg); case 'budget': return setBudget(s, a.tax, a.outlay, a.alloc); case 'auction': return auction(s, a.amount, a.years, a.cut); case 'buyback': return buyback(s, a.id); case 'promise': return makePromise(s, a); case 'secret': return secretAct(s, a);
     case 'dig': return dig(s, a.pol); case 'expose': return exposeRival(s, a.pol); case 'smear': return smearRival(s, a.pol); case 'peace': return makePeace(s, a.pol); case 'court': return courtAct(s, a); case 'file': return fileAct(s, a); case 'filecheck': return checkFile(s, a.id, a.how); case 'contest': return contest(s, a.office, a.partyId); case 'campaign': return campaignAct(s, a.how); case 'partner': return partner(s, a.partyId, a.how); case 'claim': return claimOffice(s); case 'minister': return answerMinister(s, a.yes); case 'child': return answerChild(s, a.option);
     case 'join': return changeParty(s, a.partyId);
     case 'resign': if (s.me.role === 'opposition') return { ok: false, msg: 'You hold no office to resign from.' }; addStat(s, 'integrity', 3, 'You resigned'); loseOffice(s, 'You resigned'); return { ok: true, msg: 'The letter was one line. The car went back the same evening.' };

@@ -46,36 +46,46 @@ export type HouseId = 'panchayat' | 'council' | 'assembly' | 'loksabha' | 'rajya
 export interface House { id: HouseId; name: string; seats: number; blocs: Bloc[]; gov: string[]; playerSeat: number }
 export type Funding = 'account' | 'reallocate' | 'tax' | 'borrow' | 'partner';
 export type Safeguard = 'audit' | 'etender' | 'sunset' | 'hearing';
-export interface BillClause { id: string; level: 1 | 2 | 3 }
+/** `k` is how well it really went, drawn when the law begins. */
+export interface BillClause { id: string; level: 1 | 2 | 3; k?: number }
 export interface BlocVote { blocId: string; yes: number; no: number; abstain: number; why: string[] }
 export interface VoteResult { house: HouseId; yes: number; no: number; abstain: number; need: number; passed: boolean; blocs: BlocVote[]; note: string }
-export interface Bill { id: string; title: string; kind: string; money: boolean; amendment: boolean; problemId: string | null; clauses: BillClause[]; funding: Funding; safeguards: Safeguard[]; status: 'tabled' | 'passed' | 'failed' | 'withdrawn' | 'struck' | 'ordinance' | 'lapsed'; turn: number; vec: Record<Axis, number>; capital: number; yearly: number; legal: number; popular: number; lobby: Record<string, number>; tried: string[]; votes: VoteResult[]; expires?: number; tier: Tier; evidence: number; dropped: string[] }
-export interface Clue { causeId: string; method: Method; text: string; weight: number; turn: number }
+export interface Bill { id: string; title: string; kind: string; money: boolean; amendment: boolean; problemId: string | null; clauses: BillClause[]; funding: Funding; safeguards: Safeguard[]; status: 'tabled' | 'passed' | 'failed' | 'withdrawn' | 'struck' | 'ordinance' | 'lapsed'; turn: number; vec: Record<Axis, number>; capital: number; yearly: number; legal: number; popular: number; lobby: Record<string, number>; tried: string[]; votes: VoteResult[]; expires?: number; tier: Tier; evidence: number; dropped: string[]; say?: string; via?: number[]; walked?: number; c?: number }
+export interface Clue { causeId: string; method: Method; text: string; weight: number; turn: number; c?: number }
 export type Method = 'voice' | 'site' | 'papers' | 'audit';
-export interface Problem { id: string; def: string; tier: Tier; cause: string; clues: Clue[]; tried: Method[]; age: number; status: 'open' | 'solved' | 'faded'; fix: number; seenAt: number; solvedTurn?: number }
-export interface Delayed { due: number; fx: Fx; why: string; tier: Tier; billId?: string }
+export interface Problem { id: string; def: string; tier: Tier; cause: string; clues: Clue[]; tried: Method[]; age: number; status: 'open' | 'solved' | 'faded'; fix: number; seenAt: number; solvedTurn?: number; c?: number; n?: number }
+export interface Delayed { due: number; fx: Fx; why: string; tier: Tier; billId?: string; c?: number }
 export interface Memory { turn: number; text: string; delta: number }
 export interface Citizen { id: string; name: string; g: 'f' | 'm'; age: number; job: string; group: Group; need: Service; place: 'village' | 'town' | 'city'; spot: string; feel: number; memories: Memory[]; talked: number; child?: boolean; look: number }
-export interface PromiseItem { id: string; text: string; kind: 'service' | 'tax' | 'bill' | 'debt' | 'clean'; service?: Service; target: number; tier: Tier; made: number; due: number; to?: string; status: 'open' | 'kept' | 'broken'; note?: string }
-export interface Secret { id: string; owner: string; title: string; turn: number; amount: number; heat: number; out: boolean }
-export interface CourtCase { id: string; kind: 'bill' | 'corruption' | 'pil' | 'defamation'; title: string; text: string; stage: number; due: number; strength: number; billId?: string; secretId?: string; tried: string[]; status: 'open' | 'won' | 'lost' | 'settled'; outcome?: string; opened: number }
-export interface ActiveCrisis { def: string; turn: number; member: boolean; lateNote: string }
-export interface ActiveOffer { def: string; company: string; amount: number }
+export interface PromiseItem { id: string; text: string; kind: 'service' | 'tax' | 'bill' | 'debt' | 'clean'; service?: Service; target: number; tier: Tier; made: number; due: number; to?: string; status: 'open' | 'kept' | 'broken'; note?: string; c?: number }
+export interface Secret { id: string; owner: string; title: string; turn: number; amount: number; heat: number; out: boolean; c?: number }
+export interface CourtCase { id: string; kind: 'bill' | 'corruption' | 'pil' | 'defamation'; title: string; text: string; stage: number; due: number; strength: number; billId?: string; secretId?: string; tried: string[]; status: 'open' | 'won' | 'lost' | 'settled'; outcome?: string; opened: number; c?: number }
+export interface ActiveCrisis { def: string; turn: number; member: boolean; lateNote: string; c?: number }
+export interface ActiveOffer { def: string; company: string; amount: number; c?: number }
 export interface DeskFile { id: string; def: string; flawed: boolean; checked: string[]; sentBack: boolean; turn: number }
-export interface NewsItem { turn: number; paper: number; head: string; body: string; tone: number }
-export interface LogLine { turn: number; what: string; delta: number; why: string; unit?: string }
-export interface Campaign { office: Office; due: number; partyId: string; momentum: number; actions: Record<string, number>; cashForVotes: number; allies: string[]; rivals: string[]; by: boolean; spent: number }
+export interface NewsItem { turn: number; paper: number; head: string; body: string; tone: number; c?: number }
+export interface LogLine { turn: number; what: string; delta: number; why: string; unit?: string; c?: number }
+export interface Campaign { office: Office; due: number; partyId: string; momentum: number; actions: Record<string, number>; cashForVotes: number; allies: string[]; rivals: string[]; by: boolean; spent: number; debate?: { score: number; lines: string[] } }
 export interface GroupVote { group: Group; share: number; support: number; why: string }
 export interface ElectionResult { turn: number; office: Office; won: boolean; you: number; field: { name: string; party: string; share: number }[]; groups: GroupVote[]; why: { label: string; pts: number }[]; seats?: Record<string, number>; total?: number; text: string }
 export interface Formation { office: 'mayor' | 'cm' | 'pm'; seats: Record<string, number>; need: number; tries: number; partners: string[]; asks: Record<string, { text: string; price: 'post' | 'scheme' | 'cash' | 'clean'; paid: boolean }>; refused: string[] }
-export interface ChildStory { citizenId: string; name: string; g: 'f' | 'm'; bornTurn: number; stance: number; log: { turn: number; text: string; delta: number }[]; rival: boolean; polId?: string; events: string[]; peace: number }
+export interface ChildStory { citizenId: string; name: string; g: 'f' | 'm'; bornTurn: number; stance: number; log: { turn: number; text: string; delta: number; c?: number }[]; rival: boolean; polId?: string; events: string[]; peace: number }
 export interface Challenge { id: string; turns: number; title: string; date?: string }
 export interface Report { turn: number; lines: LogLine[]; budget: BudgetLine[]; cash: number; trust: number; trustWas: number; heads: NewsItem[] }
 export interface Legacy { title: string; text: string; scores: { label: string; value: number; why: string }[]; total: number; epilogue: string[] }
+/** One knot in the web of causes: something you did, something that followed, or something the world did. `d` adds up every number it moved. */
+export type CauseKind = 'law' | 'choice' | 'word' | 'money' | 'court' | 'world' | 'event' | 'vote';
+export interface Cause { id: number; t: number; k: CauseKind; text: string; from: number[]; d: Record<string, number> }
+export interface Call { id: string; def: string; from: string; c?: number }
+export interface Rumour { id: string; def: string; text: string; video: boolean; real: boolean; belief: number; start: number; by: string; group: Group | 'all'; tried: string[]; c?: number; n?: number }
+/** Families are counted in 18 kinds: six groups, each with a poor, a middle and a well-off band. */
+export interface Cohort { g: Group; band: 0 | 1 | 2; share: number; income: number; left: number; debt: number }
+/** What the chief rival has written down about how you work. */
+export interface Study { pol: string; marks: Record<string, number>; topics: Partial<Record<Service, number>>; funds: Partial<Record<Funding, number>>; habit: string; guess: Service | ''; hits: number; misses: number; line: string }
 export type Phase = 'play' | 'formation' | 'over';
 
 export interface GameState {
-  v: number; seed: number; rng: number; mode: 'career' | 'challenge' | 'daily'; hard: 1 | 2; challenge: Challenge | null;
+  v: number; seed: number; rng: number; mode: 'career' | 'challenge' | 'daily' | 'scenario'; hard: 1 | 2; challenge: Challenge | null;
   turn: number; days: number; phase: Phase; nextId: number;
   me: { name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; startAge: number; partyId: string; role: RoleId; tier: Tier; portfolio: Service[]; seat: boolean; since: number; banned: number; peak: RoleId; offices: { role: RoleId; from: number; to: number }[] };
   integrity: number; influence: number; standing: number; press: number; constitution: number;
@@ -90,15 +100,21 @@ export interface GameState {
   smear: { turn: number; loss: number; by: string } | null; noConf: number; start: Record<Tier, number>; actions: number;
   news: NewsItem[]; log: LogLine[]; report: Report | null; legacy: Legacy | null; used: string[]; weather: 'clear' | 'rain' | 'storm' | 'flood' | 'heat'; protest: number;
   stats: { passed: number; failed: number; bribesTaken: number; bribesRefused: number; bribesPaid: number; caught: number; crises: number; solved: number; votesWon: number; votesLost: number; auctions: number; talks: number };
+  /** version 2 */
+  web: Cause[]; cur: number; causes: number; stress: number; family: number; calls: Call[]; rumours: Rumour[]; people: Cohort[]; study: Study; first: 0 | 1 | 2; practice: boolean; place: Place | null;
 }
+/** A real place name the player picked. Everything that happens there is invented. */
+export interface Place { state: string; district: string; name: string; kind: string; ward: number; code: number }
 
 export type Action =
   | { t: 'investigate'; id: string; method: Method; onSite?: boolean }
   | { t: 'talk'; id: string; topic: 'listen' | 'explain' | 'help' | 'sorry' | 'vote' }
-  | { t: 'table'; problemId: string | null; title: string; clauses: BillClause[]; funding: Funding; safeguards: Safeguard[]; amendment?: boolean }
+  | { t: 'table'; problemId: string | null; title: string; clauses: BillClause[]; funding: Funding; safeguards: Safeguard[]; amendment?: boolean; say?: string }
   | { t: 'lobby'; billId: string; blocId: string; how: 'argue' | 'concede' | 'favour' | 'pressure' | 'bribe' }
   | { t: 'vote'; billId: string } | { t: 'withdraw'; billId: string } | { t: 'ordinance'; billId: string }
-  | { t: 'crisis'; option: number }
+  | { t: 'crisis'; option: number; say?: string }
+  | { t: 'call'; id: string; option: number } | { t: 'rumour'; id: string; how: 'facts' | 'own' | 'meet' | 'trace' | 'joke' } | { t: 'rest'; how: 'rest' | 'home' | 'late' } | { t: 'walk'; billId: string } | { t: 'debate'; picks: number[] }
+  | { t: 'settle'; name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; hard: 1 | 2; place: Place | null }
   | { t: 'offer'; how: 'accept' | 'refuse' | 'report' }
   | { t: 'power'; id: string; arg?: string }
   | { t: 'budget'; tax: number; outlay: number; alloc: Record<Service, number> }

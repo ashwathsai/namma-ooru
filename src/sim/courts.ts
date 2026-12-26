@@ -1,3 +1,4 @@
+import { during } from './cause';
 import type { ActResult, Action, CourtCase, GameState } from './types';
 import { addGrp, addStat, applyFx, childMark, clamp, money, news, note, unit } from './core';
 import { chance } from './rng';
@@ -21,7 +22,7 @@ export function courtAct(s: GameState, a: Extract<Action, { t: 'court' }>): ActR
 }
 export function tickCourts(s: GameState): void {
   for (const c of s.cases) {
-    if (c.status !== 'open' || c.due > s.turn) continue; const lost = chance(s, loseChance(c));
+    if (c.status !== 'open' || c.due > s.turn) continue; const lost = chance(s, loseChance(c)); during(s, 'court', [s.bills.find(x => x.id === c.billId)?.via?.at(-1), c.c], `The court decided: ${c.title}`, () => {
     if (c.kind === 'bill') {
       const b = s.bills.find(x => x.id === c.billId); c.status = lost ? 'lost' : 'won';
       if (lost && b) { b.status = 'struck'; s.delayed = s.delayed.filter(d => d.billId !== b.id); s.budgets[b.tier].recurring = s.budgets[b.tier].recurring.filter(r => r.id !== b.id); addStat(s, 'influence', -6, `The court struck down "${b.title}"`); addGrp(s, s.me.tier, 'all', -2, `The court struck down "${b.title}"`); c.outcome = 'Struck down. Effects that had not begun will never begin. Money already spent is gone.'; news(s, `Court strikes down ${b.title}`, 'The bench said good intentions do not widen the law.', -.6); }
@@ -37,6 +38,7 @@ export function tickCourts(s: GameState): void {
       else { c.status = 'won'; c.outcome = 'The court ordered the government to act and report back every month.'; applyFx(s, { grp: { all: 5 }, influence: 7, integrity: 3, svc: { water: 3, health: 3, nature: 3 } }, 'You won a public interest case'); news(s, 'Court orders government to act', 'The petition came from the opposition benches. The repairs begin on Monday.', .5); }
     } else if (lost) { c.status = 'lost'; const fine = unit(s) * .8; s.funds = Math.max(0, s.funds - fine); c.outcome = `You must apologise and pay ${money(fine)}.`; addStat(s, 'integrity', -7, 'A court found you spread a lie'); note(s, 'Campaign fund', -fine, 'Defamation damages', 'cr'); }
     else { c.status = 'won'; c.outcome = 'The defamation case failed.'; }
+    });
   }
   if (s.cases.length > 30) s.cases = s.cases.filter(c => c.status === 'open' || s.turn - c.opened < 24);
 }

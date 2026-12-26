@@ -91,7 +91,7 @@ export function readBloc(s: GameState, h: House, b: Bloc, bill: Bill): Reading {
   if (tight) add(b.greed > .5 ? 'The safeguards would cost someone money' : 'Trusts the safeguards', tight * (b.greed > .5 ? -(b.greed - .3) * 9 : (.6 - b.greed) * 5));
   if (bill.safeguards.includes('hearing')) add('Public was heard', 2.5);
   if (bill.legal > .15) add('Fears a court challenge', -bill.legal * 16);
-  add('Your lobbying', bill.lobby[b.id] ?? 0);
+  add('Your lobbying', bill.lobby[b.id] ?? 0); if (s.first) add('They saw the lock with you', 22);
   const score = parts.reduce((t, p) => t + p.pts, 0) - NATURAL_NO[h.id] - (s.hard - 1) * 2.5;
   return { p: logistic(score / 7), score, parts: parts.sort((x, y) => Math.abs(y.pts) - Math.abs(x.pts)) };
 }

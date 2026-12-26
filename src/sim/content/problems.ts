@@ -1,11 +1,16 @@
 import type { Service, Tier } from '../types';
-export type Spot = 'school' | 'clinic' | 'road' | 'lake' | 'power' | 'busstand' | 'mill' | 'river' | 'market' | 'homes' | 'office' | 'bank' | 'dump';
-export const SPOT_NAME: Record<Spot, string> = { school: 'the school', clinic: 'the health centre', road: 'the main road', lake: 'the lake', power: 'the transformer', busstand: 'the bus stand', mill: 'the mill', river: 'the riverbank', market: 'the market', homes: 'the low colony', office: 'the government office', bank: 'the co-operative bank', dump: 'the dump yard' };
+export type Spot = 'school' | 'clinic' | 'road' | 'lake' | 'power' | 'busstand' | 'mill' | 'river' | 'market' | 'homes' | 'office' | 'bank' | 'dump' | 'lowtap';
+export const SPOT_NAME: Record<Spot, string> = { school: 'the school', clinic: 'the health centre', road: 'the main road', lake: 'the lake', power: 'the transformer', busstand: 'the bus stand', mill: 'the mill', river: 'the riverbank', market: 'the market', homes: 'the low colony', office: 'the government office', bank: 'the co-operative bank', dump: 'the dump yard', lowtap: 'the tap on Low Street' };
 export interface CauseDef { id: string; label: string; fix: string[]; voice: string; site: string; papers: string }
-export interface ProblemDef { id: string; title: string; svc: Service; spot: Spot; tiers: Tier[]; story: string; causes: CauseDef[] }
+export interface ProblemDef { id: string; title: string; svc: Service; spot: Spot; tiers: Tier[]; story: string; causes: CauseDef[]; quick?: boolean }
 const all: Tier[] = ['village', 'city', 'state', 'union'], loc: Tier[] = ['village', 'city'], lcs: Tier[] = ['village', 'city', 'state'], big: Tier[] = ['state', 'union'], bcs: Tier[] = ['city', 'state', 'union'];
 const c = (id: string, label: string, fix: string, voice: string, site: string, papers: string): CauseDef => ({ id, label, fix: fix.split(' '), voice, site, papers });
 export const PROBLEMS: ProblemDef[] = [
+  /* The first mission. It never appears by chance, and a good answer works the same day. */
+  { id: 'lowtap', title: 'The tap on Low Street has stopped', svc: 'water', spot: 'lowtap', tiers: [], quick: true, story: 'It stopped on Friday. Forty houses share it. A child is waiting with an empty pot, and school starts at nine.', causes: [
+    c('lock', 'Somebody locked the valve', 'tankers vigilance patrol upkeep', '"It only stops on days when the tanker is full."', 'The pipe is cool and full up to the valve. The wheel is shut, and there is a new lock on it.', 'The valve key is signed out to a tanker agent.'),
+    c('dry', 'The tank is empty', 'borewell tanks', '"Maybe the tank is dry."', 'The tank is full to the brim.', 'The pump ran every day this month.'),
+    c('burst', 'The pipe burst', 'houses', '"Maybe the pipe broke."', 'There is no wet patch anywhere on the road.', 'No repair has been reported.')] },
   { id: 'tap', title: 'The tap runs one hour in three days', svc: 'water', spot: 'lake', tiers: all, story: 'Women keep the queue with a line of pots. A schoolgirl holds her mother\'s place at 4 a.m.', causes: [
     c('dry', 'The ground is empty', 'tanks meters trees', '"My father found water at 40 feet. We are at 700 now and it smells of iron."', 'The lake bed is cracked and three new pumps stand inside it.', 'Water-table readings have dropped every year since the lake was built over.'),
     c('cartel', 'Tanker owners break the supply', 'tankers vigilance patrol', '"The valve only breaks on the days the tankers are full."', 'Fresh hacksaw marks on the valve. Tanker tyre tracks lead to the public line.', 'The same repair was billed eleven times, always by a tanker owner\'s cousin.'),

@@ -10,7 +10,7 @@ export interface Reading { ok: boolean; parts: Part[]; law: Law | null; funding:
 interface Word<T> { w: string; of: T; weak: boolean; sov: boolean; latin: boolean }
 interface Hit<T> { of: T; at: number; end: number; weak: boolean; sov: boolean; len: number }
 const LATIN = /^[\x00-\x7f]+$/;
-const words = <T extends { id: string }>(list: { of: T; w: string[]; sov?: boolean }[]): Word<T>[] => list.flatMap(({ of, w, sov }) => w.map(x => { const weak = x.startsWith('~'), v = (weak ? x.slice(1) : x).toLowerCase(); return { w: v, of, weak, sov: !!sov || !LATIN.test(v), latin: LATIN.test(v) }; }));
+const words = <T extends { id: string }>(list: { of: T; w: string[]; sov?: boolean }[]): Word<T>[] => list.flatMap(({ of, w, sov }) => w.map(x => { const weak = x.startsWith('~'), v = (weak ? x.slice(1) : x).toLowerCase().replace(/(?<=.{3})\u0bcd$/u, ''); /* Tamil endings replace the final dot: குழாய், குழாயை */ return { w: v, of, weak, sov: !!sov || !LATIN.test(v), latin: LATIN.test(v) }; }));
 const TOPIC_WORDS = words<Topic>(TOPICS.map(of => ({ of, w: of.words }))), WHO_WORDS = words<Who>(WHO.map(of => ({ of, w: of.words })));
 const ACT_WORDS = [...words<Act>(ACTS.map(of => ({ of, w: of.words }))), ...words<Act>(ACTS.map(of => ({ of, w: of.sov, sov: true })))];
 
@@ -58,6 +58,8 @@ const PURPOSE = / (?:to pay for|to fund|to build|and use (?:it|the money) for|so
 
 /** Trouble with a useful thing: "stop the power cuts" asks for repair, not for a ban on electricity. */
 const TROUBLE = /\b(leak\w*|overflow\w*|flowing|going into|entering|cuts?|shortages?|accidents?|deaths?|delays?|problems?|crowding|breakdowns?|wastage|queues?)\b|வெட்டு|தட்டுப்பாடு|कटौती|किल्लत|दुर्घटना/u;
+const EVERY = /\b(every|each|all) (house|home|household|houses|homes|households)\b|ஒவ்வொரு வீட்ட|எல்லா வீட்ட|हर घर|har ghar/u;
+const KEY = /\b(keys?|chaabi|chabi|saavi)\b|சாவி|चाबी/u, NOBODY = /\b(nobody|no one|never|illegal|rule that|not allowed)\b/, FIT = /\b(new|guard|watch|watchman|camera|protect|fence|box|strong|stronger|cover)\b|புதிய|नया/u;
 const BUYS = new Set(['tap', 'power', 'crop', 'ration', 'medicine', 'solar', 'gas', 'fuel', 'cattle', 'net']);
 /** The main thing comes before these words; what follows is where, when, for whom or why. */
 const HEAD = / (?:with|without|near|because|so that|so|in return for|during|when|if|instead of|to|for|from|at|in|on|across|until|by) /;
@@ -68,6 +70,8 @@ function readPart(raw: string, prev: Part | null): Part | null {
   let topics = find(text, TOPIC_WORDS); const away = topics.filter(t => !who.some(w => w.at <= t.at && w.end >= t.end && w.len > t.len)); if (away.length) topics = away; else if (who.length) topics = [];
   /* "Vaccinate the dogs": a word that is both the verb and a subject is only the subject when there is no other. */
   const real = topics.filter(t => !acts0.some(a => !a.weak && a.at <= t.at && a.end >= t.end)); if (real.length) topics = real;
+  /* "Give every house a tap" is about the tap. */
+  if (topics.length > 1 && EVERY.test(text)) { const rest = topics.filter(t => t.of.id !== 'house'); if (rest.length) topics = rest; }
   let head = text; const m = HEAD.exec(text); if (m && real.some(t => t.end <= m.index + 1 && (t.of.id === 'accounts' || !MODIFIER.has(t.of.id)))) head = text.slice(0, m.index + 1);
   if (head !== text) topics = topics.filter(t => t.end <= head.length);
   const free = acts0.filter(a => a.of.id === 'give' || !topics.some(t => t.at <= a.at && t.end >= a.end && t.len > a.len)), inHead = free.filter(a => a.end <= head.length), acts = inHead.some(a => !a.weak) ? inHead : free;
@@ -90,6 +94,11 @@ function readPart(raw: string, prev: Part | null): Part | null {
     if (has('tax') && ['ban', 'move', 'close', 'cut', 'limit', 'subsidy', 'waive', 'repair'].includes(act)) act = 'cuttax';
     if (has('wage') && STAFF.has(topic.id)) act = ['cut', 'limit', 'ban', 'close'].includes(act) ? 'cut' : 'raise';
     if (topic.id === 'sabha' && ['celebrate', 'build', 'hire', ''].includes(act)) act = 'ask';
+    /* Locks: opening one is a repair, handing out its key is sharing it, a new one is guarding it. */
+    if (has('valve') || topic.id === 'valve') { const bad = ['punish', 'fine', 'ban', 'inspect', 'publish', 'digital', 'limit', 'require', 'tax'].includes(act); if (topic.id === 'tanker' && bad) { /* the man, not the lock */ } else { topic = topicById('valve')!; if (/\b(police case|file a case|fir)\b/.test(text)) act = 'punish'; else if (!bad && KEY.test(text)) act = 'share'; else if (NOBODY.test(text)) act = 'ban'; else if (!bad && FIT.test(text)) act = 'guard'; else if (!bad) act = 'repair'; } }
+    if (['partner', 'sell'].includes(act) && /\b(price|prices|cheap|cheaply|fair|ration shops?|low cost)\b/.test(text)) act = 'subsidy';
+    if (topic.id === 'bank' && /\b(guarantee|guaranteed|insure|insured|protect|safe)\b/.test(text)) act = 'insure';
+    if (topic.id === 'dam' && /\b(gates?|release|slowly|shutters?)\b/.test(text)) act = 'limit';
     if (VOLUNTEER.test(text) && ['', 'build', 'hire', 'guard', 'repair', 'restore'].includes(act)) act = 'share';
   }
   if (act === 'ban' && free.filter(x => x.of.id === 'ban').length > 1) act = 'allow';

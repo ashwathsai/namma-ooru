@@ -1,3 +1,4 @@
+import { habitCost } from './study';
 import { GROUPS, GROUP_NAME, SERVICES, SERVICE_NAME, type ActResult, type ElectionResult, type Formation, type GameState, type GroupVote, type Office, type Service, type Tier } from './types';
 import { addCash, addGrp, addStat, avgService, childMark, clamp, money, news, note, partyInfo, polById, trustIn, unit, weightOf } from './core';
 import { chance, gauss, int, pick, range, shuffle } from './rng';
@@ -24,7 +25,6 @@ export const CAMPAIGN: CampaignAct[] = [
   { id: 'door', name: 'Walk door to door', text: 'Slow, free, and people remember your feet.', days: 3, cost: 0, gain: 2.4 },
   { id: 'rally', name: 'Hold a rally', text: 'Chairs, sound, and a crowd that came for the biryani.', days: 2, cost: .4, gain: 1.9 },
   { id: 'ads', name: 'Posters and videos', text: 'Your face on every wall, including one that asked you not to.', days: 1, cost: .7, gain: 1.6 },
-  { id: 'debate', name: 'Public debate', text: 'Your record against their questions. It can go badly.', days: 1, cost: 0, gain: 2.2 },
   { id: 'ally', name: 'Seat-sharing deal', text: 'Another party stands aside. You owe them afterwards.', days: 2, cost: 0, gain: 1.8 },
   { id: 'cash', name: 'Cash for votes', text: 'Envelopes at night. A crime, and the Election Commission has cameras.', days: 1, cost: .7, dark: true, gain: 4 },
 ];
@@ -35,8 +35,7 @@ export function campaignAct(s: GameState, how: string): ActResult {
   if (a.dark ? s.black < cost : s.funds < cost) return { ok: false, msg: a.dark ? `You need ${money(cost)} in unaccounted cash.` : `You need ${money(cost)} in the campaign fund.` };
   if (how === 'ally' && n >= 2) return { ok: false, msg: 'No other party is willing to stand aside.' };
   s.days -= a.days; if (a.dark) s.black -= cost; else s.funds -= cost; c.spent += cost; c.actions[how] = n + 1; let g = a.gain * Math.pow(.72, n), msg = '';
-  if (how === 'debate') { const rival = polById(s, c.rivals[0] ?? ''), edge = (s.integrity - 50) * .05 + (s.stats.solved * .7) + (trustIn(s, OFFICE_TIER[c.office]) - 50) * .05 - ((rival?.skill ?? 50) - 50) * .05 + gauss(s, 1.6); g = clamp(edge, -3, 3) * Math.pow(.72, n); msg = g > .5 ? `${rival?.name ?? 'Your rival'} quoted a number. You had the file with you.` : g < -.5 ? 'They asked about the promise you hoped nobody would mention.' : 'Both sides claim victory. The tea seller says neither.'; }
-  else if (how === 'ally') { const p = pick(s, s.parties.filter(x => x.id !== c.partyId && !c.allies.includes(x.id))); c.allies.push(p.id); addStat(s, 'influence', -5, `A seat-sharing deal with ${p.name}`); msg = `${p.name} will withdraw its candidate. They want to be thanked, in writing.`; }
+  if (how === 'ally') { const p = pick(s, s.parties.filter(x => x.id !== c.partyId && !c.allies.includes(x.id))); c.allies.push(p.id); addStat(s, 'influence', -5, `A seat-sharing deal with ${p.name}`); msg = `${p.name} will withdraw its candidate. They want to be thanked, in writing.`; }
   else if (how === 'cash') { c.cashForVotes++; newSecret(s, 'me', 'Cash for votes in the election', cost, 42); msg = 'By morning every house has an envelope. One house has a camera.'; }
   else if (how === 'door') { addGrp(s, OFFICE_TIER[c.office], 'elders', 1, 'You walked door to door'); msg = pick(s, ['An old man made you taste his water. You drank all of it.', 'Two hundred doors. Eleven dogs. One very long story about a bridge.', 'At the last house a woman said nobody had ever come this far.']); }
   else if (how === 'rally') msg = pick(s, ['The sound system failed. You spoke without it. That was the part they filmed.', 'Six thousand chairs, four thousand people, ten thousand in the press note.']); else msg = 'By evening the city is wearing your face.';
@@ -45,6 +44,7 @@ export function campaignAct(s: GameState, how: string): ActResult {
 
 /* ---------- Counting the votes ---------- */
 function promiseScore(s: GameState) { const k = s.promises.filter(p => s.turn - p.due < 20); return clamp(k.filter(p => p.status === 'kept').length * 1.3 - k.filter(p => p.status === 'broken').length * 1.8, -8, 6); }
+const add2 = (why: { label: string; pts: number }[], label: string, pts: number) => { why.push({ label, pts: -pts }); return pts; };
 export function forecast(s: GameState, office: Office, partyId: string): { why: { label: string; pts: number }[]; bonus: number; rival: number } {
   const c = s.campaign, tier = OFFICE_TIER[office], why: { label: string; pts: number }[] = [], add = (label: string, pts: number) => { if (Math.abs(pts) >= .3) why.push({ label, pts }); return pts; }; let bonus = 0;
   if (c) bonus += add('Campaign momentum', c.momentum);
@@ -57,7 +57,7 @@ export function forecast(s: GameState, office: Office, partyId: string): { why: 
   if (s.cases.some(x => x.kind === 'corruption' && x.status === 'open')) bonus += add('Open corruption case', -5); if (tier !== s.me.tier) bonus += add('Not yet known at this level', -3);
   if (office === 'cm' || office === 'pm') bonus += add('Projected as leader', 1.5);
   const rv = c?.rivals.map(id => polById(s, id)).filter(Boolean) ?? []; const main = rv[0]; let rival = 56.8 + Math.min(3.5, s.turn * .03) + (s.hard - 1) * 2.2 + ((main?.skill ?? 50) - 50) * .09 - (main?.ruined ? 6 : 0);
-  if (s.child?.rival && s.child.polId === main?.id) { const st = s.child.stance; const x = 3 + Math.max(0, -st) * .045 - Math.min(3, s.child.peace * 1.5); rival += x; }
+  { const hc = habitCost(s); if (hc > .3) rival += add2(why, 'Your habits, used against you', hc); } if (s.child?.rival && s.child.polId === main?.id) { const st = s.child.stance; const x = 3 + Math.max(0, -st) * .045 - Math.min(3, s.child.peace * 1.5); rival += x; }
   return { why, bonus, rival };
 }
 function countSeat(s: GameState, office: Office, partyId: string, noise: number): { you: number; field: ElectionResult['field']; groups: GroupVote[]; why: { label: string; pts: number }[]; won: boolean } {

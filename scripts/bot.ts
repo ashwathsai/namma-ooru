@@ -13,6 +13,8 @@ import { CHILD_EVENTS, ROLE_RANK } from '../src/sim/content/story';
 import { trust } from '../src/sim/core';
 import type { Action, BillClause, Funding, GameState } from '../src/sim/types';
 import { SERVICES } from '../src/sim/types';
+import { callById } from '../src/sim/content/calls';
+import { debateQuestions } from '../src/sim/study';
 
 export type Style = 'honest' | 'corrupt' | 'random' | 'idle';
 /** Plays one quarter. It uses only what a player can see. Its own dice are separate from the game's. */
@@ -24,6 +26,11 @@ export function playQuarter(s: GameState, style: Style, dice: () => number, log?
   if (s.crisis) { const o = crisisOptions(s); let i = Math.floor(dice() * o.length); if (style !== 'random') { const cash = s.budgets[s.me.tier].cash / s.budgets[s.me.tier].revenue; const fine = o.map((x, n) => ({ n, k: (x.cash < 0 ? (cash + x.cash < 0 ? -9 : x.cash * 60) : x.cash * 30) - x.risk * 6 - x.days * .4 + dice() * 3 })); i = fine.sort((a, b) => b.k - a.k)[0]!.n; } go({ t: 'crisis', option: i }); }
   if (s.childEvent) { const e = CHILD_EVENTS.find(x => x.id === s.childEvent)!; go({ t: 'child', option: style === 'random' ? Math.floor(dice() * 3) : style === 'corrupt' ? 1 : e.options.findIndex(o => o.stance >= 10) }); }
   if (s.offer) go({ t: 'offer', how: style === 'corrupt' ? 'accept' : style === 'honest' ? (s.days > 7 && dice() < .5 ? 'report' : 'refuse') : dice() < .4 ? 'accept' : 'refuse' });
+  for (const c of [...s.calls]) { const d = callById(c.def), i = style === 'random' ? Math.floor(dice() * d.a.length) : style === 'corrupt' ? d.a.map((o, n) => ({ n, k: o.fx?.integrity ?? 0 })).sort((a, b) => a.k - b.k)[0]!.n : d.a.map((o, n) => ({ n, k: (o.fx?.integrity ?? 0) + (o.family ?? 0) * .3 - (o.stress ?? 0) * .2 - (o.days ?? 0) * 2 })).sort((a, b) => b.k - a.k)[0]!.n; go({ t: 'call', id: c.id, option: i }); }
+  for (const r of [...s.rumours]) if (r.belief > 24) go({ t: 'rumour', id: r.id, how: style === 'random' ? (['facts', 'own', 'meet', 'trace', 'joke'] as const)[Math.floor(dice() * 5)]! : r.real ? 'own' : 'facts' });
+  if (style !== 'corrupt') { if (s.stress > 68) go({ t: 'rest', how: 'rest' }); if (s.family < 38) go({ t: 'rest', how: 'home' }); } if (style === 'random' && dice() < .1) go({ t: 'rest', how: 'late' });
+  if (s.campaign && s.campaign.office !== 'president' && !s.campaign.debate) go({ t: 'debate', picks: debateQuestions(s).map(q => style === 'random' ? Math.floor(dice() * q.replies.length) : q.replies.map((x, n) => ({ n, v: x.score })).sort((a, b) => b.v - a.v)[Math.floor(dice() * 1.6)]!.n) });
+  { const b = s.bills.filter(x => x.status === 'passed' && x.walked === undefined).at(-1); if (b && s.days > 6 && dice() < .3) go({ t: 'walk', billId: b.id }); }
   if (s.ministerOffer) go({ t: 'minister', yes: true });
   if (s.me.role === 'president' && style === 'random') { for (const f of [...s.files]) { const o = dice() < .5; for (const how of o ? ['return', 'question'] as const : ['assent', 'agree'] as const) if (go({ t: 'file', id: f.id, how }).ok) break; } } else if (s.me.role === 'president') { for (const f of [...s.files]) { const c = ['scholars', 'counsel', 'ask'].find(h => go({ t: 'filecheck', id: f.id, how: h }).ok && f.checked.some(x => !x.includes('|none|'))); void c; const known = f.checked.find(x => !x.includes('|none|')); if (!known && !f.sentBack && s.turn - f.turn < 2) continue; const flawed = known?.includes('|flaw|') && !f.sentBack; for (const how of flawed ? ['return', 'question'] as const : ['assent', 'agree'] as const) if (go({ t: 'file', id: f.id, how }).ok) break; } }
   if (!s.campaign) { const want = [...OFFICES].filter(o => o !== 'president' || ROLE_RANK.indexOf(s.me.peak) >= 8).map(o => officeCheck(s, o)).filter(c => c.ok && (ROLE_RANK.indexOf(c.office) >= ROLE_RANK.indexOf(s.me.role === 'opposition' ? 'ward' : s.me.role))); const best = want.sort((a, b) => ROLE_RANK.indexOf(b.office) - ROLE_RANK.indexOf(a.office)).find(c => c.office === s.me.role || trust(s) > 51 || s.me.role === 'opposition'); if (best) { if (!go({ t: 'contest', office: best.office }).ok) go({ t: 'contest', office: best.office, partyId: 'ind' }); } }

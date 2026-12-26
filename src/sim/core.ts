@@ -3,6 +3,7 @@ import { chance, gauss, pick } from './rng';
 import { PAPERS, PARTIES, INDEPENDENT } from './content/story';
 import { stateById } from './content/states';
 import { POOLS } from './content/names';
+import { causeOf } from './cause';
 
 export const clamp = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v));
 export const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -34,7 +35,8 @@ export const avgService = (a: Area) => SERVICES.reduce((t, k) => t + a.services[
 /* ---------- The ledger: nothing changes without a reason ---------- */
 export function note(s: GameState, what: string, delta: number, why: string, unitText?: string): void {
   if (Math.abs(delta) < .05) return;
-  s.log.push({ turn: s.turn, what, delta: r1(delta), why, unit: unitText });
+  const c = causeOf(s, s.cur); if (c) c.d[what] = r1((c.d[what] ?? 0) + delta);
+  s.log.push({ turn: s.turn, what, delta: r1(delta), why, unit: unitText, c: s.cur || undefined });
   if (s.log.length > 420) s.log.splice(0, s.log.length - 420);
 }
 export function addSvc(s: GameState, tier: Tier, k: Service, d: number, why: string, lasting = .5): number {
@@ -73,7 +75,7 @@ export function remember(s: GameState, citizenId: string, text: string, delta: n
 }
 export function childMark(s: GameState, text: string, delta: number): void {
   const k = s.child; if (!k || Math.abs(delta) < 1) return;
-  k.stance = clamp(k.stance + delta, -100, 100); k.log.push({ turn: s.turn, text, delta: r1(delta) });
+  k.stance = clamp(k.stance + delta, -100, 100); k.log.push({ turn: s.turn, text, delta: r1(delta), c: s.cur || undefined });
   if (k.log.length > 16) k.log.splice(2, 1);
 }
 
@@ -96,7 +98,7 @@ export const ECON_NAME = { growth: 'Growth', inflation: 'Inflation', repo: 'Repo
 
 export function news(s: GameState, head: string, body: string, tone = 0): void {
   const paper = tone < -.2 ? pick(s, [0, 2]) : tone > .2 ? pick(s, [0, 1]) : pick(s, [0, 1, 2]);
-  s.news.push({ turn: s.turn, paper: Math.min(paper, PAPERS.length - 1), head, body, tone });
+  s.news.push({ turn: s.turn, paper: Math.min(paper, PAPERS.length - 1), head, body, tone, c: s.cur || undefined });
   if (s.news.length > 90) s.news.splice(0, s.news.length - 90);
 }
 
