@@ -38,7 +38,7 @@ const SCENE: Record<string, string[]> = { flood: ['disaster', 'drain', 'river', 
 export interface OwnPlan { ok: boolean; msg: string; name: string; fit: number; days: number; cash: number; risk: number; ways: string[]; level: string; id: string }
 /** Reads the player's own plan for a crisis. How well it fits is worked out from what the crisis hurt, not from a list of right answers. */
 export function readPlan(s: GameState, text: string): OwnPlan {
-  const c = s.crisis!, d = crisisById(c.def), a = advise(text, s.me.tier), no = (msg: string): OwnPlan => ({ ok: false, msg, name: '', fit: 0, days: 0, cash: 0, risk: 0, ways: a.ways, level: a.level, id: '' }); if (!a.ok) return no(a.line); if (a.level === 'stop') return no(`${a.line} (${a.law?.law ?? ''})`);
+  const c = s.crisis!, d = crisisById(c.def), a = advise(text, s.me.tier, s.me.stateId), no = (msg: string): OwnPlan => ({ ok: false, msg, name: '', fit: 0, days: 0, cash: 0, risk: 0, ways: a.ways, level: a.level, id: '' }); if (!a.ok) return no(a.line); if (a.level === 'stop') return no(`${a.line} (${a.law?.law ?? ''})`);
   const hurt = Object.entries(d.hit.svc ?? {}).filter(([, v]) => v! < 0).map(([k]) => k), words = ` ${d.title} ${d.text} ${d.options.map(o => o.label + ' ' + o.text).join(' ')}`.toLowerCase().replace(/[^a-z ]/g, ' ') + ' ';
   const rate = (id: string) => {
     const def = ideaClause(id)!, t = topicById(def.idea.topic)!, act = def.idea.act, near = Math.max(0, ...hurt.map(k => { const v = (t.svc as Record<string, number>)[k] ?? 0; return v >= .6 ? .55 : v > 0 ? .28 : 0; }), SCENE[d.scene ?? '']?.includes(t.id) ? .8 : 0, t.words.some(w => w.length > 3 && /^[a-z ]+$/.test(w) && words.includes(` ${w} `)) ? .85 : 0);

@@ -34,8 +34,17 @@ export const STATES: StateDef[] = [
   S('UP', 'Uttar Pradesh', 'Lucknow', 403, 80, 31, 19.98, 'hindi', 'plain', 2, 2, 0),
   S('UK', 'Uttarakhand', 'Dehradun', 70, 5, 3, 1.01, 'hindi', 'hill', 3, 1, 0),
   S('WB', 'West Bengal', 'Kolkata', 294, 42, 16, 9.13, 'bengali', 'delta', 3, 1, 3),
+  /* Union territories. Three have an elected Assembly. The other five have 0 Assembly seats. */
+  S('AN', 'Andaman and Nicobar Islands', 'Port Blair', 0, 1, 0, 0.04, 'bengali', 'coast', 2, 0, 2),
+  S('CH', 'Chandigarh', 'Chandigarh', 0, 1, 0, 0.11, 'punjabi', 'plain', 1, 1, 0),
+  S('DN', 'Dadra and Nagar Haveli and Daman and Diu', 'Daman', 0, 2, 0, 0.06, 'gujarati', 'coast', 2, 1, 2),
+  S('DL', 'Delhi', 'New Delhi', 70, 7, 3, 1.68, 'hindi', 'plain', 2, 1, 0),
+  S('JK', 'Jammu and Kashmir', 'Srinagar', 90, 5, 4, 1.23, 'hindi', 'hill', 3, 0, 0),
+  S('LA', 'Ladakh', 'Leh', 0, 1, 0, 0.03, 'nepali', 'hill', 2, 1, 0),
+  S('LD', 'Lakshadweep', 'Kavaratti', 0, 1, 0, 0.006, 'malayalam', 'coast', 1, 0, 2),
+  S('PY', 'Puducherry', 'Puducherry', 30, 1, 1, 0.12, 'tamil', 'coast', 2, 1, 3),
 ];
-export const UT_LOK_SABHA = 19;
+export const isUT = (id: string): boolean => ['AN', 'CH', 'DN', 'DL', 'JK', 'LA', 'LD', 'PY'].includes(id);
 export const LOK_SABHA_SEATS = 543;
 export const RAJYA_SABHA_SEATS = 245;
 export const stateById = (id: string): StateDef => STATES.find(s => s.id === id) ?? STATES[22]!;

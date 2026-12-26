@@ -5,6 +5,7 @@ import { challengeDef } from './init';
 import { debtRatio } from './economy';
 import { SERVICES } from './types';
 import { childAge } from './people';
+import { roleName } from './content/local';
 
 /** The number a goal looks at. */
 export function goalValue(s: GameState, test: string): number {
@@ -28,7 +29,7 @@ export function legacyScores(s: GameState): Legacy['scores'] {
   ];
 }
 export function makeLegacy(s: GameState): Legacy {
-  const scores = legacyScores(s), total = Math.round(scores.reduce((t, x) => t + x.value, 0) / scores.length * 10), v = Object.fromEntries(scores.map(x => [x.label, x.value])) as Record<string, number>, k = s.child, peak = ROLES[s.me.peak].name;
+  const scores = legacyScores(s), total = Math.round(scores.reduce((t, x) => t + x.value, 0) / scores.length * 10), v = Object.fromEntries(scores.map(x => [x.label, x.value])) as Record<string, number>, k = s.child, peak = roleName(s, s.me.peak);
   const convicted = s.cases.some(c => c.kind === 'corruption' && c.status === 'lost');
   const [title, text] = convicted ? ['The Convict\'s Portrait', 'Your photograph was taken down from the office wall. The pale rectangle it left is still there, and people point to it.'] : v.Lives! >= 78 && v.Honesty! >= 66 ? ['The One They Name Children After', 'Three streets, a school bus and at least eleven babies carry your name. You asked them to stop after the bus.'] : v['Money left behind']! >= 72 && v.Lives! >= 48 ? ['The Keeper of Accounts', 'Nobody sings about you. The salaries arrive on the first of every month, and nobody remembers when they did not.'] : v.Lives! >= 60 && v.Honesty! < 45 ? ['The Thief Who Built Roads', '"They ate," people say, driving smoothly. "But they also worked."'] : v.Honesty! >= 68 && v.Lives! < 48 ? ['The Honest Ghost', 'Everyone agrees you were clean. They have more trouble remembering what changed.'] : v.Constitution! >= 66 ? ['The Quiet Hinge', 'The door did not come off. Few people know that you were holding it.'] : v.Lives! < 38 ? ['The Name on the Foundation Stone', 'There are forty-one foundation stones. Goats sit on most of them.'] : ['A Chapter, Not a Statue', 'Some things are better. Some are not. Someone else is already sitting in your chair, adjusting the height.'];
   const ep: string[] = []; const folk = [...s.citizens].filter(c => !c.child && c.memories.length).sort((a, b) => Math.abs(b.feel) - Math.abs(a.feel)).slice(0, 3); for (const c of folk) { const m = [...c.memories].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0]!; ep.push(`${c.name}, ${c.job.toLowerCase()}: "${m.text.replace(/\.$/, '')}." ${c.feel > 20 ? 'They still keep a chair for you.' : c.feel < -20 ? 'They changed the channel when your face came on.' : 'They shrug, not unkindly.'}`); }

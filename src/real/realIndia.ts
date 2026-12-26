@@ -14,6 +14,17 @@ export const SOURCES: Source[] = [
   { id: 'a107', label: 'Wikipedia, "One Hundred and Seventh Amendment of the Constitution of India"', url: 'https://en.wikipedia.org/w/index.php?oldid=1393237564', revision: '1393237564' },
   { id: 'a107g', label: 'Gazette of India, 107th Amendment Act, 12 December 2026 (linked from the page above; not opened by us)', url: 'https://egazette.gov.in/WriteReadData/2026/278682.pdf' },
   { id: 'rbi', label: 'Drishti IAS, "RBI Monetary Policy Review December 2026", 5 December 2026', url: 'https://www.drishtiias.com/daily-updates/daily-news-analysis/rbi-monetary-policy-review-december-2026' },
+  { id: 'lgd', label: 'Local Government Directory, Ministry of Panchayati Raj, files of 8 December 2026', url: 'https://lgdirectory.gov.in/' },
+  { id: 'a243m', label: 'Constitution of India, Article 243M', url: 'https://www.constitutionofindia.net/articles/article-243m-part-not-to-apply-to-certain-areas' },
+  { id: 'a239aa', label: 'Drishti Judiciary, "Article 239AA of the Indian Constitution"', url: 'https://www.drishtijudiciary.com/ttp-constitution-of-india/article-239aa-of-indian-constitution' },
+  { id: 'jk', label: 'Jammu and Kashmir Reorganisation Act, 2019, section 32', url: 'https://www.advocatekhoj.com/library/bareacts/jammukashmir/32.php' },
+  { id: 'mcd', label: 'PRS, Delhi Municipal Corporation (Amendment) Bill, 2022', url: 'https://prsindia.org/billtrack/the-delhi-municipal-corporation-amendment-bill-2022' },
+  { id: 'demolish', label: 'Oxford Human Rights Hub, on the Supreme Court judgment of 13 November 2024', url: 'https://ohrh.law.ox.ac.uk/when-bulldozer-justice-breeds-injustice-indian-supreme-court-curtails-arbitrary-demolitions/' },
+  { id: 'dogs', label: 'Supreme Court Observer, on the stray dogs matter', url: 'https://www.scobserver.in/journal/what-did-the-supreme-court-hold-on-the-stray-dogs-matter/' },
+  { id: 'gaming', label: 'Supreme Court Observer, challenge to the Online Gaming Act, 2025', url: 'https://www.scobserver.in/cases/challenge-to-the-promotion-and-regulation-of-online-gaming-act-2025/' },
+  { id: 'gramg', label: 'Business Standard, "VB-G RAM G, replacing MGNREGA, to come into force across India from July 1"', url: 'https://www.business-standard.com/india-news/vb-g-ram-g-replacing-mgnrega-to-come-into-force-across-india-from-july-1-126051100540_1.html' },
+  { id: 'women', label: 'LiveLaw, on the women\'s reservation law coming into force on 16 April 2026', url: 'https://www.livelaw.in/top-stories/centre-brings-2023-womens-reservation-law-into-force-from-april-16-while-parliament-debates-new-amendments-530608' },
+  { id: 'haryana', label: 'Supreme Court Observer, private sector reservations for local candidates in Haryana', url: 'https://www.scobserver.in/cases/private-sector-reservations-for-local-candidates-in-haryana/' },
 ];
 
 /** [office, holder, in office since] */
@@ -78,6 +89,17 @@ export const NATIONAL_PARTIES = ['Aam Aadmi Party', 'Bahujan Samaj Party', 'Bhar
 export const NOTES: { title: string; text: string; src: string }[] = [
   { title: 'More seats are coming, but not yet', src: 'a107', text: 'The Constitution (107th Amendment) Act came into force on 12 December 2026. It provides for a uniform 50% rise in Lok Sabha and Assembly seats and for one-third of seats to be reserved for women, after delimitation. The sitting Lok Sabha still has 543 seats, so this game uses today\'s seat numbers.' },
   { title: 'Interest rates', src: 'rbi', text: 'In its December 2026 review the RBI raised the repo rate from 5.50% to 6.00%. It projected 2026-27 growth at 7.5% and consumer inflation at 5.3%. The game starts near these values and then invents its own future.' },
+  { title: 'Real place names', src: 'lgd', text: 'Districts, village panchayats, towns, ward counts and seats come from the official directory. Spellings are the directory\'s own. It leaves out 7 of the 90 Assembly seats of Jammu and Kashmir and 1 of the 32 in Sikkim. Ward names are not used, because some are people\'s names. The game draws no borders.' },
+  { title: 'Villages without panchayats', src: 'a243m', text: 'The panchayat part of the Constitution does not apply to Nagaland, Meghalaya and Mizoram. Villages there have councils or headmen under state law and custom. The titles for Meghalaya and Sikkim, and for the heads of small towns, were not checked against a source.' },
+  { title: 'What Delhi cannot decide', src: 'a239aa', text: 'The Delhi Assembly may not make laws on public order, police and land. In the game an MLA or Chief Minister of Delhi is told so.' },
+  { title: 'What Jammu and Kashmir cannot decide', src: 'jk', text: 'Its Assembly may not make laws on public order and police while it is a union territory.' },
+  { title: 'One corporation for Delhi', src: 'mcd', text: 'Three corporations were joined into one in 2022, with 250 wards. The official directory still lists the old three, so the game uses one.' },
+  { title: 'Law note: demolition', src: 'demolish', text: 'On 13 November 2024 the Supreme Court said no building may be pulled down as a punishment, and asked for 15 days\' written notice, a hearing and a reasoned order.' },
+  { title: 'Law note: stray dogs', src: 'dogs', text: 'The Supreme Court decided the stray dogs matter on 19 May 2026. Killing strays is unlawful. They must be sterilised and vaccinated, and only rabid or dangerous dogs may be put to sleep, under set rules.' },
+  { title: 'Law note: online money games', src: 'gaming', text: 'The Online Gaming Act, 2025 is in force. Challenges to it are before the Supreme Court.' },
+  { title: 'Law note: rural work guarantee', src: 'gramg', text: 'From 1 July 2026 a new law replaced MGNREGA. It guarantees 125 days of work a year.' },
+  { title: 'Law note: seats for women', src: 'women', text: 'The 2023 law that reserves one-third of Lok Sabha and Assembly seats for women was brought into force on 16 April 2026. The seats themselves change only after delimitation.' },
+  { title: 'Law note: jobs for locals only', src: 'haryana', text: 'In November 2023 the Punjab and Haryana High Court struck down a Haryana law that kept 75% of many private jobs for locals. The state appealed to the Supreme Court. We did not find a final decision.' },
 ];
 
 export const INSTITUTIONS: [string, string][] = [

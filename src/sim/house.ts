@@ -4,11 +4,13 @@ import { chance, gauss, int, pick, range, rnd } from './rng';
 import { ROLES } from './content/story';
 import { stateById, LOK_SABHA_SEATS, RAJYA_SABHA_SEATS } from './content/states';
 import { CLAUSES, clauseById } from './content/clauses';
+import { houseName } from './content/local';
 
-export const HOUSE_NAME: Record<HouseId, string> = { panchayat: 'Village Panchayat', council: 'City Council', assembly: 'Legislative Assembly', loksabha: 'Lok Sabha', rajyasabha: 'Rajya Sabha' };
 export const HOUSE_TIER: Record<HouseId, Tier> = { panchayat: 'village', council: 'city', assembly: 'state', loksabha: 'union', rajyasabha: 'union' };
 export const COUNCIL_SEATS = 60;
-export const houseSeats = (s: GameState, id: HouseId): number => id === 'panchayat' ? 9 : id === 'council' ? COUNCIL_SEATS : id === 'assembly' ? stateById(s.me.stateId).mla : id === 'loksabha' ? LOK_SABHA_SEATS : RAJYA_SABHA_SEATS;
+/** A real place brings its real number of wards. Very small and very large bodies are held to a size the hall can play. */
+const seatsFor = (n: number | undefined, lo: number, hi: number, none: number) => n && n > 1 ? Math.min(hi, Math.max(lo, n)) : none;
+export const houseSeats = (s: GameState, id: HouseId): number => id === 'panchayat' ? seatsFor(s.place?.vWards, 5, 25, 9) : id === 'council' ? seatsFor(s.place?.tWards, 9, 250, COUNCIL_SEATS) : id === 'assembly' ? stateById(s.me.stateId).mla : id === 'loksabha' ? LOK_SABHA_SEATS : RAJYA_SABHA_SEATS;
 
 /** First-past-the-post turns a small lead in votes into a big lead in seats. */
 export function seatsFromVotes(s: GameState, total: number, votes: Record<string, number>, power = 1.75): Record<string, number> {
@@ -45,11 +47,11 @@ export function makeHouse(s: GameState, id: HouseId, seats: Record<string, numbe
   let first = true;
   for (const pid of Object.keys(seats)) {
     let n = seats[pid]!; if (pid === s.me.partyId && playerSeat && first && n > 0) { n--; first = false; }
-    while (n > 0) { let k = id === 'panchayat' ? 1 : Math.min(n, Math.max(2, Math.round(size * range(s, .65, 1.4)))); if (n - k < 2 && id !== 'panchayat') k = n; blocs.push(makeBloc(s, pid, k, tier, tier === 'union')); n -= k; }
+    while (n > 0) { let k = id === 'panchayat' ? total > 11 ? Math.min(n, Math.max(1, Math.round(total / 9 * range(s, .6, 1.4)))) : 1 : Math.min(n, Math.max(2, Math.round(size * range(s, .65, 1.4)))); if (n - k < 2 && id !== 'panchayat') k = n; blocs.push(makeBloc(s, pid, k, tier, tier === 'union')); n -= k; }
   }
   if (playerSeat && first && blocs.length) { const b = blocs.sort((x, y) => y.seats - x.seats)[0]!; b.seats--; if (b.seats <= 0) blocs.shift(); }
   blocs.sort((a, b) => Number(gov.includes(b.partyId)) - Number(gov.includes(a.partyId)) || b.seats - a.seats);
-  return { id, name: HOUSE_NAME[id], seats: total, blocs, gov, playerSeat };
+  return { id, name: houseName(s, id), seats: total, blocs, gov, playerSeat };
 }
 export function freshHouses(s: GameState, seats?: Record<string, number>, gov?: string[]): void {
   const hid = s.me.role === 'opposition' ? (s.me.seat ? ({ village: 'panchayat', city: 'council', state: 'assembly', union: 'loksabha' } as const)[s.me.tier] : null) : s.me.role === 'minister' ? (s.me.tier === 'union' ? 'loksabha' : 'assembly') : ROLES[s.me.role].house;

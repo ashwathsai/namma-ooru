@@ -5,7 +5,7 @@ import { CLAUSES } from '../../src/sim/content/clauses';
 import { PROBLEMS } from '../../src/sim/content/problems';
 import { CRISES } from '../../src/sim/content/crises';
 import { CHALLENGES, CHILD_EVENTS, COMPANIES, FILES, OFFERS, PARTIES, ROLES, BIDDERS, PAPERS } from '../../src/sim/content/story';
-import { STATES, UT_LOK_SABHA } from '../../src/sim/content/states';
+import { STATES, isUT } from '../../src/sim/content/states';
 import { POOLS } from '../../src/sim/content/names';
 import { LOK_SABHA, NATIONAL_PARTIES, STATES_REAL, UNION, SOURCES, CHECKED_ON, NOTES } from '../../src/real/realIndia';
 import type { Fx } from '../../src/sim/types';
@@ -30,7 +30,7 @@ describe('separation of real and invented', () => {
     expect(CHECKED_ON).toMatch(/2026/); expect(LOK_SABHA.reduce((t, x) => t + x[1], 0)).toBe(543); expect(STATES_REAL.length).toBe(31);
     for (const n of NOTES) expect(SOURCES.some(s => s.id === n.src)).toBe(true); for (const s of SOURCES) expect(s.url).toMatch(/^https:\/\//);
   });
-  it('state seat numbers add up to the Lok Sabha', () => { expect(STATES.length).toBe(28); expect(STATES.reduce((t, s) => t + s.mp, 0) + UT_LOK_SABHA).toBe(543); expect(STATES.reduce((t, s) => t + s.rs, 0) + 8 + 12).toBe(245); });
+  it('state seat numbers add up to the Lok Sabha', () => { expect(STATES.length).toBe(36); expect(STATES.filter(s => isUT(s.id)).length).toBe(8); expect(STATES.reduce((t, s) => t + s.mp, 0)).toBe(543); expect(STATES.reduce((t, s) => t + s.rs, 0) + 12).toBe(245); });
 });
 describe('no easy choices', () => {
   it('every crisis option costs something, now or later', () => { for (const c of CRISES) for (const o of c.options) expect(hurts(o.fx) || hurts(o.later?.fx) || hurts(o.risk?.fx), `${c.id}: ${o.label}`).toBe(true); });

@@ -3,6 +3,7 @@ import { addStat, ageAt, avgService, clamp, news, trustIn } from './core';
 import { GROUPS } from './types';
 import { ROLES, OFFICE_TIER, ROLE_RANK } from './content/story';
 import { freshHouses } from './house';
+import { noSuchOffice, roleName } from './content/local';
 
 /* Local polls: quarter 20n. Assembly: 20n+8. Lok Sabha: 20n+14. President: 20n+4. */
 export const POLL_AT: Record<Tier | 'president', number> = { village: 0, city: 0, state: 8, union: 14, president: 4 };
@@ -14,7 +15,7 @@ const has = (s: GameState, ...r: RoleId[]) => s.me.offices.some(o => r.includes(
 export interface OfficeCheck { office: Office; ok: boolean; why: string; due: number; by: boolean }
 export function officeCheck(s: GameState, o: Office): OfficeCheck {
   const by = s.byElection === o, due = by ? s.turn + 1 : nextPoll(s.turn, pollKey(o)), left = due - s.turn, age = ageAt(s) + left / 4, bad = (why: string): OfficeCheck => ({ office: o, ok: false, why, due, by });
-  if (s.campaign) return bad('You are already in a race'); if (s.challenge) return bad('A ranked run is about the office you hold now'); if (s.me.banned > s.turn) return bad(`Barred by a court for ${s.me.banned - s.turn} more quarters`);
+  const none = noSuchOffice(s.me.stateId, o); if (none) return bad(none); if (s.campaign) return bad('You are already in a race'); if (s.challenge) return bad('A ranked run is about the office you hold now'); if (s.me.banned > s.turn) return bad(`Barred by a court for ${s.me.banned - s.turn} more quarters`);
   if (age < ROLES[o].minAge) return bad(`Minimum age ${ROLES[o].minAge}. You are ${ageAt(s)}`);
   if (left > 3) return bad(`Nominations open ${left - 3} quarter${left - 3 === 1 ? '' : 's'} from now`);
   if (o === 'cm' && !(s.standing >= 55 || has(s, 'mayor', 'minister', 'cm', 'pm'))) return bad('Your party will not project you yet: party standing 55, or experience as mayor or minister');
@@ -41,7 +42,7 @@ export function setRole(s: GameState, role: RoleId, tier: Tier, seat: boolean, p
 }
 /** Falling out of office is never the end: you move to the opposition and can fight a by-election. */
 export function loseOffice(s: GameState, why: string, seat = false): void {
-  if (s.me.role === 'opposition' && !seat) return; const was = ROLES[s.me.role].name; setRole(s, 'opposition', s.me.tier, seat); s.campaign = null; s.formation = null; s.phase = 'play';
+  if (s.me.role === 'opposition' && !seat) return; const was = roleName(s); setRole(s, 'opposition', s.me.tier, seat); s.campaign = null; s.formation = null; s.phase = 'play';
   addStat(s, 'standing', -4, why); news(s, `${was} is out of office`, why + '.', -.6);
 }
 export const officeHolder = (s: GameState) => s.me.role !== 'opposition';

@@ -5,7 +5,7 @@ import { clauseById } from '../sim/content/clauses';
 import type { Bill } from '../sim/types';
 import { clauseView, ideaBox, officer } from './lawdesk';
 import { mapView } from './butterfly';
-import { careerForm } from './panels2';
+import { beginAs, careerForm } from './panels2';
 import { esc, go, quarters, signed } from './html';
 import type { App } from './app';
 import type { Shot } from '../world/world';
@@ -33,5 +33,5 @@ export function firstDone(a: App): string {
   ${soon.length ? `<h3>What it will do later</h3><ul class="list">${soon.map(d => `<li>In ${quarters(Math.max(1, d.due - s.turn))}: ${esc(d.why.charAt(0).toLowerCase() + d.why.slice(1))}.</li>`).join('')}</ul>` : ''}
   <p class="sm mut">${b.clauses.map(c => clauseById(c.id).name).join(', ')}. ${money(b.capital * s.budgets.village.revenue)} from the public account. Every law you make is traced like this, on the butterfly map.</p><div class="bs">${go('Who are you, and where?', 'show:settle', 'g')}${k ? go('Open the butterfly map', `web:${k}`) : ''}</div>`;
 }
-export const settleCard = (a: App): string => `<p class="say">The street wants to know your name.</p><p class="mut">This law, this child and this morning go with you.</p>${careerForm(a)}<div class="bs">${go('Begin as a Ward Member', 'settle', 'g')}</div>`;
+export const settleCard = (a: App): string => `<p class="say">The street wants to know your name.</p><p class="mut">This law, this child and this morning go with you.</p>${careerForm(a)}<div class="bs">${go(beginAs(a), 'settle', 'g')}</div>`;
 export { mapView };

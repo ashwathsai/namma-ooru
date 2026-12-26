@@ -3,11 +3,10 @@ import { GROUPS, GROUP_NAME, SERVICES, SERVICE_NAME, type ActResult, type Electi
 import { addCash, addGrp, addStat, avgService, childMark, clamp, money, news, note, partyInfo, polById, trustIn, unit, weightOf } from './core';
 import { chance, gauss, int, pick, range, shuffle } from './rng';
 import { OFFICE_TIER, ROLES } from './content/story';
-import { coalitionFor, COUNCIL_SEATS, govSeats, houseSeats, inGov, majority, partyVotes, seatsFromVotes } from './house';
+import { coalitionFor, govSeats, houseSeats, inGov, majority, partyVotes, seatsFromVotes } from './house';
 import { childStands } from './people';
 import { memberOffice, officeCheck, setRole, loseOffice, nextPoll, pollKey } from './career';
 import { newSecret } from './shadow';
-import { stateById } from './content/states';
 
 /* ---------- Entering a race ---------- */
 /** The two strongest opponents, one from each party. The child you once met takes the place of that party's leader. */
@@ -22,8 +21,8 @@ export function contest(s: GameState, office: Office, partyId?: string): ActResu
   if (pid !== 'ind' && office !== 'president' && s.standing < (tier === 'village' ? 0 : tier === 'city' ? 22 : 30)) return { ok: false, msg: `Your party refuses you the ticket. Party standing is ${Math.round(s.standing)}. You can stand as an independent.` };
   s.days--; const others = opponents(s, office, shuffle(s, s.parties.filter(p => p.id !== pid)));
   s.campaign = { office, due: c.due, partyId: pid, momentum: 0, actions: {}, cashForVotes: 0, allies: [], rivals: others, by: c.by, spent: 0 }; s.byElection = null;
-  news(s, `${s.me.name} enters the race for ${ROLES[office].name}`, c.by ? 'A by-election, one quarter from now.' : `Voting is ${c.due - s.turn} quarter${c.due - s.turn === 1 ? '' : 's'} away.`, .1);
-  return { ok: true, msg: `Papers filed for ${ROLES[office].name}. ${s.me.role === 'opposition' ? '' : 'If you lose this, you lose your place in office too.'}` };
+  news(s, `${s.me.name} enters the race for ${roleName(s, office)}`, c.by ? 'A by-election, one quarter from now.' : `Voting is ${c.due - s.turn} quarter${c.due - s.turn === 1 ? '' : 's'} away.`, .1);
+  return { ok: true, msg: `Papers filed for ${roleName(s, office)}. ${s.me.role === 'opposition' ? '' : 'If you lose this, you lose your place in office too.'}` };
 }
 export interface CampaignAct { id: string; name: string; text: string; days: number; cost: number; dark?: boolean; gain: number }
 export const CAMPAIGN: CampaignAct[] = [
@@ -78,6 +77,7 @@ function countSeat(s: GameState, office: Office, partyId: string, noise: number)
   return { you, field, groups, why: why.sort((x, y) => Math.abs(y.pts) - Math.abs(x.pts)), won: you > r1 && you > r2 };
 }
 import { LIKES } from './core';
+import { roleName } from './content/local';
 const likes = (g: typeof GROUPS[number], k: Service) => LIKES[g][k] ?? 0;
 
 function swingParties(s: GameState, tier: Tier): void {
@@ -92,7 +92,7 @@ export function runElection(s: GameState): ElectionResult {
   s.campaign = null; s.lastElection = R; if (r.won) s.stats.votesWon++;
   if (c.cashForVotes && chance(s, .1 * c.cashForVotes)) { R.won = false; R.text = 'You had more votes. The Election Commission cancelled the poll after a video of envelopes, and the re-poll went against you.'; addStat(s, 'integrity', -10, 'Your poll was cancelled over cash for votes'); }
   s.me.partyId = c.partyId; if (s.child?.rival && c.rivals[0] === s.child.polId) childMark(s, R.won ? 'I lost to you. You shook my hand first.' : 'I beat you. I thought I would feel happier.', R.won ? 1 : 5);
-  const total = c.office === 'thalaivar' || c.office === 'ward' ? 9 : c.office === 'councillor' || c.office === 'mayor' ? COUNCIL_SEATS : c.office === 'mla' || c.office === 'cm' ? stateById(s.me.stateId).mla : 543;
+  const total = houseSeats(s, ({ village: 'panchayat', city: 'council', state: 'assembly', union: 'loksabha' } as const)[tier]);
   if (!c.by) { const v = partyVotes(s); if (v[c.partyId] !== undefined) v[c.partyId]! *= 1 + (r.you - .36) * (c.office === 'cm' || c.office === 'pm' || c.office === 'mayor' ? 1.15 : .35); for (const a of c.allies) if (v[c.partyId] !== undefined) v[c.partyId]! += (v[a] ?? 0) * .1; R.seats = seatsFromVotes(s, total, v, tier === 'village' ? 1 : 1.75); if (R.won && c.partyId !== 'ind' && (R.seats[c.partyId] ?? 0) < 1) R.seats[c.partyId] = 1; R.total = total; }
   news(s, R.won ? `${s.me.name} wins` : `${s.me.name} loses`, R.text, R.won ? .6 : -.4);
   const lead = c.office === 'mayor' || c.office === 'cm' || c.office === 'pm';
@@ -128,7 +128,7 @@ export function partner(s: GameState, id: string, how: 'accept' | 'counter'): Ac
 }
 export function claimOffice(s: GameState): ActResult {
   const f = s.formation; if (!f) return { ok: false, msg: 'There is no government to form.' }; const have = formationSeats(s), tier = OFFICE_TIER[f.office], total = Object.values(f.seats).reduce((a, b) => a + b, 0); s.phase = 'play'; s.formation = null;
-  if (have >= f.need) { setRole(s, f.office, tier, true, [], f.seats, [s.me.partyId, ...f.partners]); s.govPop = 56; addStat(s, 'standing', 8, `You became ${ROLES[f.office].name}`); addStat(s, 'influence', 8, `You became ${ROLES[f.office].name}`); addGrp(s, tier, 'all', 2, 'Hope at a new beginning'); const b = s.budgets[tier]; if (b.cash < 0) b.cash *= .5; news(s, `${s.me.name} sworn in as ${ROLES[f.office].name}`, `${have} of ${total} seats. The margin is ${have - f.need + 1}.`, .5); return { ok: true, msg: `You have ${have} of ${total} seats. You are ${ROLES[f.office].name}.` }; }
+  if (have >= f.need) { setRole(s, f.office, tier, true, [], f.seats, [s.me.partyId, ...f.partners]); s.govPop = 56; addStat(s, 'standing', 8, `You became ${roleName(s, f.office)}`); addStat(s, 'influence', 8, `You became ${roleName(s, f.office)}`); addGrp(s, tier, 'all', 2, 'Hope at a new beginning'); const b = s.budgets[tier]; if (b.cash < 0) b.cash *= .5; news(s, `${s.me.name} sworn in as ${roleName(s, f.office)}`, `${have} of ${total} seats. The margin is ${have - f.need + 1}.`, .5); return { ok: true, msg: `You have ${have} of ${total} seats. You are ${roleName(s, f.office)}.` }; }
   setRole(s, 'opposition', tier, true, [], f.seats, coalitionFor(Object.fromEntries(Object.entries(f.seats).map(([k, v]) => [k, k === s.me.partyId ? 0 : v])), total)); news(s, 'Rivals form the government', `${s.me.name} had ${have} seats and needed ${f.need}.`, -.4); return { ok: true, msg: `${have} seats. You needed ${f.need}. You keep your seat and lead the opposition.` };
 }
 
@@ -176,7 +176,7 @@ function runPresidential(s: GameState): ElectionResult {
 }
 export function tickByElection(s: GameState): void {
   if (s.byElection) { s.byElection = null; return; } if (s.me.role !== 'opposition' || s.me.seat || s.campaign || s.me.banned > s.turn) return; const out = s.turn - s.me.since; const o = memberOffice(s.me.tier);
-  if (out >= 2 && (out % 5 === 0 || chance(s, .22)) && nextPoll(s.turn, pollKey(o)) - s.turn > 2) { s.byElection = o; news(s, `By-election called: ${ROLES[o].name}`, 'A seat has fallen vacant. Voting is next quarter.', .1); }
+  if (out >= 2 && (out % 5 === 0 || chance(s, .22)) && nextPoll(s.turn, pollKey(o)) - s.turn > 2) { s.byElection = o; news(s, `By-election called: ${roleName(s, o)}`, 'A seat has fallen vacant. Voting is next quarter.', .1); }
 }
 export const seatsNow = (s: GameState) => s.house ? { have: govSeats(s.house, s.me.partyId), need: majority(s.house.seats), total: houseSeats(s, s.house.id) } : null;
 export const avgOf = (s: GameState, t: Tier) => avgService(s.areas[t]); export const intIn = int;

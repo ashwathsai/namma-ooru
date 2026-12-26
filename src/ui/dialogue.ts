@@ -4,9 +4,9 @@ import { POOLS } from '../sim/content/names';
 import { stateById } from '../sim/content/states';
 import { problemById } from '../sim/content/problems';
 import { crisisById } from '../sim/content/crises';
-import { ROLES } from '../sim/content/story';
 import { money, dateOf } from '../sim/core';
 import { SPOT_NAME } from '../sim/content/problems';
+import { roleName } from '../sim/content/local';
 /** What people say. No AI: every line is chosen from the state of the world and what this person remembers. */
 const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const pick = <T,>(a: T[], k: string): T => a[hash(k) % a.length]!;
@@ -22,7 +22,7 @@ const HIGH: Record<Service, string[]> = {
 export function hello(s: GameState): { script: string; latin: string } { const p = POOLS[stateById(s.me.stateId).region]; return { script: p.hello, latin: p.helloLatin }; }
 const areaOf = (s: GameState, c: Citizen): Tier => c.place === 'village' ? 'village' : 'city';
 export function greeting(s: GameState, c: Citizen): string {
-  const k = c.id + s.turn, first = s.me.name.split(' ')[0]!, h = hello(s).latin; if (c.child) return pick([`${h}! I am drawing the ${SPOT_NAME.school.replace('the ', '')}. You are the one with the big feet.`, `Are you the ${ROLES[s.me.role].name}? My teacher says you decide things. Did you decide this road?`, 'I remember you. I remember everybody who promises me something.'], k);
+  const k = c.id + s.turn, first = s.me.name.split(' ')[0]!, h = hello(s).latin; if (c.child) return pick([`${h}! I am drawing the ${SPOT_NAME.school.replace('the ', '')}. You are the one with the big feet.`, `Are you the ${roleName(s)}? My teacher says you decide things. Did you decide this road?`, 'I remember you. I remember everybody who promises me something.'], k);
   if (c.feel > 45) return pick([`${h}, ${first}. Sit. You will have tea and you will not argue.`, `There you are. I told them you would come. Two of them owe me money now.`], k); if (c.feel > 8) return pick([`${h}. You look tired. Good. It means you are working.`, `${h}, ${first}. Come into the shade.`], k); if (c.feel > -20) return pick([`${h}. Are you here to ask or to tell?`, 'Yes? The election is over, no?', `${h}. I have ten minutes. Then I have the ration queue.`], k); return pick(['You. I was hoping it was the gas cylinder.', 'Take a photograph if you want. Then go.', 'I have nothing to say to you that I have not already said to the neighbours.'], k);
 }
 export function speech(s: GameState, c: Citizen): string[] {

@@ -3,6 +3,7 @@ import { SERVICES, SERVICE_NAME } from '../sim/types';
 import { dateOf, partyById, partyInfo } from '../sim/core';
 import { icon, symbol } from './icons';
 export const esc = (t: unknown) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+export const withA = (t: string) => `${/^(?:[AEIO]|MLA|MP\b)/.test(t) ? 'an' : 'a'} ${t}`;
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export const n0 = (v: number) => Math.round(v).toString(), n1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1), pct = (v: number, d = 0) => `${(v * 100).toFixed(d)}%`;
 export const signed = (v: number, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;

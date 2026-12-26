@@ -4,7 +4,7 @@ import { clauseById, CLAUSES } from '../sim/content/clauses';
 import { problemById } from '../sim/content/problems';
 import { ROLES } from '../sim/content/story';
 import { autoTitle, canMove, fitOf, FUNDINGS, FUNDING_NAME, FUNDING_WHAT, legalFunding, LEVEL_COST, LEVEL_NAME, priceBill, SAFEGUARDS, SAFEGUARD_NAME, SAFEGUARD_WHAT } from '../sim/bills';
-import { HOUSE_NAME } from '../sim/house';
+import { houseName } from '../sim/content/local';
 import { causeScores } from '../sim/people';
 import { money } from '../sim/core';
 import { isIdea, type Advice } from '../sim/idea';
@@ -24,7 +24,7 @@ const EXAMPLES: Record<Tier, string[]> = {
 export function ideaBox(a: App, o: { does: string; button: string; hint: string; chips?: string[]; label?: string }): string {
   const u = a.ui.idea; return `<div class="say-box"><label for="say">${o.label ?? 'Say it in your own words'}</label><div class="say-row"><textarea id="say" rows="2" maxlength="200" data-in="idea.text" data-enter="${o.does}" placeholder="${esc(o.hint)}" autocomplete="off" autocapitalize="sentences">${esc(u.text)}</textarea>${canListen() ? `<button class="b mic ${listening() ? 'g' : ''}" data-do="mic" aria-pressed="${listening()}" aria-label="${listening() ? 'Stop listening' : 'Speak instead of typing'}">${icon('mic')}</button>` : ''}</div>${u.heard ? `<p class="sm warn">${esc(u.heard)}</p>` : ''}<div class="bs">${go(o.button, o.does, 'p')}${(o.chips ?? EXAMPLES[a.s.me.tier]).map(c => `<button class="chip" data-do="${esc(`try:${o.does}:${c}`)}">${esc(c)}</button>`).join('')}</div></div>`;
 }
-const HEAD: Record<Advice['level'], [string, string]> = { ok: ['You can do this.', 'ok'], ask: ['Not yours to do, but you can ask for it.', ''], care: ['You can do this. Expect a court case.', ''], stop: ['A court will stop this.', 'red'], refuse: ['I cannot write this down.', 'red'], unclear: ['I did not follow that.', ''] };
+const HEAD: Record<Advice['level'], [string, string]> = { ok: ['You can do this.', 'ok'], ask: ['Not yours to do, but you can ask for it.', ''], care: ['You can do this. Expect a court case.', ''], stop: ['A court will stop this.', 'red'], bar: ['Not yours to decide here.', 'red'], refuse: ['I cannot write this down.', 'red'], unclear: ['I did not follow that.', ''] };
 /** What the officer says back: is it lawful, why, and which lawful roads lead to the same place. */
 export function officer(adv: Advice, does: string): string {
   const [h, c] = HEAD[adv.level]; return `<div class="note ${c}" role="status"><b>${h}</b> ${esc(adv.line)}${adv.law ? ` <span>(${esc(adv.law.law)})</span>` : ''}${adv.ways.length ? `<div class="ways"><span>${adv.level === 'unclear' ? 'Try something like' : 'Lawful ways to get there'}</span>${adv.ways.map(w => `<button class="chip" data-do="${esc(`try:${does}:${w}`)}">${esc(w)}</button>`).join('')}</div>` : ''}</div>`;
@@ -43,7 +43,7 @@ export function aboutOf(s: GameState, clauses: BillClause[]): string | null { co
 /* ---------- The bills desk ---------- */
 const picks = (items: { v: string; name: string; what: string; on: boolean; off?: string }[], does: string) => { const on = items.filter(i => i.on); return `<div class="chips" role="group">${items.map(i => `<button class="chip" data-do="${does}:${i.v}" aria-pressed="${i.on}"${i.off ? ` disabled title="${esc(i.off)}"` : ''}>${i.name}</button>`).join('')}</div><p class="sm mut">${on.map(i => i.what).join(' ') || 'None chosen.'}</p>`; };
 export function lawRow(s: GameState, b: Bill): string {
-  const knot = b.c ?? b.via?.at(-1), live = b.status === 'passed'; return `<li><div class="line"><span><b>${esc(b.title)}</b> <span class="sm mut">${when(b.turn)}</span></span><span class="nw ${live ? 'good' : b.status === 'tabled' || b.status === 'ordinance' ? 'warn' : 'bad'}">${cap(b.status)}</span></div>${b.say ? `<p class="sm">"${esc(b.say)}"</p>` : ''}${b.votes.map(v => `<div class="sm mut">${HOUSE_NAME[v.house]}: ${v.yes} yes, ${v.no} no, ${v.abstain} away. Needed ${v.need}.</div>`).join('')}${live || b.status === 'struck' ? `<div class="bs">${knot && s.web.some(x => x.id === knot) ? go('What it caused', `web:${knot}`) : ''}${go('Walk a day under it', `walk:${b.id}`, '', s.days < 1 || (b.walked !== undefined && s.turn - b.walked < 4))}</div>` : ''}</li>`;
+  const knot = b.c ?? b.via?.at(-1), live = b.status === 'passed'; return `<li><div class="line"><span><b>${esc(b.title)}</b> <span class="sm mut">${when(b.turn)}</span></span><span class="nw ${live ? 'good' : b.status === 'tabled' || b.status === 'ordinance' ? 'warn' : 'bad'}">${cap(b.status)}</span></div>${b.say ? `<p class="sm">"${esc(b.say)}"</p>` : ''}${b.votes.map(v => `<div class="sm mut">${esc(houseName(s, v.house))}: ${v.yes} yes, ${v.no} no, ${v.abstain} away. Needed ${v.need}.</div>`).join('')}${live || b.status === 'struck' ? `<div class="bs">${knot && s.web.some(x => x.id === knot) ? go('What it caused', `web:${knot}`) : ''}${go('Walk a day under it', `walk:${b.id}`, '', s.days < 1 || (b.walked !== undefined && s.turn - b.walked < 4))}</div>` : ''}</li>`;
 }
 export function bills(a: App): string {
   const s = a.s, d = a.ui.draft, R = ROLES[s.me.role], word = R.billName.toLowerCase(), past = [...s.bills].reverse().slice(0, 14), list = past.length ? `<h3>Your record in the house</h3><ul class="list">${past.map(b => lawRow(s, b)).join('')}</ul>` : '';

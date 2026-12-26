@@ -7,6 +7,7 @@ import { actById, PER_HEAD, plus, type Act, type Ctx } from './acts';
 import { lawById, LAW_NAME, type Law } from './laws';
 import { lawOf, read, type Part, type Reading } from './read';
 import { topicById, whoById, type Topic, type Who } from './topics';
+import { barred } from '../content/local';
 
 export type Route = 'own' | 'scheme' | 'ask';
 export interface IdeaClause extends ClauseDef { idea: { act: string; topic: string; who: string; route: Route; law: string; spread: number; stopped: boolean } }
@@ -104,14 +105,15 @@ function say(act: Act, t: Topic, w: Who | null): string {
 }
 
 /* ---------- What the player sees ---------- */
-export interface Advice { ok: boolean; level: 'ok' | 'ask' | 'care' | 'stop' | 'refuse' | 'unclear'; reading: Reading; ids: { id: string; level: 1 | 2 | 3 }[]; law: Law | null; line: string; ways: string[] }
+export interface Advice { ok: boolean; level: 'ok' | 'ask' | 'care' | 'stop' | 'bar' | 'refuse' | 'unclear'; reading: Reading; ids: { id: string; level: 1 | 2 | 3 }[]; law: Law | null; line: string; ways: string[] }
 const HELP = ['Repair the school toilets', 'Run a late bus for women', 'Fine factories that dump waste in the river'];
 /** The officer's answer to a sentence. */
-export function advise(text: string, tier: Tier): Advice {
+export function advise(text: string, tier: Tier, stateId = ''): Advice {
   const reading = read(text, tier), { law, parts } = reading;
   if (law?.level === 'refuse') return { ok: false, level: 'refuse', reading, ids: [], law, line: law.why, ways: law.ways };
   if (!parts.length) return { ok: false, level: law ? 'stop' : 'unclear', reading, ids: [], law, line: law ? law.why : 'I could not tell what this is about. Say what should happen, to what, and for whom.', ways: law ? law.ways : HELP };
   const own = parts.map(p => lawOf(p.said, [p], tier)), any = own.some(Boolean), ids = parts.map((p, i) => ({ id: ideaId(p, tier, any ? own[i]! : i === 0 ? law : null), level: p.size })), cs = ids.map(x => ideaClause(x.id)!), asks = cs.filter(c => c.idea.route === 'ask');
+  const bar = ids.map(x => barred(stateId, tier, x.id)).find(Boolean); if (bar) return { ok: false, level: 'bar', reading, ids: [], law: { id: 'bar', level: 'stop', risk: 1, re: /$^/, ...bar }, line: bar.why, ways: bar.ways };
   if (law?.level === 'stop') return { ok: true, level: 'stop', reading, ids, law, line: law.why, ways: law.ways };
   if (law) return { ok: true, level: 'care', reading, ids, law, line: law.why, ways: law.ways };
   if (cs[0]!.idea.route === 'ask') return { ok: true, level: 'ask', reading, ids, law: null, line: asks[0]!.what, ways: nearBy(parts[0]!, tier) };

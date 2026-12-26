@@ -104,7 +104,7 @@ export interface GameState {
   web: Cause[]; cur: number; causes: number; stress: number; family: number; calls: Call[]; rumours: Rumour[]; people: Cohort[]; study: Study; first: 0 | 1 | 2; practice: boolean; place: Place | null;
 }
 /** A real place name the player picked. Everything that happens there is invented. */
-export interface Place { state: string; district: string; name: string; kind: string; ward: number; code: number }
+export interface Place { state: string; district: string; name: string; kind: string; ward: number; code: number; /** how many wards the chosen place has */ wards?: number; start?: 'ward' | 'councillor' | 'mla' | 'mp'; block?: string; village?: string; vWards?: number; town?: string; townKind?: string; tWards?: number; ac?: string; pc?: string }
 
 export type Action =
   | { t: 'investigate'; id: string; method: Method; onSite?: boolean }

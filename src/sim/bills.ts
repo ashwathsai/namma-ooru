@@ -11,6 +11,7 @@ import { cause, within } from './cause';
 import { mark, studyBill } from './study';
 import { addStress } from './life';
 import { ideaClause, isIdea, lawById } from './idea';
+import { barred } from './content/local';
 
 export const LEVEL_FX = { 1: .6, 2: 1, 3: 1.45 } as const, LEVEL_COST = { 1: .55, 2: 1, 3: 1.6 } as const;
 export const LEVEL_NAME = { 1: 'Pilot', 2: 'Full', 3: 'Maximum' } as const;
@@ -55,7 +56,7 @@ export function tableBill(s: GameState, a: Extract<Action, { t: 'table' }>): Act
   if (s.bills.filter(b => b.status === 'tabled').length >= 2) return { ok: false, msg: 'Two bills are already waiting for a vote.' };
   if (!a.clauses.length || a.clauses.length > 4) return { ok: false, msg: 'A bill needs one to four clauses.' };
   if (new Set(a.clauses.map(c => c.id)).size !== a.clauses.length) return { ok: false, msg: 'The same clause appears twice.' };
-  for (const c of a.clauses) { if (!clauseById(c.id).tiers.includes(s.me.tier)) return { ok: false, msg: `"${clauseById(c.id).name}" is outside this house's powers.` }; if (![1, 2, 3].includes(c.level)) return { ok: false, msg: 'Unknown clause size.' }; }
+  for (const c of a.clauses) { if (!clauseById(c.id).tiers.includes(s.me.tier)) return { ok: false, msg: `"${clauseById(c.id).name}" is outside this house's powers.` }; if (![1, 2, 3].includes(c.level)) return { ok: false, msg: 'Unknown clause size.' }; const no = barred(s.me.stateId, s.me.tier, c.id); if (no) return { ok: false, msg: `${no.why} (${no.law}).` }; }
   const about = a.problemId ? s.problems.find(x => x.id === a.problemId) : null;
   if (s.me.role === 'minister' && !(about && s.me.portfolio.includes(problemById(about.def).svc)) && !a.clauses.some(c => s.me.portfolio.includes(clauseById(c.id).svc))) return { ok: false, msg: 'The problem or at least one clause must belong to your departments.' };
   const bad = legalFunding(s, a.funding); if (bad) return { ok: false, msg: bad + '.' };

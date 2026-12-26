@@ -1,5 +1,5 @@
 import { SERVICES, SERVICE_NAME, type GameState, type LogLine, type Rumour } from '../sim/types';
-import { ROLES } from '../sim/content/story';
+import { powersOf, roleName } from '../sim/content/local';
 import { problemById } from '../sim/content/problems';
 import { money, trust } from '../sim/core';
 import { blocName } from '../sim/house';
@@ -21,14 +21,14 @@ export function changes(lines: LogLine[], max = 8): string {
 }
 /* ---------- Today ---------- */
 export function desk(a: App): string {
-  const s = a.s, todo = a.todo().filter(x => !/^show:(call|rumour):/.test(x.do)), top = todo.slice(0, 3), rest = todo.slice(3), g = s.areas[s.me.tier], R = ROLES[s.me.role], t = trust(s);
+  const s = a.s, todo = a.todo().filter(x => !/^show:(call|rumour):/.test(x.do)), top = todo.slice(0, 3), rest = todo.slice(3), g = s.areas[s.me.tier], t = trust(s);
   return `<div class="split w"><section><h3>${top.length ? 'What matters today' : 'Nothing is on fire'}</h3>${top.length ? `<ol class="today">${top.map(x => `<li class="${x.hot ? 'hot' : ''}">${icon(x.ic, 24)}<span><b>${esc(x.t)}</b><span class="sm">${esc(x.d)}</span></span>${go(x.b ?? 'Open', x.do, x.hot ? 'g' : 'p')}</li>`).join('')}</ol>` : '<p class="mut">Walk around and ask why.</p>'}${rest.length ? `<details><summary>${rest.length} more thing${rest.length > 1 ? 's' : ''} waiting</summary><ul class="list">${rest.map(x => `<li class="line c"><span><b>${esc(x.t)}</b><br><span class="sm mut">${esc(x.d)}</span></span>${go(x.b ?? 'Open', x.do)}</li>`).join('')}</ul></details>` : ''}
   ${phone(s)}${rumours(s)}${rival(s)}</section>
   <section><h3>${esc(a.areaName())}</h3><div class="svc"><b>Trust in you</b>${meter(t, tone(t))}<b class="r">${n0(t)}</b></div><p class="sm mut">${mood(s)}</p>
   <h3>You</h3>${you(s)}
   <details open><summary>Services</summary>${services(g.services)}<p class="sm mut">People expect about ${n0(g.expect)}. Below that, trust falls even when nothing gets worse. About ${pct(g.leak)} of public money here is stolen or wasted.</p></details>
   <details><summary>Your standing and money</summary>${[['Integrity', s.integrity], ['Influence', s.influence], ['Standing in your party', s.standing], ['Press digging into you', s.press]].map(([l, v]) => `<div class="svc"><span>${l}</span>${meter(v as number, l === 'Press digging into you' ? ((v as number) > 50 ? 'bad' : '') : tone(v as number))}<b class="r">${n0(v as number)}</b></div>`).join('')}${s.me.role === 'president' ? `<div class="svc"><span>Constitution</span>${meter(s.constitution)}<b class="r">${n0(s.constitution)}</b></div>` : ''}<div class="tags"><span>Campaign fund <b>${money(s.funds)}</b></span>${s.black > 0 ? `<span>Unaccounted cash <b class="bad">${money(s.black)}</b></span>` : ''}</div></details>
-  <details><summary>What a ${R.name} can do</summary><p class="sm mut">${esc(R.power)} ${esc(R.limit)}</p>${powers(a)}</details></section></div>`;
+  <details><summary>What a ${esc(roleName(s))} can do</summary><p class="sm mut">${esc(powersOf(s).power)} ${esc(powersOf(s).limit)}</p>${powers(a)}</details></section></div>`;
 }
 const mood = (s: GameState) => { const v = s.areas[s.me.tier].groups, k = Object.entries(v).sort((a, b) => a[1] - b[1]), lo = k[0]!, hi = k.at(-1)!, hard = inTrouble(s); return `Warmest with ${hi[0]} (${n0(hi[1])}), coldest with ${lo[0]} (${n0(lo[1])}). About ${n0(hard * 100)} in 100 families cannot get through the month without borrowing.`; };
 function powers(a: App): string {

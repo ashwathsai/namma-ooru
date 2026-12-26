@@ -1,7 +1,7 @@
 import type { Action, GameState } from '../sim/types';
 import { migrate, VERSION, type NewGame } from '../sim/init';
 import { dateOf } from '../sim/core';
-import { ROLES } from '../sim/content/story';
+import { roleName } from '../sim/content/local';
 /** Saves live in the player's own browser. Ranked runs also store the full list of actions. */
 export interface Save { v: number; at: number; setup: NewGame; state: GameState; actions: Action[] | null; undo: GameState | null; /** Practice games: the state the recorded actions start from, when the setup alone cannot rebuild it. */ base?: GameState | null; /** A future the player turned back from, kept to compare. */ other?: { name: string; actions: Action[] } | null; /** A ranked run begun under older rules: it can be finished, not posted. */ old?: boolean }
 export interface Settings { gfx: 'auto' | 'low' | 'high'; vol: number; music: boolean; invert: boolean; big: boolean; ai: boolean; /** Has played the first morning. */ mission: boolean; /** Short films after votes and when old laws arrive. */ films: boolean }
@@ -13,7 +13,7 @@ export function valid(x: unknown): x is Save { const s = x as Save; return !!s &
 export function modern(s: Save): Save { if (s.v === VERSION) return s; migrate(s.state); if (s.undo) migrate(s.undo); return { ...s, v: VERSION, old: true, base: null }; }
 export const write = (slot: number, s: Save): boolean => { if (set(`save${slot}`, JSON.stringify(s))) return true; return set(`save${slot}`, JSON.stringify({ ...s, undo: null, other: null })); };
 export function read(slot: number): Save | null { try { const x = JSON.parse(get(`save${slot}`) ?? 'null'); return valid(x) ? modern(x) : null; } catch { return null; } }
-export const label = (s: Save | null): string => s ? `${s.state.me.name}, ${ROLES[s.state.me.role].name}, ${dateOf(s.state.turn).label}${s.state.challenge ? ` (ranked: ${s.state.challenge.title})` : ''}${s.state.phase === 'over' ? ' (finished)' : ''}` : '';
+export const label = (s: Save | null): string => s ? `${s.state.me.name}, ${roleName(s.state)}, ${dateOf(s.state.turn).label}${s.state.challenge ? ` (ranked: ${s.state.challenge.title})` : ''}${s.state.phase === 'over' ? ' (finished)' : ''}` : '';
 const DEF: Settings = { gfx: 'auto', vol: .6, music: true, invert: false, big: false, ai: false, mission: false, films: true };
 export function settings(): Settings { try { return { ...DEF, ...JSON.parse(get('settings') ?? '{}') }; } catch { return { ...DEF }; } }
 export const saveSettings = (s: Settings) => set('settings', JSON.stringify(s));

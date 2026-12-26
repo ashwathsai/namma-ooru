@@ -13,11 +13,14 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Sounds for every film, vote and phone call, made in code
 - [x] The child your policy touched grows up, enters politics at 21, leads a party at 25 and stands against you, with reasons shown on the ballot page
 - [x] Ranked runs made fair: the daily challenge now scores the same goals it shows (a version 1 bug), and a ranked run can no longer be escaped by winning a bigger office. All ten challenges and the daily goals retuned
+- [x] Real places: any of 790 districts, 2.6 lakh village panchayats, 4,800 towns, 4,116 Assembly seats and 543 Lok Sabha seats can be the start of a career. One small file per district is loaded when it is opened. Hall sizes follow the real number of wards. No borders are drawn
+- [x] All 8 union territories. Five have no Assembly. Careers in Delhi and Chandigarh begin in the city. Delhi cannot make laws on police or land, Jammu and Kashmir cannot on police
+- [x] Local office names by state (Sarpanch, Pradhan, Mukhiya, Panchayat President and so on), with sources and law notes on the Real India page
 
 ## Version 2: last checks (26 December 2026)
 
-- 246 rule and server tests passed, type check clean, build works
-- Browser checks passed on laptop and phone for: direct buttons, ranked, mission, long play. Earlier the same day: rewind, first quarter, dialogs, screens, places, spots (to be run again before publishing)
+- 264 rule and server tests passed, type check clean, build works
+- Browser checks passed after the real-places work: real places 78, dialogs 104, desk screens 334, first quarter and mission 171. Earlier the same day: direct buttons, ranked, long play, rewind, places, spots (to be run again before publishing)
 - Every sound was measured (not silent, not too loud). Nobody has listened to them yet
 - Careful play by a bot meets 34% to 71% of the challenge goals. Doing nothing meets 0% to 33%
 
@@ -25,7 +28,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 
 1. Done: finish the village term
 2. Done: child who returns as challenger
-3. Being built now: real places loaded on demand, local names and powers, 8 union territories (scripts/places.py builds the files; sources are in docs/PLAN-V2.md)
+3. Done: real places, local names and powers, 8 union territories. To rebuild the files, see the top of scripts/places.py
 4. Tamil and Hindi, voice in those languages, accessibility options, music
 5. Newspaper and film of a term to share, player scenarios with moderation and reporting
 6. Friends run neighbouring states (last)
@@ -35,6 +38,13 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
    - passers-by with a name, family, job and money, and a stated number of people
    - invented foreign countries: relations, trade, visits, disputes, a border crisis, with no military detail
 8. Full checks, old saves (a version 1 career must still load and go on), README, licences, then ask before publishing. The score board must keep version 1 and version 2 scores apart.
+
+## Version 2: known gaps so far
+
+- The official directory leaves out 7 Assembly seats of Jammu and Kashmir and 1 of Sikkim. For 239 Assembly seats, mostly in the north-east and in Delhi, it does not say which district they are in, so the village there is invented
+- Titles for villages in Meghalaya and Sikkim, and for the heads of small towns, were not checked against a source
+- In some states several councillors share one ward. The game gives each ward one seat
+- State Legislative Councils (the second house in six states) are not in the game
 
 # Version 1 record
 
@@ -82,4 +92,4 @@ Status: **version 1.0.0**, 26 December 2026. All planned features are built and 
 
 ## Ideas for later
 
-Tamil interface, more problems and crises, different buildings for each region.
+More problems and crises, different buildings for each region.

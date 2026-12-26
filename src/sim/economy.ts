@@ -2,6 +2,7 @@ import { SERVICES, SERVICE_NAME, GROUPS, type ActResult, type AuctionBid, type B
 import { addGrp, addStat, applyFx, avgService, clamp, LIKES, money, newId, note, r1, weightOf } from './core';
 import { chance, gauss, range } from './rng';
 import { BIDDERS, ROLES } from './content/story';
+import { powersOf, roleName } from './content/local';
 
 /* ---------- National economy ---------- */
 export const ECON_START = { growth: 7.2, inflation: 5.3, repo: 6, oil: 72, usd: 92, reserves: 690, bank: 24, yield: 6.9 };
@@ -112,7 +113,7 @@ export function tickApproval(s: GameState, t: Tier): void {
 }
 
 export function setBudget(s: GameState, tax: number, outlay: number, alloc: Record<Service, number>): ActResult {
-  if (!canBudget(s)) return { ok: false, msg: `A ${ROLES[s.me.role].name} cannot set the budget. ${ROLES[s.me.role].limit}` };
+  if (!canBudget(s)) return { ok: false, msg: `A ${roleName(s)} cannot set the budget. ${powersOf(s).limit}` };
   if (s.used.includes('budget')) return { ok: false, msg: 'The budget can be changed once a quarter.' };
   if (s.days < 1) return { ok: false, msg: 'No working days left this quarter.' };
   const b = s.budgets[s.me.tier], total = SERVICES.reduce((t, k) => t + Math.max(0, alloc[k] || 0), 0);
@@ -136,7 +137,7 @@ function breakTaxPromise(s: GameState) { for (const p of s.promises) if (p.kind 
 /* ---------- Treasury Desk: a uniform-price bond auction ---------- */
 export const LOT = .01;
 export function auction(s: GameState, amount: number, years: number, cut: number): ActResult {
-  if (!canBorrow(s)) return { ok: false, msg: s.me.tier === 'village' ? 'A panchayat cannot sell bonds. Ask the block office or the state for a grant.' : `A ${ROLES[s.me.role].name} cannot borrow in the public\'s name.` };
+  if (!canBorrow(s)) return { ok: false, msg: s.me.tier === 'village' ? 'A panchayat cannot sell bonds. Ask the block office or the state for a grant.' : `A ${roleName(s)} cannot borrow in the public\'s name.` };
   if (s.used.includes('auction')) return { ok: false, msg: 'One auction a quarter. The market needs to digest it.' };
   if (s.days < 1) return { ok: false, msg: 'No working days left this quarter.' };
   const t = s.me.tier, R = s.budgets[t].revenue, ask = clamp(amount, R * .005, R * .3);
