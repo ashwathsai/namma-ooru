@@ -1,4 +1,5 @@
 import type { Made } from './scenario';
+import type { Out } from './neighbours';
 export const SERVICES = ['roads', 'schools', 'health', 'water', 'homes', 'power', 'safety', 'jobs', 'nature'] as const;
 export type Service = typeof SERVICES[number];
 export const SERVICE_NAME: Record<Service, string> = { roads: 'Roads and buses', schools: 'Schools', health: 'Health', water: 'Water', homes: 'Homes', power: 'Power', safety: 'Safety and courts', jobs: 'Jobs and farming', nature: 'Rivers, air and waste' };
@@ -102,7 +103,7 @@ export interface GameState {
   news: NewsItem[]; log: LogLine[]; report: Report | null; legacy: Legacy | null; used: string[]; weather: 'clear' | 'rain' | 'storm' | 'flood' | 'heat'; protest: number;
   stats: { passed: number; failed: number; bribesTaken: number; bribesRefused: number; bribesPaid: number; caught: number; crises: number; solved: number; votesWon: number; votesLost: number; auctions: number; talks: number };
   /** version 2 */
-  web: Cause[]; cur: number; causes: number; stress: number; family: number; calls: Call[]; rumours: Rumour[]; people: Cohort[]; study: Study; first: 0 | 1 | 2; practice: boolean; place: Place | null; made?: Made | null;
+  web: Cause[]; cur: number; causes: number; stress: number; family: number; calls: Call[]; rumours: Rumour[]; people: Cohort[]; study: Study; first: 0 | 1 | 2; practice: boolean; place: Place | null; made?: Made | null; /** Set when friends run neighbouring states: which seat this is, who sits at the table, and how many quarters have been settled. */ room?: { i: number; who: { name: string; stateId: string }[]; q: number } | null;
 }
 /** A real place name the player picked. Everything that happens there is invented. */
 export interface Place { state: string; district: string; name: string; kind: string; ward: number; code: number; /** how many wards the chosen place has */ wards?: number; start?: 'ward' | 'councillor' | 'mla' | 'mp'; block?: string; village?: string; vWards?: number; town?: string; townKind?: string; tWards?: number; ac?: string; pc?: string }
@@ -129,7 +130,7 @@ export type Action =
   | { t: 'contest'; office: Office; partyId?: string } | { t: 'campaign'; how: string }
   | { t: 'partner'; partyId: string; how: 'accept' | 'counter' } | { t: 'claim' }
   | { t: 'minister'; yes: boolean } | { t: 'join'; partyId: string } | { t: 'resign' } | { t: 'child'; option: number }
-  | { t: 'end' } | { t: 'retire' };
+  | { t: 'border'; q: number; out: Out[] } | { t: 'end' } | { t: 'retire' };
 
 export interface ActResult { ok: boolean; msg: string; vote?: VoteResult; clue?: Clue; auction?: AuctionResult; election?: ElectionResult; lines?: LogLine[] }
 export interface AuctionBid { who: string; amount: number; rate: number; won: number }

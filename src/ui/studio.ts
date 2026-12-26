@@ -42,7 +42,7 @@ export function gallery(a: App): string {
 }
 /** Offered on the last page of a run through one's own scenario. */
 export function sendRow(a: App): string {
-  const s = a.s, m = s.made, U = a.ui.studio; if (!m || !a.online?.made || a.game?.old) return ''; const id = madeId(m); if (U.live.includes(id)) return ''; const met = rankedScore(s).goals.filter(g => g.met).length;
+  const s = a.s, m = s.made, U = a.ui.studio; if (!m || s.room || !a.online?.made || a.game?.old) return ''; const id = madeId(m); if (U.live.includes(id)) return ''; const met = rankedScore(s).goals.filter(g => g.met).length;
   return `<h3>Put this scenario in the public gallery?</h3>${U.sent === id ? '<p class="note ok">It is with the owner. If they say yes, everybody can play it.</p>' : met ? `<p class="mut">The title, the story and the name on it become public after the owner has read them.</p><div class="bs">${go('Send it to the owner', 'made-send', 'p')}</div>` : '<p class="mut">Meet at least one of its goals first, so that others know it can be done.</p>'}`;
 }
 export function ownerDesk(a: App): string {

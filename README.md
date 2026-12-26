@@ -62,7 +62,7 @@ Run `npm run build`, then upload the `dist` folder to any free static host. Clou
 
 3. Open `wrangler.jsonc` and put your own id in the `d1_databases` line.
 
-4. Make the score table.
+4. Make the tables for scores, scenarios and tables of friends. Running it again after an update is safe: it only adds what is missing.
 
    ```bash
    npx wrangler d1 execute namma-ooru --remote --file server/schema.sql

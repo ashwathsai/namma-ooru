@@ -17,7 +17,7 @@ import type { Action, ActResult, Place } from './types';
 import { firstOffice, roleName } from './content/local';
 import { readMade, toChallenge, type Made } from './scenario';
 
-export interface NewGame { name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; seed: number; hard: 1 | 2; mode: 'career' | 'challenge' | 'daily' | 'scenario'; challengeId?: string; date?: string; role?: RoleId; first?: boolean; practice?: boolean; place?: Place | null; /** A start written by a player. */ made?: Made }
+export interface NewGame { name: string; g: 'f' | 'm'; look: number; stateId: string; background: string; partyId: string; seed: number; hard: 1 | 2; mode: 'career' | 'challenge' | 'daily' | 'scenario'; challengeId?: string; date?: string; role?: RoleId; first?: boolean; practice?: boolean; place?: Place | null; /** A start written by a player. */ made?: Made; /** A seat at a table of neighbouring states. */ room?: { i: number; who: { name: string; stateId: string }[] } }
 export const VERSION = 2;
 /** Raise this when a rule change could move scores. Every version of the rules has its own public boards, so old and new scores never mix. */
 export const RULES = 2;
@@ -27,7 +27,7 @@ export function newGame(o: NewGame): GameState {
   const s = { v: VERSION, seed, rng: seed | 0, mode: o.mode, hard: ch ? 1 : o.hard, challenge: ch ? { id: ch.id, turns: ch.turns, title: ch.title, date: o.date } : null, turn: 0, days: R.days, phase: 'play', nextId: 1,
     me: { name: (o.name || 'Citizen').replace(/[<>]/g, '').slice(0, 28), g: o.g, look: o.look, stateId, background: ch ? 'engineer' : o.background, startAge: ch ? Math.max(38, R.minAge + 6) : 27, partyId: ch ? 'bridge' : o.partyId, role, tier: R.tier, portfolio: [], seat: role !== 'president', since: 0, banned: 0, peak: role, offices: [{ role, from: 0, to: -1 }] },
     integrity: 58, influence: 24, standing: 38, press: 30, constitution: 55, funds: 0, black: 0, areas: {}, budgets: {}, bonds: [], econ: { ...ECON_START, hist: [], provisional: [], shocks: [] }, parties: [], pols: [], house: null, upper: null, govParty: {}, govPop: 48, problems: [], bills: [], delayed: [], citizens: [], promises: [], secrets: [], cases: [], crisis: null, crisisLog: [], offer: null, files: [], campaign: null, formation: null, lastElection: null, ministerOffer: null, child: null, childEvent: null, byElection: null, smear: null, noConf: 0, start: {}, actions: 0, news: [], log: [], report: null, legacy: null, used: [], weather: 'clear', protest: 0, stats: { passed: 0, failed: 0, bribesTaken: 0, bribesRefused: 0, bribesPaid: 0, caught: 0, crises: 0, solved: 0, votesWon: 0, votesLost: 0, auctions: 0, talks: 0 },
-    web: [], cur: 0, causes: 0, stress: 24, family: 66, calls: [], rumours: [], people: [], study: newStudy(), first: 0, practice: !!o.practice, place: at, made } as unknown as GameState;
+    web: [], cur: 0, causes: 0, stress: 24, family: 66, calls: [], rumours: [], people: [], study: newStudy(), first: 0, practice: !!o.practice, place: at, made, room: made && o.room ? { i: o.room.i, who: o.room.who, q: 0 } : undefined } as unknown as GameState;
   const names: Record<Tier, string> = { village: at?.village ?? pool.village, city: at?.town ?? pool.city, state: st.name, union: 'India' };
   for (const t of ['village', 'city', 'state', 'union'] as Tier[]) {
     const services = {} as Record<Service, number>, reform = {} as Record<Service, number>, alloc = {} as Record<Service, number>, base = { village: 30, city: 35, state: 38, union: 40 }[t];

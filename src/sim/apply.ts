@@ -20,6 +20,7 @@ import { answerCall, answerRumour, rest } from './life';
 import { debate } from './study';
 import { walkDay } from './walk';
 import { settle } from './init';
+import { border } from './neighbours';
 
 /** The only door into the simulation. Every button in the game ends here. */
 export function apply(s: GameState, a: Action): ActResult {
@@ -40,7 +41,7 @@ function route(s: GameState, a: Action): ActResult {
     case 'dig': return dig(s, a.pol); case 'expose': return exposeRival(s, a.pol); case 'smear': return smearRival(s, a.pol); case 'peace': return makePeace(s, a.pol); case 'court': return courtAct(s, a); case 'file': return fileAct(s, a); case 'filecheck': return checkFile(s, a.id, a.how); case 'contest': return contest(s, a.office, a.partyId); case 'campaign': return campaignAct(s, a.how); case 'partner': return partner(s, a.partyId, a.how); case 'claim': return claimOffice(s); case 'minister': return answerMinister(s, a.yes); case 'child': return answerChild(s, a.option);
     case 'join': return changeParty(s, a.partyId);
     case 'resign': if (s.me.role === 'opposition') return { ok: false, msg: 'You hold no office to resign from.' }; addStat(s, 'integrity', 3, 'You resigned'); loseOffice(s, 'You resigned'); return { ok: true, msg: 'The letter was one line. The car went back the same evening.' };
-    case 'end': return endQuarter(s); case 'retire': if (s.challenge) return { ok: false, msg: 'A ranked challenge runs to its last quarter.' }; finish(s); return { ok: true, msg: 'You step back.' };
+    case 'border': return border(s, a.q, a.out); case 'end': return endQuarter(s); case 'retire': if (s.challenge) return { ok: false, msg: 'A ranked challenge runs to its last quarter.' }; finish(s); return { ok: true, msg: 'You step back.' };
   }
 }
 function changeParty(s: GameState, id: string): ActResult {

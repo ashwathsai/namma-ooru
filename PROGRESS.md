@@ -22,13 +22,14 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - [x] Original music in five moods, made in code
 - [x] A front page and a film of your term (about 20 seconds, tall or wide, with sound), made on the player's own device from what really happened in the game. Nothing is uploaded
 - [x] Scenarios written by players: choose the office, state, broken services, crises and goals, then share it as a link that holds the whole scenario. A public gallery with an owner's desk: nothing is shown before the owner approves it, the writer must first finish it and meet a goal, links, phone numbers, insults and real names are refused, and three reports from different people hide it
+- [x] Friends run neighbouring states: two to four Chief Ministers at one table, each in a real browser of their own. One shared trouble a quarter, answered in secret. Trade in electricity, water, doctors, teachers, police and grain, money, promises that can be broken, ready-made lines that each player reads in their own language. The server checks every move, keeps answers secret, survives a lost connection and lets the others go on without an absent friend. The same table can be practised against the computer without a server
 - [x] Version 2 scores are kept apart from version 1 scores
 - [x] Messages on a phone no longer cover the buttons, and a rise in stress, waste or debt is no longer shown in green
 
 ## Version 2: last checks (26 December 2026)
 
-- 426 rule and server tests passed, type check clean, build works
-- All browser checks passed after the sharing work: desk screens 334, Tamil and Hindi 188, real places, spots and every 3D place, dialogs, first quarter and mission, direct buttons, long play, ranked runs, rewind, sharing 34, and 44 against the real server code
+- 451 rule and server tests passed, type check clean, build works
+- All browser checks passed after the sharing work: desk screens 334, Tamil and Hindi 188, real places, spots and every 3D place, dialogs, first quarter and mission, direct buttons, long play, ranked runs, rewind, sharing 34, 44 against the real server code, a table of neighbours 78 in three languages, and 23 with two browsers at one table
 - Every sound was measured (not silent, not too loud). Nobody has listened to them or to the music yet
 - Careful play by a bot meets 34% to 71% of the challenge goals. Doing nothing meets 0% to 33%
 
@@ -39,7 +40,7 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 3. Done: real places, local names and powers, 8 union territories. To rebuild the files, see the top of scripts/places.py
 4. Done: Tamil and Hindi, voice in those languages, accessibility options, music. New English text needs a line in lang/ (see the top of scripts/words.mjs)
 5. Done: newspaper and film of a term to share, player scenarios with moderation and reporting. Before the gallery can open online, the owner must set a key (README, step 6) and the live database needs the new tables
-6. Friends run neighbouring states (last)
+6. Done: friends run neighbouring states (src/sim/neighbours.ts, server/rooms.ts, src/services/table.ts, src/ui/friends.ts). The live database needs the new tables `rooms` and `seats` (README, step 4)
 7. Nation, press and people. The owner's six points were checked in the code (table in docs/PLAN-V2.md). Only these were missing or weak:
    - rupee and bank crises that follow from the economy, not from luck
    - invented news houses you can talk to, please or anger
@@ -55,6 +56,8 @@ Status: **version 2.0 is being built on branch `v2`** (plan: docs/PLAN-V2.md). V
 - The Tamil and Hindi were written by the AI that builds the game. No native speaker has checked them
 - The film was tried only in Chrome on a laptop. Safari and real phones are untested. Where a browser cannot record, the game says so
 - The word filter for scenarios is a list. The owner's reading is the real check
+- The list of which states touch was written from general knowledge, not from an official file. States that touch only at sea are not neighbours
+- Tables for friends were tested with two browsers on one computer and a local database, not yet on the live server
 - State Legislative Councils (the second house in six states) are not in the game
 
 # Version 1 record

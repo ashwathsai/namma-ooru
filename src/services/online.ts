@@ -2,7 +2,7 @@ import type { Action } from '../sim/types';
 import type { NewGame } from '../sim/init';
 /** Everything here is optional. If the server is missing or slow, the game carries on without it. */
 import type { Made } from '../sim/scenario';
-export interface Online { ai: boolean; board: boolean; made?: boolean }
+export interface Online { ai: boolean; board: boolean; made?: boolean; /** Tables for friends. */ rooms?: boolean }
 export interface Shown { id: string; plays: number; made: Made }
 export interface Desk extends Shown { status: string; at: string; why: { why: string; n: number }[] }
 export interface Row { name: string; score: number; at: string }

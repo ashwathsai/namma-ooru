@@ -1006,7 +1006,7 @@ src/ui/html.ts	{}, latest {}
 src/ui/html.ts	(first release, may be revised)
 src/sim/apply.ts	That is not a move in this game.
 src/sim/apply.ts	This story has ended.
-src/sim/apply.ts	Form a government first.
+src/ui/app.ts	Form a government first.
 src/sim/apply.ts	First, the tap.
 src/sim/apply.ts	Choose your name and your place first.
 src/sim/apply.ts	You have already begun.
@@ -1120,7 +1120,7 @@ src/sim/bills.ts	"{}": building cost
 src/sim/bills.ts	Money was moved to "{}"
 src/sim/bills.ts	The levy for "{}"
 src/sim/bills.ts	Loan for "{}"
-src/sim/bills.ts	Debt
+src/ui/html.ts	Debt
 src/sim/bills.ts	The private partner of "{}" began charging users
 src/sim/bills.ts	, but it was not the root of the problem
 src/sim/bills.ts	, though much of the money leaked
@@ -2639,18 +2639,18 @@ src/sim/core.ts	{}₹{} lakh crore
 src/sim/core.ts	{}₹{} crore
 src/sim/core.ts	{}₹{} lakh
 src/sim/core.ts	Party standing
-src/sim/core.ts	Press attention
-src/sim/core.ts	Waste and theft
+src/ui/html.ts	Press attention
+src/ui/html.ts	Waste and theft
 src/sim/core.ts	Mood of the house
 src/sim/core.ts	Flood protection
 src/sim/core.ts	Heat protection
 src/sim/core.ts	Reserves
-src/sim/core.ts	Repo rate
-src/sim/core.ts	Oil price
-src/sim/core.ts	Rupees per dollar
+src/ui/html.ts	Repo rate
+src/ui/html.ts	Oil price
+src/ui/html.ts	Rupees per dollar
 src/sim/core.ts	Dollar reserves
-src/sim/core.ts	Bank stress
-src/sim/core.ts	Bond yield
+src/ui/html.ts	Bank stress
+src/ui/html.ts	Bond yield
 src/sim/core.ts	Jan to Mar
 src/sim/core.ts	Apr to Jun
 src/sim/core.ts	Jul to Sep
@@ -2753,7 +2753,7 @@ src/sim/economy.ts	Department spending
 src/sim/economy.ts	Interest on debt
 src/sim/economy.ts	Running cost of your laws
 src/sim/economy.ts	Overdraft interest
-src/sim/economy.ts	Running costs
+src/ui/html.ts	Running costs
 src/sim/economy.ts	"{}" reached its end date
 src/sim/economy.ts	Repaid bond: {}
 src/sim/economy.ts	Bills were paid late because the account is overdrawn
@@ -2763,7 +2763,7 @@ src/sim/economy.ts	Regular spending is below what upkeep needs
 src/sim/economy.ts	Daily life was better than people expected
 src/sim/economy.ts	People are busy with their own lives and forget
 src/sim/economy.ts	People expect more, most of all from {}
-src/sim/economy.ts	Prices
+src/ui/html.ts	Prices
 src/sim/economy.ts	Part of the fall in trust came from inflation
 src/sim/economy.ts	Taxes
 src/sim/economy.ts	Part of the fall in trust came from higher taxes
@@ -4840,3 +4840,392 @@ src/sim/story.ts	{} in {} people trust {}.
 src/sim/story.ts	Services in {} are where they were at the start.
 src/sim/story.ts	Services in {} are up {} points on average since the start.
 src/sim/story.ts	Services in {} are down {} points on average since the start.
+src/ui/app.ts	Neighbours
+src/ui/app.ts	Your quarter is sealed. You can still talk and trade with your neighbours.
+src/ui/app.ts	Your quarter is sealed.
+src/ui/app.ts	Play with neighbours
+src/ui/app.ts	Join a table
+src/ui/app.ts	Your table
+src/ui/app.ts	Finish the quarter
+src/ui/app.ts	Waiting for your neighbours
+src/ui/app.ts	What crossed the borders
+src/ui/app.ts	How the table ended
+src/ui/app.ts	Back to your table of states
+src/ui/app.ts	friends or the computer
+src/ui/app.ts	They
+src/ui/app.ts	Two kinds of help at most. Remove one first.
+src/ui/app.ts	This leaves the table you are at. Go on?
+src/ui/app.ts	Go on
+src/ui/app.ts	If you leave, you cannot come back to this seat. Leave the table?
+src/ui/app.ts	Leave it
+src/ui/app.ts	Your offer is sent.
+src/ui/app.ts	You shook hands.
+src/ui/app.ts	Your neighbours went on without you for one quarter. Officers answered for you.
+src/ui/app.ts	Your neighbours went on without you for {} quarters. Officers answered for you.
+src/ui/app.ts	Friend
+src/ui/app.ts	The server did not answer. Try again later.
+src/ui/app.ts	A code has seven letters and numbers.
+src/sim/neighbours.ts	Electricity
+src/sim/neighbours.ts	Doctors
+src/sim/neighbours.ts	Teachers
+src/sim/neighbours.ts	Police teams
+src/sim/neighbours.ts	Rice and wheat
+src/sim/neighbours.ts	TG KA TN OD CG PY
+src/sim/neighbours.ts	AS NL
+src/sim/neighbours.ts	AR NL MN MZ TR ML WB
+src/sim/neighbours.ts	UP JH WB
+src/sim/neighbours.ts	MP MH TG AP OD JH UP
+src/sim/neighbours.ts	MH KA
+src/sim/neighbours.ts	RJ MP MH
+src/sim/neighbours.ts	PB HP RJ UP DL
+src/sim/neighbours.ts	JK PB HR UK UP
+src/sim/neighbours.ts	BR WB OD CG UP
+src/sim/neighbours.ts	GA MH TG AP TN KL
+src/sim/neighbours.ts	KA TN PY
+src/sim/neighbours.ts	RJ UP CG MH GJ
+src/sim/neighbours.ts	GJ MP CG TG KA GA
+src/sim/neighbours.ts	NL MZ AS
+src/sim/neighbours.ts	AS MN TR
+src/sim/neighbours.ts	AS AR MN
+src/sim/neighbours.ts	WB JH CG AP
+src/sim/neighbours.ts	JK HP HR RJ
+src/sim/neighbours.ts	PB HR UP MP GJ
+src/sim/neighbours.ts	KL KA AP PY
+src/sim/neighbours.ts	MH CG AP KA
+src/sim/neighbours.ts	AS MZ
+src/sim/neighbours.ts	UK HP HR DL RJ MP CG JH BR
+src/sim/neighbours.ts	HP UP
+src/sim/neighbours.ts	SK AS BR JH OD
+src/sim/neighbours.ts	HR UP
+src/sim/neighbours.ts	HP PB
+src/sim/neighbours.ts	TN KL AP
+src/sim/neighbours.ts	The river is low
+src/sim/neighbours.ts	An invented river feeds you all this summer. It holds enough for every state to take its share, and not a bucket more. Nobody will know what the others took until it is gone.
+src/sim/neighbours.ts	Take less than your share
+src/sim/neighbours.ts	Your farmers grumble. The river lives.
+src/sim/neighbours.ts	Take your share
+src/sim/neighbours.ts	What the agreement says, to the litre.
+src/sim/neighbours.ts	Take all you can
+src/sim/neighbours.ts	At night, with extra pumps.
+src/sim/neighbours.ts	The river ran dry because too much was taken
+src/sim/neighbours.ts	The river stops moving
+src/sim/neighbours.ts	Everyone has a photograph of someone else's pump.
+src/sim/neighbours.ts	Your pumps were filmed at the dry river
+src/sim/neighbours.ts	You left water in the river
+src/sim/neighbours.ts	You took only your share of the river
+src/sim/neighbours.ts	You took more than your share of the river
+src/sim/neighbours.ts	Smoke over every border
+src/sim/neighbours.ts	The harvest is in and the straw is burning. Smoke does not stop at a checkpost. What you do about your fields, your neighbours will breathe.
+src/sim/neighbours.ts	Pay farmers not to burn
+src/sim/neighbours.ts	Machines and cash for the straw.
+src/sim/neighbours.ts	Fine the farmers
+src/sim/neighbours.ts	Cheap. And they vote.
+src/sim/neighbours.ts	Blame the wind
+src/sim/neighbours.ts	The wind cannot reply.
+src/sim/neighbours.ts	You paid farmers not to burn straw
+src/sim/neighbours.ts	You fined farmers for burning straw
+src/sim/neighbours.ts	You blamed the wind for the smoke
+src/sim/neighbours.ts	A clear winter sky over all your states
+src/sim/neighbours.ts	Children draw a blue sky from life
+src/sim/neighbours.ts	The states acted together. Nobody is sure how.
+src/sim/neighbours.ts	Smoke from the fields of every state
+src/sim/neighbours.ts	A factory is choosing a state
+src/sim/neighbours.ts	Six thousand jobs, one site. The company has dinner with each of you on a different night and tells each of you that the others offered more.
+src/sim/neighbours.ts	Offer good roads and nothing else
+src/sim/neighbours.ts	Let them choose on merit.
+src/sim/neighbours.ts	Offer land at half price
+src/sim/neighbours.ts	The land belongs to someone.
+src/sim/neighbours.ts	Offer seven years without tax
+src/sim/neighbours.ts	A gift from people who have not been asked.
+src/sim/neighbours.ts	The factory chose you for your roads and power
+src/sim/neighbours.ts	The factory chose you for what you gave it
+src/sim/neighbours.ts	Factory comes without a gift
+src/sim/neighbours.ts	Factory comes, and the bill comes with it
+src/sim/neighbours.ts	{} wins the six thousand jobs.
+src/sim/neighbours.ts	The new factory next door buys parts from you
+src/sim/neighbours.ts	The factory went to {}
+src/sim/neighbours.ts	A fever at the border
+src/sim/neighbours.ts	Eleven people on one bus, from three of your states. The doctors want the true numbers on one table tonight. The shopkeepers want nobody to say the word.
+src/sim/neighbours.ts	Share every number tonight
+src/sim/neighbours.ts	Traders will be angry. Doctors next door will sleep.
+src/sim/neighbours.ts	Warn the others quietly
+src/sim/neighbours.ts	No posters, no panic.
+src/sim/neighbours.ts	Call it the season
+src/sim/neighbours.ts	It is a season, after all.
+src/sim/neighbours.ts	You shared the fever numbers openly
+src/sim/neighbours.ts	You warned your neighbours quietly
+src/sim/neighbours.ts	You hid the fever numbers, and it spread
+src/sim/neighbours.ts	{} hid its fever numbers
+src/sim/neighbours.ts	The fever travelled by bus
+src/sim/neighbours.ts	It carried no papers. Neither did the warning.
+src/sim/neighbours.ts	All of you put the numbers on one table
+src/sim/neighbours.ts	Posters against workers from next door
+src/sim/neighbours.ts	They came to build your flats, and they send money home across the border. This week somebody printed posters telling them to leave. The same printer works in all your states.
+src/sim/neighbours.ts	Stand beside them in public
+src/sim/neighbours.ts	Some of your own will call you a traitor.
+src/sim/neighbours.ts	Silence is also read aloud.
+src/sim/neighbours.ts	Promise jobs for locals only
+src/sim/neighbours.ts	The crowd will cheer. The building sites will empty.
+src/sim/neighbours.ts	You stood beside workers from other states
+src/sim/neighbours.ts	You said nothing about the posters
+src/sim/neighbours.ts	You promised jobs for locals only
+src/sim/neighbours.ts	Your people were told to leave {}
+src/sim/neighbours.ts	Every state protected the workers
+src/sim/neighbours.ts	The posters came down in every state
+src/sim/neighbours.ts	The printer says he only prints.
+src/sim/neighbours.ts	The storm will hit one of you
+src/sim/neighbours.ts	Landfall in thirty hours. It will cross only one of your states. The others have boats, nurses and dry roads.
+src/sim/neighbours.ts	The storm is coming to {}.
+src/sim/neighbours.ts	Send boats and nurses tonight
+src/sim/neighbours.ts	They will be missed at home.
+src/sim/neighbours.ts	Send money
+src/sim/neighbours.ts	Money cannot row.
+src/sim/neighbours.ts	Send your sympathy
+src/sim/neighbours.ts	Typed by someone else.
+src/sim/neighbours.ts	Ask for help and open every school
+src/sim/neighbours.ts	Pride is not waterproof.
+src/sim/neighbours.ts	Manage with your own people
+src/sim/neighbours.ts	You know every lane.
+src/sim/neighbours.ts	Say it will turn away
+src/sim/neighbours.ts	It has turned away before.
+src/sim/neighbours.ts	Your neighbours came, and the storm took little
+src/sim/neighbours.ts	The storm took roofs and lines
+src/sim/neighbours.ts	Boats came with other number plates
+src/sim/neighbours.ts	After the storm, a count of roofs
+src/sim/neighbours.ts	{} counts what is left.
+src/sim/neighbours.ts	You sent boats and nurses to {}
+src/sim/neighbours.ts	You sent money to {}
+src/sim/neighbours.ts	You sent only a message to {}
+src/sim/neighbours.ts	The grid is shaking
+src/sim/neighbours.ts	It is {} degrees and every fan in every state is running. If all of you draw what you want, the lights go out for all of you at once.
+src/sim/neighbours.ts	Cut your own supply for two hours
+src/sim/neighbours.ts	Dark, by your own hand.
+src/sim/neighbours.ts	Cut half
+src/sim/neighbours.ts	The formula says so.
+src/sim/neighbours.ts	Draw all you need
+src/sim/neighbours.ts	Others will cut. Probably.
+src/sim/neighbours.ts	The whole grid went dark because too much was drawn
+src/sim/neighbours.ts	Four hundred towns, one candle shop
+src/sim/neighbours.ts	Every state has proof that it was another state.
+src/sim/neighbours.ts	You cut your own supply to save the grid
+src/sim/neighbours.ts	You cut half and the grid held
+src/sim/neighbours.ts	You drew all you needed while others cut
+src/sim/neighbours.ts	Nine hours at the checkpost
+src/sim/neighbours.ts	Tomatoes, medicines and one wedding band are standing in line at your borders. Each of you can lift your own gate.
+src/sim/neighbours.ts	Open the checkposts
+src/sim/neighbours.ts	Let the trucks run all night.
+src/sim/neighbours.ts	Leave things as they are
+src/sim/neighbours.ts	The queue has its own tea shops now.
+src/sim/neighbours.ts	Charge an entry fee
+src/sim/neighbours.ts	Easy money, from other people.
+src/sim/neighbours.ts	You opened your checkposts
+src/sim/neighbours.ts	You charged trucks to enter
+src/sim/neighbours.ts	Your goods crossed open borders
+src/sim/neighbours.ts	{} charged your trucks to enter
+src/sim/neighbours.ts	No truck waited at any border
+src/sim/neighbours.ts	The tomatoes arrived as tomatoes
+src/sim/neighbours.ts	Drivers do not know what to do with the extra nine hours.
+src/sim/neighbours.ts	Bad liquor crosses the border
+src/sim/neighbours.ts	Nineteen people are blind. The stills move whenever one side raids. They have cousins in every police station and a map of your borders better than yours.
+src/sim/neighbours.ts	Raid on the same night as the others
+src/sim/neighbours.ts	It works only if they come too.
+src/sim/neighbours.ts	Raid only your own side
+src/sim/neighbours.ts	Safe. They will cross over.
+src/sim/neighbours.ts	Look away
+src/sim/neighbours.ts	Somebody will thank you, in an envelope.
+src/sim/neighbours.ts	You raided the stills on the same night
+src/sim/neighbours.ts	One night, many doors
+src/sim/neighbours.ts	The stills had nowhere to run to.
+src/sim/neighbours.ts	You raided alone, and the stills had been warned
+src/sim/neighbours.ts	You raided your own side of the border
+src/sim/neighbours.ts	You looked away from the stills
+src/sim/neighbours.ts	A tiger is walking along the border
+src/sim/neighbours.ts	It has eaten two goats and one party flag. It does not know which state it is in. For once, nobody else does either.
+src/sim/neighbours.ts	Track it together
+src/sim/neighbours.ts	Shared maps, one team.
+src/sim/neighbours.ts	Keep your villages indoors
+src/sim/neighbours.ts	Wait for it to have an idea.
+src/sim/neighbours.ts	Chase it to the other side
+src/sim/neighbours.ts	It becomes somebody else's tiger.
+src/sim/neighbours.ts	You tracked the tiger together
+src/sim/neighbours.ts	You tracked the tiger with half a map
+src/sim/neighbours.ts	Your villages stayed indoors for the tiger
+src/sim/neighbours.ts	You chased the tiger to the other side
+src/sim/neighbours.ts	The tiger was chased back and forth for nine days
+src/sim/neighbours.ts	The tiger is now angry
+src/sim/neighbours.ts	It has been deported eleven times.
+src/sim/neighbours.ts	{} chased its tiger into your villages
+src/sim/neighbours.ts	hub-{}-{}
+src/sim/neighbours.ts	The table is closed.
+src/sim/neighbours.ts	Choose a neighbour.
+src/sim/neighbours.ts	The offer is empty.
+src/sim/neighbours.ts	You cannot send and receive the same thing.
+src/sim/neighbours.ts	This matter is different for each state, so there is nothing to promise.
+src/sim/neighbours.ts	Four of your offers are still waiting.
+src/sim/neighbours.ts	You already have six deals running.
+src/sim/neighbours.ts	That offer is no longer on the table.
+src/sim/neighbours.ts	Thank you. My people will remember this.
+src/sim/neighbours.ts	My wells are dry. Can we talk about water?
+src/sim/neighbours.ts	I need electricity before summer. Name a price.
+src/sim/neighbours.ts	If you take only your share, so will I.
+src/sim/neighbours.ts	Let us act together on this one.
+src/sim/neighbours.ts	We have a deal. Shake on it.
+src/sim/neighbours.ts	I cannot sell that to my voters.
+src/sim/neighbours.ts	Add a little more and I will sign.
+src/sim/neighbours.ts	Break your word again and I stop every truck.
+src/sim/neighbours.ts	We made a mistake. Let us begin again.
+src/sim/neighbours.ts	Please finish your quarter. Everyone is waiting.
+src/sim/neighbours.ts	Your tiger is in my sugar cane.
+src/sim/neighbours.ts	Well played.
+src/sim/neighbours.ts	You have said enough this quarter.
+src/sim/neighbours.ts	This table has already begun.
+src/sim/neighbours.ts	This table is full.
+src/sim/neighbours.ts	That state is taken, or does not touch the others.
+src/sim/neighbours.ts	You need at least one neighbour.
+src/sim/neighbours.ts	Every friend runs one state. Look after your own people, and keep your word to theirs.
+src/sim/neighbours.ts	start-{}-{}
+src/sim/neighbours.ts	{} from {}, as agreed
+src/sim/neighbours.ts	{} sent to {}, as agreed
+src/sim/neighbours.ts	Money from {}, as agreed
+src/sim/neighbours.ts	Money paid to {}, as agreed
+src/sim/neighbours.ts	You broke your word to {}
+src/sim/neighbours.ts	{} broke its word to you
+src/sim/neighbours.ts	{} did not keep the deal
+src/sim/neighbours.ts	{} had already sent its part.
+src/sim/neighbours.ts	Your word is good, so investors come
+src/sim/neighbours.ts	Nobody trusts your signature
+src/sim/neighbours.ts	You have already finished this quarter.
+src/sim/neighbours.ts	Your neighbours are not at this table.
+src/sim/neighbours.ts	The borders are quiet again.
+src/sim/neighbours.ts	The best-run state
+src/sim/neighbours.ts	The one whose word held
+src/sim/neighbours.ts	The generous neighbour
+src/sim/neighbours.ts	First to the pump
+src/sim/neighbours.ts	The one they count their spoons around
+src/sim/neighbours.ts	The Quiet Border
+src/sim/neighbours.ts	Trucks, water and nurses crossed it every night. The newspapers had nothing to print.
+src/sim/neighbours.ts	The Border of Locks
+src/sim/neighbours.ts	Every state has a wall of its own reasons. The river goes around it, smaller every year.
+src/sim/neighbours.ts	Everyone Won, Nobody Gained
+src/sim/neighbours.ts	Each of you took all you could. Added up, it came to less than sharing.
+src/sim/neighbours.ts	The Usual Neighbours
+src/sim/neighbours.ts	You argued, traded and borrowed sugar. It held, mostly.
+src/sim/neighbours.ts	bot-{}-{}-{}
+src/sim/turn.ts	Your neighbours are not ready yet.
+src/ui/friends.ts	Your friends will see this
+src/ui/friends.ts	Each of you is Chief Minister of one state, and your states touch. You run your own by the normal rules. Every quarter one trouble crosses all your borders, and you answer it in secret. In between you can trade, promise and cheat.
+src/ui/friends.ts	Your state
+src/ui/friends.ts	How long
+src/ui/friends.ts	With friends
+src/ui/friends.ts	Practise
+src/ui/friends.ts	Neighbours run by the computer
+src/ui/friends.ts	One gives, one copies you, one takes. You will find out which is which.
+src/ui/friends.ts	Two to four states. There is no typing between players: you choose from ready lines, and each of you reads them in your own language. Tables are deleted {} days after the last move.
+src/ui/friends.ts	You have a table
+src/ui/friends.ts	Quarter {} of {}.
+src/ui/friends.ts	Not started yet.
+src/ui/friends.ts	Go back to it
+src/ui/friends.ts	{} letters or a link
+src/ui/friends.ts	When will you play?
+src/ui/friends.ts	Or did a friend send you a code?
+src/ui/friends.ts	Together, now
+src/ui/friends.ts	Over some days
+src/ui/friends.ts	If somebody is missing for five minutes, the others may go on.
+src/ui/friends.ts	If somebody is missing for a day, the others may go on.
+src/ui/friends.ts	Open a table
+src/ui/friends.ts	Find it
+src/ui/friends.ts	Tables for friends need the game's server, and it is not answering here. You can still practise with the computer.
+src/ui/friends.ts	One
+src/ui/friends.ts	Two
+src/ui/friends.ts	Three
+src/ui/friends.ts	Practise with the computer
+src/ui/friends.ts	Played together, now.
+src/ui/friends.ts	Played over some days.
+src/ui/friends.ts	Only states that touch one already at the table.
+src/ui/friends.ts	Sit down
+src/ui/friends.ts	Send this code or the link to your friends. Up to four states can sit here.
+src/ui/friends.ts	At the table
+src/ui/friends.ts	Copy the link
+src/ui/friends.ts	The server is not answering. Trying again.
+src/ui/friends.ts	Waiting for one friend
+src/ui/friends.ts	Waiting for {} to begin.
+src/ui/friends.ts	Leave the table
+src/ui/friends.ts	For you each quarter, about: {}. <b>{}</b>
+src/ui/friends.ts	no change in numbers, only your word
+src/ui/friends.ts	Good for your state.
+src/ui/friends.ts	Slightly good for your state.
+src/ui/friends.ts	Makes little difference.
+src/ui/friends.ts	Costs your state more than it brings.
+src/ui/friends.ts	Both choose: "{}"
+src/ui/friends.ts	Last quarter
+src/ui/friends.ts	Still working
+src/ui/friends.ts	Your answer is sealed.
+src/ui/friends.ts	Nobody sees your answer until everyone has finished the quarter.
+src/ui/friends.ts	Deals running
+src/ui/friends.ts	You keep this promise by choosing that answer.
+src/ui/friends.ts	Send nothing this quarter
+src/ui/friends.ts	(this breaks the deal and your word)
+src/ui/friends.ts	You are not at a table of neighbours.
+src/ui/friends.ts	The last quarter is over.
+src/ui/friends.ts	See how it ended
+src/ui/friends.ts	Quarter {} of {}
+src/ui/friends.ts	Make an offer
+src/ui/friends.ts	You send
+src/ui/friends.ts	You get
+src/ui/friends.ts	The number is how good that service is now, out of {}. A strong state loses little by sending. A weak one gains a lot.
+src/ui/friends.ts	Money each quarter <b>{}</b>
+src/ui/friends.ts	For how long
+src/ui/friends.ts	Say something
+src/ui/friends.ts	The states
+src/ui/friends.ts	Best at
+src/ui/friends.ts	Worst at
+src/ui/friends.ts	Their word
+src/ui/friends.ts	Numbers of other states are from the end of their last quarter.
+src/ui/friends.ts	The server is not answering. Your game is safe on this device. Trying again.
+src/ui/friends.ts	Offers for you
+src/ui/friends.ts	Shake hands
+src/ui/friends.ts	Waiting for an answer
+src/ui/friends.ts	Take it back
+src/ui/friends.ts	To {}
+src/ui/friends.ts	A promise about "{}"
+src/ui/friends.ts	No promise
+src/ui/friends.ts	Send the offer
+src/ui/friends.ts	to you
+src/ui/friends.ts	Good as cash
+src/ui/friends.ts	Mostly kept
+src/ui/friends.ts	Doubtful
+src/ui/friends.ts	Worth nothing
+src/ui/friends.ts	None
+src/ui/friends.ts	You pay {}
+src/ui/friends.ts	A crisis at home has no answer from you.
+src/ui/friends.ts	A phone is still ringing.
+src/ui/friends.ts	You have {} working days left.
+src/ui/friends.ts	One offer is still waiting for your answer.
+src/ui/friends.ts	{} offers are still waiting for your answer.
+src/ui/friends.ts	Finish my quarter
+src/ui/friends.ts	Choose an answer first.
+src/ui/friends.ts	Your quarter is sealed. The borders open when everyone has finished.
+src/ui/friends.ts	The server is not answering. Your quarter is safe. Trying again.
+src/ui/friends.ts	Talk and trade while you wait
+src/ui/friends.ts	Go on without them
+src/ui/friends.ts	Walk around
+src/ui/friends.ts	Officers will give the middle answer for whoever is missing. They can come back next quarter.
+src/ui/friends.ts	What it did to your state
+src/ui/friends.ts	(decided by officers)
+src/ui/friends.ts	{}: a promise was broken.
+src/ui/friends.ts	Nothing crossed your border.
+src/ui/friends.ts	Counting. Every state's game is being played again to check its score.
+src/ui/friends.ts	Points are the same as in a ranked challenge, plus ten for every point of your word.{}
+src/ui/friends.ts	What you each did
+src/ui/friends.ts	Trouble
+src/ui/friends.ts	States run by the computer are counted in a simpler way.
+src/ui/friends.ts	Your own last page
+src/ui/friends.ts	{} makes an offer
+src/ui/friends.ts	{} offers from your neighbours
+src/ui/friends.ts	Read it before the quarter ends.
+src/ui/friends.ts	Your neighbours are deciding too.
+src/ui/friends.ts	{}, {}: at the table.
+src/ui/friends.ts	{} makes you an offer.
+src/ui/friends.ts	{} shook hands on your offer.
+src/ui/friends.ts	{} refused your offer.
+src/ui/friends.ts	{} has finished the quarter.

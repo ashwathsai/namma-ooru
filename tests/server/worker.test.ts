@@ -14,7 +14,7 @@ function run(o: NewGame, seed = 5): { actions: Action[]; score: number } { const
 const body = async (r: Response) => await r.json() as Record<string, any>;
 
 describe('server: status and safety', () => {
-  it('says what is switched on, and everything is optional', async () => { expect(await body(await get({}, 'status'))).toEqual({ ai: false, board: false, made: false }); expect((await post({}, 'ai', { persona: 'a', question: 'b' })).status).toBe(503); expect((await post({}, 'board', {})).status).toBe(503); });
+  it('says what is switched on, and everything is optional', async () => { expect(await body(await get({}, 'status'))).toEqual({ ai: false, board: false, made: false, rooms: false }); expect((await post({}, 'ai', { persona: 'a', question: 'b' })).status).toBe(503); expect((await post({}, 'board', {})).status).toBe(503); });
   it('refuses other websites, broken JSON, unknown paths and too many requests', async () => {
     const e: Env = { DB: fakeDb() }; expect((await post(e, 'board', {}, { origin: 'https://other.example' })).status).toBe(403); expect((await post(e, 'board', '{nope')).status).toBe(400); expect((await get(e, 'secrets')).status).toBe(404); expect((await post(e, 'board', 'x'.repeat(60001))).status).toBe(413);
     expect((await post({ ...e, LIMIT: { limit: async () => ({ success: false }) } }, 'board', {})).status).toBe(429);

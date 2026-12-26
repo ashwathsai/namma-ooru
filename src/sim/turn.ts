@@ -25,7 +25,7 @@ import { SERVICE_NAME } from './types';
 const TIER: Tier[] = ['village', 'city', 'state', 'union'];
 /** Three months pass. The order is fixed: money, services, courts, people, elections, then new trouble. */
 export function endQuarter(s: GameState): ActResult {
-  if (s.phase === 'formation') return { ok: false, msg: 'Form a government first.' }; if (s.phase === 'over') return { ok: false, msg: 'This story has ended.' }; if (s.first) return { ok: false, msg: 'Finish this first morning.' };
+  if (s.phase === 'formation') return { ok: false, msg: 'Form a government first.' }; if (s.phase === 'over') return { ok: false, msg: 'This story has ended.' }; if (s.first) return { ok: false, msg: 'Finish this first morning.' }; if (s.room && s.room.q <= s.turn) return { ok: false, msg: 'Your neighbours are not ready yet.' };
   const trustWas = trust(s), mark = s.log.at(-1); const from = s.turn, left = s.days; tag(s, 0);
   if (s.crisis) during(s, 'choice', [s.crisis.c], `You decided nothing: ${crisisById(s.crisis.def).title}`, () => ignoreCrisis(s), false);
   if (s.childEvent && s.child) { s.child.events.push(s.childEvent); s.child.stance = clamp(s.child.stance - 9, -100, 100); s.child.log.push({ turn: s.turn, text: 'I waited outside your office. You never came out.', delta: -9 }); s.childEvent = null; }

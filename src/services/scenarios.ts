@@ -14,3 +14,5 @@ export function badText(m: Made): string {
 }
 export const WHY = { hate: 'It attacks people for who they are', real: 'It names a real person or party', private: 'It shares private details', rude: 'It uses abusive words', broken: 'It does not work', other: 'Something else' } as const;
 export type Why = keyof typeof WHY;
+
+export const rude = (t: string): boolean => RUDE.test(t);
